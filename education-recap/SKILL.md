@@ -1,14 +1,23 @@
 ---
 name: education-recap
-description: Turn a long, continuously-recorded, auto-transcribed audio file (WMSCOG / WATV church educations, meetings, sermons, or any transcript Anthony provides) into clean, usable documents. Produces three kinds of output: (1) a clean de-garbled transcript in Markdown, split into separate files per unrelated section; (2) a Meeting/Review summary as a Word doc; (3) an Education "polished manuscript" as a Word doc that retains 100% of the teaching. Use whenever Anthony has a transcript (from ~/Documents/Video Transcripts/, edulms.watv.org, wm.watv.org, the video-transcriber tool, or a file in ~/Downloads) and wants it cleaned up, sectioned, summarized, or turned into a readable manuscript. Handles the garbled auto-transcription (product=gospel, pricing=preaching, customer=attendance, food/breathing=member care).
+description: Turn a long, continuously-recorded, auto-transcribed audio file (WMSCOG / WATV church educations, meetings, sermons, or any transcript Anthony provides) into clean, usable documents. The outputs are NOT a fixed set — they depend on what the recording actually contains. Always produce a clean, de-garbled Markdown transcript, one file per unrelated section (however many that is). Then, for each section, produce whatever fits it: a plain Meeting/Review summary (Word) for report/business portions, an Education "polished manuscript" (Word, 100% of the teaching retained) for teaching portions, or nothing extra for sections that are only fellowship. Use whenever Anthony has a transcript (from ~/Documents/Video Transcripts/, edulms.watv.org, wm.watv.org, the video-transcriber tool, or a file in ~/Downloads) and wants it cleaned up, sectioned, summarized, or turned into a readable manuscript. Handles the garbled auto-transcription (product=gospel, pricing=preaching, customer=attendance, food/breathing=member care).
 ---
 
-# Transcript Processing (Clean Transcript · Review Summary · Education Manuscript)
+# Transcript Processing (Clean Transcript · Review Summary · Education Manuscript · …)
 
 Anthony records long audio sessions (church educations, meetings, more) and gets rough
 auto-speech-recognition transcripts. He does this continuously and wants a repeatable pipeline.
-This skill turns one raw transcript into up to **three kinds of output**. Always produce the
-clean transcript; produce the summary and/or manuscript when the content calls for them.
+
+**The outputs are determined by the content, not by a fixed count.** Do not force "three
+files." A recording might hold one section or six; it might be all teaching, all meeting, all
+fellowship, or a mix. So:
+- The number of clean-transcript files = the number of unrelated sections found (Step 1).
+- Whether a section also gets a Review summary and/or an Education manuscript depends on what
+  that section is. Zero, one, or several of each is all fine.
+- If a section is a kind not covered below (e.g. a full sermon, a testimony collection, a
+  planning meeting with action items), give it the treatment that best fits — reuse the
+  nearest pattern (manuscript for teaching/sermon, summary with action items for planning) or
+  ask Anthony. The four steps below are the common toolkit, not a mandatory sequence.
 
 ## The two hard problems
 
