@@ -1,120 +1,130 @@
 ---
 name: education-recap
-description: Turn a long auto-generated transcript of a WMSCOG (World Mission Society Church of God / WATV) church education, sermon, or leadership/strategy meeting into a concise, clear, member-facing recap in WATV voice, so brothers and sisters who could not attend still receive the teaching. Use whenever Anthony has a transcript (from ~/Documents/Video Transcripts/, edulms.watv.org, wm.watv.org, the video-transcriber tool, or a file in ~/Downloads) and wants an education recap, meeting recap, sermon summary, or "notes to share with members who missed it." Produces Word documents. Handles the garbled auto-transcription (product=gospel, pricing=preaching, customer=attendance, food/breathing=member care).
+description: Turn a long, continuously-recorded, auto-transcribed audio file (WMSCOG / WATV church educations, meetings, sermons, or any transcript Anthony provides) into clean, usable documents. Produces three kinds of output: (1) a clean de-garbled transcript in Markdown, split into separate files per unrelated section; (2) a Meeting/Review summary as a Word doc; (3) an Education "polished manuscript" as a Word doc that retains 100% of the teaching. Use whenever Anthony has a transcript (from ~/Documents/Video Transcripts/, edulms.watv.org, wm.watv.org, the video-transcriber tool, or a file in ~/Downloads) and wants it cleaned up, sectioned, summarized, or turned into a readable manuscript. Handles the garbled auto-transcription (product=gospel, pricing=preaching, customer=attendance, food/breathing=member care).
 ---
 
-# Church Education Recap
+# Transcript Processing (Clean Transcript · Review Summary · Education Manuscript)
 
-Convert a raw meeting/education transcript into a polished, concise recap that members who
-missed the education can read and receive the same teaching. This is a task Anthony does
-consistently, so follow the same repeatable pipeline every time.
+Anthony records long audio sessions (church educations, meetings, more) and gets rough
+auto-speech-recognition transcripts. He does this continuously and wants a repeatable pipeline.
+This skill turns one raw transcript into up to **three kinds of output**. Always produce the
+clean transcript; produce the summary and/or manuscript when the content calls for them.
 
-## The two hard problems this skill solves
+## The two hard problems
 
-1. **The transcript is garbled.** It comes from auto-speech-recognition that mishears church
-   vocabulary as business/tech/cooking words. You MUST de-garble before summarizing. See
-   `references/asr-glossary.md`.
-2. **The transcript is long and messy.** A single session runs 2–3 hours and includes
-   greetings, break gaps, opening/closing prayers, and after-session small talk. A recap is
-   **concise** — it distills the teaching, it does not retell the whole meeting.
+1. **The transcript is garbled.** Auto-transcription mishears church vocabulary as
+   business/tech/cooking words. De-garble BEFORE anything else. See `references/asr-glossary.md`.
+2. **One recording holds several unrelated sections.** Because Anthony records continuously,
+   a single file may contain a meeting, then an education, then after-session fellowship. These
+   must be separated (see Step 1).
 
-## Inputs — where transcripts come from
+## Inputs
 
-- Anthony may hand you a path directly. Accept `.txt` or `.docx`.
-- Default place to look: `~/Documents/Video Transcripts/<site>/<lesson>/` (produced by the
-  `video-transcriber` project — each lesson lands as both `.docx` and `.txt`). Sites include
-  `edulms.watv.org` (lessons) and `wm.watv.org` (meetings).
-- Also check `~/Downloads/` for a freshly dropped `*-transcript.txt`.
-
-**Reading the file:**
-- Prefer the `.txt` twin — read it directly.
-- If only a `.docx` exists, `pandoc` is NOT installed on this Mac. Use macOS `textutil`:
-  `textutil -convert txt -output /tmp/transcript.txt "<path>.docx"` then read the txt.
+- Anthony may hand you a path (`.txt` or `.docx`). Default search: `~/Documents/Video
+  Transcripts/<site>/<lesson>/`; also check `~/Downloads/*-transcript.txt`.
+- Reading: prefer the `.txt`. If only `.docx` exists, `pandoc` is NOT installed here; use
+  `textutil -convert txt -output /tmp/t.txt "<file>.docx"` then read the txt.
 
 ## The pipeline
 
-### Step 1 — De-garble the ASR
-Read `references/asr-glossary.md` and hold it in mind while reading the transcript. Reconstruct
-the intended church meaning. Never let a mangled word ("product", "pricing", "customer",
-"food/breathing", "immunoglobulin", etc.) appear in the finished recap.
+### Step 0 — De-garble (always first)
+Hold `references/asr-glossary.md` in mind while reading. Reconstruct the intended church
+meaning throughout. Never let a mangled word ("product", "pricing", "customer",
+"food/breathing", "immunoglobulin", "milliliter", etc.) reach any output. Where a passage is
+genuinely unrecoverable, mark `[unclear in recording]` rather than invent content.
 
-### Step 2 — Segment and strip
-Drop or condense the non-teaching material: greetings, "how are you," break announcements,
-gaps of small talk between speakers, opening and closing prayers, and after-session chatter.
-You MAY keep one short testimony highlight if it genuinely reinforces the teaching. Then trace
-the teaching arc — most church educations move: report/diagnosis → the core lesson → concrete
-direction → scriptural mission/qualities → exhortation.
+### Step 1 — Segment into unrelated sections
+Detect distinct activities/topics. **Merge across breaks when the topic continues** — one
+education stays a single section even if interrupted by a break. **Split when the activity
+changes** — a meeting/review, a teaching/education, and after-session fellowship are separate
+sections. Each unrelated section becomes its own clean-transcript file.
 
-### Step 3 — Choose the recap type(s)
-- **balanced** (default) — teaching + direction woven together. ~600–900 words, ~1–2 pages.
-- **direction** — a strategy brief: goals and what members should do. ~1 page.
-- **message** — a phone-friendly short version for GroupMe/KakaoTalk (offer when useful).
+### Step 2 — Clean transcript per section (ALWAYS produced) → Markdown
+For each section write one `.md` file:
+- De-garbled, in **readable paragraph format** (no timestamps, no "Speaker 4" lines).
+- **Main speaker unlabeled**, flowing as normal paragraphs. **Other participants labeled**
+  with a bold name lead-in at the start of their turn: `**Sister Mercy:** …`. Use names where
+  the transcript gives them; otherwise `**A brother:**` / `**A sister:**`.
+- Faithful and complete: keep all substance (do NOT summarize), but drop pure filler, false
+  starts, stutters, and dead-air chatter so it reads cleanly. Keep even the after-session
+  fellowship section (just cleaned) — Anthony wants that as its own file too.
+- Begin with an H1 title and a one-line note of what the section is and its rough time range.
+- Save to `~/Documents/Church & Ministry/Cleaned Transcripts/<recording name>/`, numbered in
+  order, e.g. `2026-07-12 — 1. First-Half Review (clean transcript).md`. (Location can differ
+  for non-church inputs; ask if unclear.)
 
-Produce more than one type in a single run when asked (e.g. "balanced and direction").
+### Step 3 — Meeting / Review summary (when a review/business/strategy section exists) → Word
+Clear, plain, organized voice. NOT sermon-y; no forced "Let us…" closers, no heavy lexicon.
+Structure:
+- A short purpose line (what the meeting was and when).
+- **Numbers at a Glance** — bullets or a small table of the key metrics.
+- **What the Data Tells Us** — bullets / short paragraphs.
+- **Attention** callouts for the two or three key insights.
+- **Direction / Decisions** — bullets. Include action items (owner / task / due) if any.
+This mode SUMMARIZES and is concise by design.
 
-### Step 4 — Write in WATV voice
-Invoke the **`watv-voice`** skill and follow it. This is an "Event recap" that closes like a
-sermon. Non-negotiable house rules:
-- **No em dashes.** Use commas, colons, or periods.
-- Scripture cited as `Mt 24:14`, `Lk 19:10`, `Mt 28:19–20` (abbreviated, no period in body).
-- Address the reader as **brothers and sisters**; write from inside the household of faith,
-  never as a neutral journalist.
-- Warm, declarative, pastoral. Rhetorical questions get answered immediately.
-- Close with a **"Let us…"** exhortation tied to Heavenly Father and Heavenly Mother.
-- Keep it CONCISE. A recap distills; it does not re-teach every point.
+### Step 4 — Education polished manuscript (when a teaching section exists) → Word
+Act as an expert theological editor and scribe. Produce a highly readable manuscript that
+**retains 100% of the original teaching, stories, and examples**, removing only conversational
+clutter. Rules:
+- **Scripture:** when a verse is referenced (or a lead-in like "Let us read…" appears), drop
+  the lead-in and insert the formatted verse as a **blockquote** with the **reference in
+  bold**, then the verse text. Default **NIV, unlabeled**; if the speaker names another
+  version (KJV/ESV), use it and label in parentheses at the end.
+- **Surgical cleanup:** fix grammar, stutters, false starts, and fillers. **Do not
+  summarize** — every argument, story, analogy, and theological point is preserved.
+- **Speakers:** the main speaker (the teacher) is **unlabeled**, flowing as body paragraphs.
+  Other participants' substantive contributions go in a **blockquote labeled with their name**.
+  Remove isolated phatic interjections ("Amen," "God bless you," "Hallelujah") unless part of a
+  larger sentence.
+- **Smart formatting:** H2 for major topic shifts, H3 for sub-topics, bullets for lists/steps,
+  clear paragraph breaks (no walls of text). Use **Attention / Key Point** callouts where a
+  takeaway deserves emphasis.
+- **Sensitive passages:** keep them, faithfully cleaned. Do not remove or soften (Anthony's
+  standing choice) unless he says otherwise for a given transcript.
 
-### Step 5 — Produce the Word document(s)
-Use the **`docx`** skill (docx-js, already installed — no `npm install`). Remember its gotchas:
-US-Letter page size `page: { size: { width: 12240, height: 15840 } }`; one `Paragraph` per
-line (never `\n` inside a paragraph); use a `numbering` config for bullet lists; set a
-readable base font and clear heading styles.
+## Voice
 
-Save to `~/Documents/Church & Ministry/Recaps/` (create the folder if missing) with filename:
-`YYYY-MM-DD <Short Title> — Recap (<Type>).docx`
-Example: `2026-07-12 Evangelism Quality & Campus Mission — Recap (Balanced).docx`
+Be **faithful to the speaker** in every mode. Do NOT rewrite transcript content into WATV
+sermon prose. The `watv-voice` skill is not a rewriter here; consult it only for correct church
+terminology or a light optional intro line. Faithfulness beats stylistic polish.
 
-Then verify: convert to PDF with the docx skill's
-`scripts/office/soffice.py --headless --convert-to pdf <file>.docx`, rasterize, and view it to
-confirm layout and that no garbled words leaked in.
+## Word-doc formatting (via the `docx` skill / docx-js — no `npm install`)
 
-## Recap templates
+Run the generator with `NODE_PATH` pointing at an existing docx install (e.g.
+`/Users/anthony/Projects/website-to-word/node_modules`). Patterns:
+- US-Letter page: `page: { size: { width: 12240, height: 15840 } }`. One `Paragraph` per line
+  (never `\n`). Bullets via `bullet: { level: 0 }`.
+- Clear H2/H3 heading styles (bold, sized, colored).
+- **Scripture blockquote:** indented paragraph with a left border and light shading; first run
+  bold (the reference), then the verse text.
+- **Attention callout:** a light-shaded box paragraph beginning with a bold "Attention:" /
+  "Key Point:" lead-in.
+- **Participant quote:** indented blockquote with a bold "Name:" lead-in.
+Save Word docs to `~/Documents/Church & Ministry/Recaps/`.
 
-### Balanced recap
-1. **Header** — title, date, and a one-line "A recap for our brothers and sisters who could
-   not attend this education."
-2. **Opening** (short) — the season and why this education matters.
-3. **The Heart of the Message** — the one central lesson in 2–3 sentences.
-4. **The report, read honestly** — the key numbers and the diagnosis they point to.
-5. **What the numbers really mean** — the deeper reading (e.g. reporting vs. real growth,
-   care gaps).
-6. **Our focus for this season** — the concrete direction and goals.
-7. **Practical strategy** — the how (analogies, methods the speaker taught).
-8. **Mission and qualities** — the scriptural backbone and the character being called for.
-9. **"Let us…" closer** — exhortation tied to Heavenly Father and Heavenly Mother.
+## Verify before handing off
 
-Adapt the middle sections to the actual teaching arc — the headings above are a scaffold, not
-a fixed form.
-
-### Direction-focused recap
-1. **Header** + one-line opening.
-2. **Our goal this season** — the top-line targets.
-3. **What we are doing** — 4–6 concise action areas.
-4. **What each of us can do now** — a few member-level, practical calls.
-5. **Short "Let us…" closer.**
+- Render QuickLook thumbnails: `qlmanage -t -s 1400 -o <dir> file.docx` (LibreOffice/poppler
+  are NOT installed on this Mac). Read the PNGs to check layout.
+- Extract text: `textutil -convert txt -stdout file.docx` and grep for leaked garble
+  (product/pricing/customer/breathing/food/immunoglobulin/milliliter) — expect none.
+- Confirm 100% retention for the manuscript by spot-checking each teaching point/story against
+  the transcript.
 
 ## Backup
 
-Recaps are saved under `~/Documents/Church & Ministry/`, which is NOT a git repository (it is
-personal, iCloud-synced). Do not git-init a Documents subfolder. The `.docx` files are the
-deliverable; iCloud handles their backup. (This skill itself lives in the git-backed
-`claude-skills` repo and is version-controlled there.)
+Documents are saved under `~/Documents/Church & Ministry/`, which is NOT a git repo (personal,
+iCloud-synced). Do not git-init a Documents subfolder. This skill itself lives in the
+git-backed `claude-skills` repo and is version-controlled there.
 
 ## How Anthony uses this (plain language)
 
-Anthony is not a programmer. He just says something like:
-- "Recap this transcript" (and points at a file or drops one in Downloads), or
-- "Make a recap of the latest education — balanced and direction."
-
-Then this skill does the rest: cleans up the garbled transcript, writes a clear, church-voice
-recap as a Word document, saves it into his `Church & Ministry/Recaps` folder, and shows it to
-him. He never has to touch the transcript or any code.
+Anthony is not a programmer. He just says things like:
+- "Clean up this transcript" (and points at a file or drops one in Downloads),
+- "Give me the clean transcript, split by section," or
+- "Make the review summary and the education manuscript."
+Then this skill de-garbles the transcript, splits it into sections, writes a clean Markdown
+transcript for each, and — when there is a meeting or a teaching — a Word summary and/or a
+polished Word manuscript, saving them into his Church & Ministry folders and showing them to
+him. He never touches the transcript or any code.

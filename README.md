@@ -12,7 +12,7 @@ survives model changes and new conversations.
 | `lv-zion-firebase-apps` | How to safely work on the church Firebase apps (incl. deploy safety rules) |
 | `wm-social-automations` | The GroupMe nightly post and the Signal poll VM |
 | `building-apps-for-anthony` | How to build and hand off anything new for Anthony |
-| `education-recap` | Turn a church education/meeting transcript into a concise, WATV-voice recap (Word doc) for members who missed it |
+| `education-recap` | Turn a raw church transcript into three outputs: a clean de-garbled Markdown transcript (split by section), a Word meeting/review summary, and a Word "polished manuscript" of the teaching |
 
 Each skill is a folder with a `SKILL.md` file. To update one, just edit its `SKILL.md`
 (or ask Claude to). This folder is backed up as the private GitHub repo
