@@ -1,6 +1,6 @@
 ---
 name: education-recap
-description: Turn a long, continuously-recorded, auto-transcribed audio file (WMSCOG / WATV church educations, meetings, sermons, or any transcript Anthony provides) into clean, usable documents. The outputs are NOT a fixed set — they depend on what the recording actually contains. Always produce a clean, de-garbled Markdown transcript, one file per unrelated section (however many that is). Then, for each section, produce whatever fits it: a plain Meeting/Review summary (Word) for report/business portions, an Education "polished manuscript" (Word, 100% of the teaching retained) for teaching portions, or nothing extra for sections that are only fellowship. Use whenever Anthony has a transcript (from ~/Documents/Video Transcripts/, edulms.watv.org, wm.watv.org, the video-transcriber tool, or a file in ~/Downloads) and wants it cleaned up, sectioned, summarized, or turned into a readable manuscript. Handles the garbled auto-transcription (product=gospel, pricing=preaching, customer=attendance, food/breathing=member care).
+description: Turn a long, continuously-recorded, auto-transcribed audio file (WMSCOG / WATV church educations, meetings, sermons, or any transcript Anthony provides) into clean, usable documents. The outputs are NOT a fixed set — they depend on what the recording actually contains. Always produce a clean, de-garbled Markdown transcript, one file per unrelated section (however many that is). Then, for each section, produce whatever fits it: a plain Meeting/Review summary (Word) for report/business portions, an Education "polished manuscript" (Word, 100% of the teaching retained) for teaching portions, or nothing extra for sections that are only fellowship. Use whenever Anthony has a transcript (from his Plaud recorder, ~/Documents/Video Transcripts/, edulms.watv.org, wm.watv.org, the video-transcriber tool, or a file in ~/Downloads) and wants it cleaned up, sectioned, summarized, or turned into a readable manuscript. This includes when Anthony says things like "write up / recap my latest Plaud recording" or names a Plaud recording — pull it via the Plaud MCP tools (see Inputs). Handles the garbled auto-transcription (product=gospel, pricing=preaching, customer=attendance, food/breathing=member care).
 ---
 
 # Transcript Processing (Clean Transcript · Review Summary · Education Manuscript · …)
@@ -33,6 +33,30 @@ fellowship, or a mix. So:
   Transcripts/<site>/<lesson>/`; also check `~/Downloads/*-transcript.txt`.
 - Reading: prefer the `.txt`. If only `.docx` exists, `pandoc` is NOT installed here; use
   `textutil -convert txt -output /tmp/t.txt "<file>.docx"` then read the txt.
+
+### Plaud recordings (via the `plaud` MCP server)
+
+Anthony records on a **Plaud** device that transcribes in the cloud. When he says "write up /
+recap my latest Plaud recording" (or names one), pull it directly — he does NOT export or drop a
+file. The `plaud` MCP server (project `~/Projects/plaud-workflow/`) exposes read-only tools:
+
+1. **`plaud_list_recordings`** → list of `{id, title, date, duration_minutes, has_transcript}`.
+   Pick the one Anthony means: "latest" = most recent by `date`; otherwise match his title/date.
+   If several are plausible, show him the short list and confirm which. Prefer ones where
+   `has_transcript` is true (if false, Plaud hasn't finished transcribing yet — tell him to wait).
+2. **`plaud_get_transcript`** with that `recording_id` → the transcript text. (Use
+   `plaud_get_recording_detail` if you also want metadata/summary.)
+3. **Archive the raw pull first**, before de-garbling, so there's an untouched copy:
+   `~/Documents/Church & Ministry/Plaud Transcripts/<YYYY-MM-DD title>/raw-transcript.txt`.
+   (Optional, if Anthony wants the audio too: `plaud_get_mp3_url` returns a short-lived download
+   URL — fetch it into that same folder as `audio.mp3`.)
+4. Then run the normal pipeline from **Step 0** on that transcript, exactly as for any other
+   source. Plaud's transcription still mishears church vocabulary, so de-garbling applies in full;
+   Plaud speaker labels (Speaker 1/2…) map to the participant-labelling rules in Step 2.
+
+If the tools aren't available (server shows "failed to connect"), Anthony hasn't logged in yet —
+point him to `~/Projects/plaud-workflow/Plaud Login.command` (double-click, enter Plaud email +
+password once). See that project's `docs/` for the full setup.
 
 ## The pipeline
 
