@@ -1,6 +1,6 @@
 ---
 name: education-recap
-description: Turn a long, continuously-recorded, auto-transcribed audio file (WMSCOG / WATV church educations, meetings, sermons, or any transcript Anthony provides) into clean, usable documents. The outputs are NOT a fixed set — they depend on what the recording actually contains. Always produce a clean, de-garbled Markdown transcript, one file per unrelated section (however many that is). Then, for each section, produce whatever fits it: a plain Meeting/Review summary (Word) for report/business portions, an Education "polished manuscript" (Word, 100% of the teaching retained) for teaching portions, or nothing extra for sections that are only fellowship. Use whenever Anthony has a transcript (from his Plaud recorder, ~/Documents/Video Transcripts/, edulms.watv.org, wm.watv.org, the video-transcriber tool, or a file in ~/Downloads) and wants it cleaned up, sectioned, summarized, or turned into a readable manuscript. This includes when Anthony says things like "write up / recap my latest Plaud recording" or names a Plaud recording — pull it via the Plaud MCP tools (see Inputs). Handles the garbled auto-transcription (product=gospel, pricing=preaching, customer=attendance, food/breathing=member care).
+description: Turn a long, continuously-recorded, auto-transcribed audio file (WMSCOG / WATV church educations, meetings, sermons, or any transcript Anthony provides) into clean, usable documents. The outputs are NOT a fixed set — they depend on what the recording actually contains. Always produce a clean, de-garbled Markdown transcript, one file per unrelated section (however many that is). Then, for each section, produce whatever fits it: a plain Meeting/Review summary (Word) for report/business portions, an Education "polished manuscript" (Word, 100% of the teaching retained) for teaching portions, or nothing extra for sections that are only fellowship. Use whenever Anthony has a transcript (from his Plaud recorder, ~/Documents/Video Transcripts/, edulms.watv.org, wm.watv.org, the video-transcriber tool, or a file in ~/Downloads) and wants it cleaned up, sectioned, summarized, or turned into a readable manuscript. This includes when Anthony says things like "write up / recap my latest Plaud recording" or names a Plaud recording — its audio is auto-downloaded and transcribed locally, so a raw transcript already exists in his Plaud transcripts folder (see Inputs). Handles the garbled auto-transcription (product=gospel, pricing=preaching, customer=attendance, food/breathing=member care).
 ---
 
 # Transcript Processing (Clean Transcript · Review Summary · Education Manuscript · …)
@@ -34,29 +34,27 @@ fellowship, or a mix. So:
 - Reading: prefer the `.txt`. If only `.docx` exists, `pandoc` is NOT installed here; use
   `textutil -convert txt -output /tmp/t.txt "<file>.docx"` then read the txt.
 
-### Plaud recordings (via the `plaud` MCP server)
+### Plaud recordings (audio inbox → local Whisper, no Plaud cloud transcription)
 
-Anthony records on a **Plaud** device that transcribes in the cloud. When he says "write up /
-recap my latest Plaud recording" (or names one), pull it directly — he does NOT export or drop a
-file. The `plaud` MCP server (project `~/Projects/plaud-workflow/`) exposes read-only tools:
+Anthony records on a **Plaud Note Pro**. His `plaud-workflow` pipeline auto-downloads the **audio**
+from Plaud's cloud (via self-hosted **Riffado**) and transcribes it **locally with mlx-whisper** —
+he does NOT pay Plaud for transcription. By the time this skill runs, the raw transcript already
+exists as a local file; treat it like any other transcript source:
 
-1. **`plaud_list_recordings`** → list of `{id, title, date, duration_minutes, has_transcript}`.
-   Pick the one Anthony means: "latest" = most recent by `date`; otherwise match his title/date.
-   If several are plausible, show him the short list and confirm which. Prefer ones where
-   `has_transcript` is true (if false, Plaud hasn't finished transcribing yet — tell him to wait).
-2. **`plaud_get_transcript`** with that `recording_id` → the transcript text. (Use
-   `plaud_get_recording_detail` if you also want metadata/summary.)
-3. **Archive the raw pull first**, before de-garbling, so there's an untouched copy:
-   `~/Documents/Church & Ministry/Plaud Transcripts/<YYYY-MM-DD title>/raw-transcript.txt`.
-   (Optional, if Anthony wants the audio too: `plaud_get_mp3_url` returns a short-lived download
-   URL — fetch it into that same folder as `audio.mp3`.)
-4. Then run the normal pipeline from **Step 0** on that transcript, exactly as for any other
-   source. Plaud's transcription still mishears church vocabulary, so de-garbling applies in full;
-   Plaud speaker labels (Speaker 1/2…) map to the participant-labelling rules in Step 2.
+1. Look for the raw transcript the Plaud watcher produced, typically
+   `~/Plaud Transcripts/<recording name>/transcript.txt` (home-level, for LaunchAgent/TCC
+   reasons). When Anthony says "write up / recap my latest Plaud recording," pick the most recent
+   folder there (or match his title/date). If several are plausible, show the short list and
+   confirm.
+2. Run the normal pipeline from **Step 0** on that transcript. Whisper still mishears church
+   vocabulary, so de-garbling applies in full; any speaker labels map to the participant-labelling
+   rules in Step 2.
+3. Save finished documents to `~/Documents/Church & Ministry/` as usual.
 
-If the tools aren't available (server shows "failed to connect"), Anthony hasn't logged in yet —
-point him to `~/Projects/plaud-workflow/Plaud Login.command` (double-click, enter Plaud email +
-password once). See that project's `docs/` for the full setup.
+Pipeline/setup details (Riffado, the watcher, the LaunchAgent) live in
+`~/Projects/plaud-workflow/` — see its `docs/`. If no new transcript is appearing, the likely
+causes are: Docker/Riffado not running, or the Riffado Plaud login expired (~yearly) — see that
+project's TROUBLESHOOTING.
 
 ## The pipeline
 
