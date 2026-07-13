@@ -33,17 +33,20 @@ a recipe, assume it is spiritual content mis-transcribed.
 | scout, scouting | scouting your workplace/campus for potential souls |
 | acquaintance pruning, busy waiting, bridging | making and cultivating acquaintances, then bridging them to Bible study |
 | climbing club, climbing club out | the preaching gathering / unity time (call to gather and go out) |
+| seven days of self-evaluation, seven days of evaluation, 7-day self-evaluation, 7 P | usually **Elohim Academy subject completion** (finishing the ~70 subjects to qualify as a unit leader) — verify against Anthony's notes; the "hardest part" members name |
 | Presider app, quiz | (literal — Anthony's church apps; usually correct) |
 
 ## Recurring literal terms (keep as-is — the ASR usually gets these right)
 
-- **EduLMS** — the church's education learning-management system (edulms.watv.org).
+- **Elohim Academy** — the church's education institution / online courses; members finish its
+  **subjects** (e.g. "the 70 subjects") to qualify as a unit leader. **EduLMS** is its
+  learning-management system (edulms.watv.org). The recurring coaching about "reading the
+  subjects aloud / keeping the book with you" refers to Elohim Academy subjects.
 - **PTO** — paid time off from a member's secular job, used for preaching.
-- **Campus / campus mission / campus opening** — university outreach; the Aug–Sep season.
+- **Campus / campus mission / campus opening** — university outreach; the Aug–Sep season; a
+  mission aimed at **young adults / students** ("they are the key").
 - **Unit leader, group leader, overseer, coordinator, head office / headquarters** — the
   leadership structure.
-- **7-day self-evaluation** (heard as "seven days of evaluation," "7 P") — the required
-  self-evaluation to qualify as a unit leader.
 - **Passover, Sabbath, New Covenant, Zion, Heavenly Father, Heavenly Mother, Elohim** — core
   doctrine; keep exact.
 - **Mega Preaching Day, Bible Seminar, Passover Exhibition** — recurring church events.

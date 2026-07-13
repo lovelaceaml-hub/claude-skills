@@ -42,6 +42,12 @@ meaning throughout. Never let a mangled word ("product", "pricing", "customer",
 "food/breathing", "immunoglobulin", "milliliter", etc.) reach any output. Where a passage is
 genuinely unrecoverable, mark `[unclear in recording]` rather than invent content.
 
+**Anthony's own notes are ground truth.** If he provides notes he took in the room (often
+incomplete), reconcile the transcript against them and **prefer his notes** for church specifics,
+numbers, and names. Example: his July 12 notes corrected the transcript's "seven days of
+self-evaluation" to **Elohim Academy — finishing the 70 subjects**. Fold his additions in even
+where the transcript was thin.
+
 ### Step 1 — Segment into unrelated sections
 Detect distinct activities/topics. **Merge across breaks when the topic continues** — one
 education stays a single section even if interrupted by a break. **Split when the activity
@@ -72,6 +78,11 @@ Structure:
 - **Direction / Decisions** — bullets. Include action items (owner / task / due) if any.
 This mode SUMMARIZES and is concise by design.
 
+**But if Anthony says a summary is "missing information," deliver that section more fully** —
+closer to a manuscript, rebuilt from the clean transcript — while keeping good delivery (table for
+numbers, bulleted insights, the unit-leader path as a numbered list, participant Q&A preserved as
+quotes, recap box for the direction). Faithful completeness beats brevity when he asks for it.
+
 ### Step 4 — Education polished manuscript (when a teaching section exists) → Word
 Act as an expert theological editor and scribe. Produce a highly readable manuscript that
 **retains 100% of the original teaching, stories, and examples**, removing only conversational
@@ -86,11 +97,26 @@ clutter. Rules:
   Other participants' substantive contributions go in a **blockquote labeled with their name**.
   Remove isolated phatic interjections ("Amen," "God bless you," "Hallelujah") unless part of a
   larger sentence.
-- **Smart formatting:** H2 for major topic shifts, H3 for sub-topics, bullets for lists/steps,
-  clear paragraph breaks (no walls of text). Use **Attention / Key Point** callouts where a
-  takeaway deserves emphasis.
+- **Deliver by content shape — do NOT leave it wall-to-wall prose.** Retaining 100% of the
+  teaching does **not** mean everything becomes a paragraph. Match each passage to its natural
+  form (this is about *delivery*, not *content* — same words, better shape):
+  - Something the speaker enumerates ("first… second…", the two marks, three missions, four
+    roles, eight competencies) → a **numbered or bulleted list**, not a run-on sentence.
+  - Parallel points or steps → **bullets**; a cluster of metrics → a small **table**.
+  - Stories, arguments, analogies → **paragraphs** (H2 for topic shifts, H3 for sub-topics; break
+    up walls of text).
+  - A key takeaway → an **Attention / Key Point** callout; a big section's gist → a **recap box**
+    ("In short / Key points") — an addition that keeps everything, never a cut.
+  Hand-author the manuscript for this. A mechanical Markdown→Word conversion of a prose transcript
+  yields prose-only output (the mistake in the first July 12 draft); choose a delivery per passage.
 - **Sensitive passages:** keep them, faithfully cleaned. Do not remove or soften (Anthony's
   standing choice) unless he says otherwise for a given transcript.
+
+### Combine into one document (on request)
+By default each section is its own file. But Anthony may ask for the **whole session in one
+document** — e.g. a Review then an Education, in the order they happened. Assemble them into a
+single Word file with **Part dividers** ("Part One / Part Two"), chronological, each part
+delivered by content shape. Keep the clean transcripts as separate `.md` files regardless.
 
 ## Voice
 
@@ -98,34 +124,63 @@ Be **faithful to the speaker** in every mode. Do NOT rewrite transcript content 
 sermon prose. The `watv-voice` skill is not a rewriter here; consult it only for correct church
 terminology or a light optional intro line. Faithfulness beats stylistic polish.
 
-## Word-doc formatting (via the `docx` skill / docx-js — no `npm install`)
+## Word-doc formatting (via docx-js — no `npm install`)
 
-Run the generator with `NODE_PATH` pointing at an existing docx install (e.g.
-`/Users/anthony/Projects/website-to-word/node_modules`). Patterns:
-- US-Letter page: `page: { size: { width: 12240, height: 15840 } }`. One `Paragraph` per line
-  (never `\n`). Bullets via `bullet: { level: 0 }`.
-- Clear H2/H3 heading styles (bold, sized, colored).
-- **Scripture blockquote:** indented paragraph with a left border and light shading; first run
-  bold (the reference), then the verse text.
-- **Attention callout:** a light-shaded box paragraph beginning with a bold "Attention:" /
-  "Key Point:" lead-in.
-- **Participant quote:** indented blockquote with a bold "Name:" lead-in.
-Save Word docs to `~/Documents/Church & Ministry/Recaps/`.
+Run the generator with `NODE_PATH` pointing at an existing docx install:
+`NODE_PATH="/Users/anthony/Projects/website-to-word/node_modules" node <generator>.js`.
+
+**The durable generators, the reusable builder set, worked examples, and plain-language guides
+live in the git-backed project `~/Projects/education-recaps/`** (see its `docs/` and
+`generators/`). Reuse that builder set — do NOT re-author styling from scratch, and never leave a
+generator in `/private/tmp` (it's volatile). Builders and patterns:
+
+- US-Letter page: `page: { size: { width: 12240, height: 15840 } }`, 1-inch margins. One
+  `Paragraph` per line (never `\n`). Sizes are half-points (`size: 22` = 11pt). Colours defined
+  once: `INK` body, `ACCENT` navy, `MUTED` grey, `SCRIP` scripture-blue.
+- **Headings:** `h2` (navy) topic shifts, `h3` (blue) sub-topics; `title/subtitle/tagline/note`
+  for the shell; `rule()` divider.
+- **Part divider** `part(kicker, heading, sub)`: gold ALL-CAPS kicker + large navy heading + thick
+  navy bottom rule. Use **text colour + border, NOT a filled band with white text** (a full-width
+  shaded band renders white-on-white / vanishes in QuickLook).
+- **Lists:** `bullet` / `bulletLead` (`bullet: { level: 0 }`); **numbered lists are manual** —
+  `num(n, text)` / `numLead(n, lead, rest)` write "1." "2." as bold runs with a hanging indent, so
+  each list restarts cleanly at 1 (Word's auto-numbering continues across separate lists).
+- **Metrics table** `metricsTable(rows)`: 2-col (Measure | value), navy header, alternating fill.
+  **Gotcha:** set `columnWidths` in twips **and** `layout: TableLayoutType.FIXED`, with each
+  cell's width in DXA — percentage-only widths collapse columns to one character. Content width on
+  US-Letter/1-inch = `12240 − 1440 − 1440 = 9360` twips.
+- **Scripture blockquote** `scripture(ref, verse)`: indented, left border, pale-blue fill; bold
+  ref then verse.
+- **Participant quote** `quote(name, text)`: indented, grey left bar, bold "Name:" lead-in.
+- **Attention / Key Point callout** `attention(label, text)`: gold-bordered, cream fill.
+- **Recap box** `recap(heading, items[])`: blue-grey fill, navy left bar — a boxed "In short / Key
+  points" summary, visually distinct from the gold callout.
+
+Save Word docs to `~/Documents/Church & Ministry/Recaps/`. When rebuilding an existing recap, move
+the old file to `Recaps/Superseded/` first (never delete).
 
 ## Verify before handing off
 
-- Render QuickLook thumbnails: `qlmanage -t -s 1400 -o <dir> file.docx` (LibreOffice/poppler
-  are NOT installed on this Mac). Read the PNGs to check layout.
-- Extract text: `textutil -convert txt -stdout file.docx` and grep for leaked garble
-  (product/pricing/customer/breathing/food/immunoglobulin/milliliter) — expect none.
-- Confirm 100% retention for the manuscript by spot-checking each teaching point/story against
-  the transcript.
+- **Layout, whole document:** QuickLook (`qlmanage -t -s 1400 -o <dir> file.docx`) only renders
+  **page one** and skips full-width paragraph shading, so also convert to HTML
+  (`textutil -convert html -output preview.html file.docx`) and view it (serve on localhost and
+  open in the browser pane — `file://` is blocked). Confirm tables, numbered/bulleted lists,
+  callouts, and recap boxes all render, with no walls of text. (LibreOffice/poppler are NOT
+  installed on this Mac.)
+- **No garble leaked:** `textutil -convert txt -stdout file.docx` and grep for
+  product/pricing/customer/breathing/food/immunoglobulin/milliliter — expect none (watch for
+  false positives like "productive").
+- **Completeness & retention:** spot-check each teaching point, story, and scripture against the
+  transcript **and Anthony's notes** — especially any section he said was "missing information."
 
 ## Backup
 
-Documents are saved under `~/Documents/Church & Ministry/`, which is NOT a git repo (personal,
-iCloud-synced). Do not git-init a Documents subfolder. This skill itself lives in the
-git-backed `claude-skills` repo and is version-controlled there.
+Three homes, on purpose:
+- **Finished documents** → `~/Documents/Church & Ministry/` (iCloud-synced, **NOT** a git repo —
+  do not git-init a Documents subfolder).
+- **Generators, reusable builders, worked examples, guides, and Anthony's notes** →
+  `~/Projects/education-recaps/` (private GitHub repo; commit & push as you work).
+- **This skill (the reusable recipe + glossary)** → the git-backed `claude-skills` repo.
 
 ## How Anthony uses this (plain language)
 
