@@ -34,27 +34,35 @@ fellowship, or a mix. So:
 - Reading: prefer the `.txt`. If only `.docx` exists, `pandoc` is NOT installed here; use
   `textutil -convert txt -output /tmp/t.txt "<file>.docx"` then read the txt.
 
-### Plaud recordings (audio inbox → local Whisper, no Plaud cloud transcription)
+### Plaud recordings — Anthony records on a **Plaud Note Pro**
 
-Anthony records on a **Plaud Note Pro**. His `plaud-workflow` pipeline auto-downloads the **audio**
-from Plaud's cloud (via self-hosted **Riffado**) and transcribes it **locally with mlx-whisper** —
-he does NOT pay Plaud for transcription. By the time this skill runs, the raw transcript already
-exists as a local file; treat it like any other transcript source:
+Transcription is always **local** (mlx-whisper — no paid Plaud transcription). There are two ways
+the audio arrives; both end at a local `transcript.txt` that runs through the normal pipeline.
 
-1. Look for the raw transcript the Plaud watcher produced, typically
-   `~/Plaud Transcripts/<recording name>/transcript.txt` (home-level, for LaunchAgent/TCC
-   reasons). When Anthony says "write up / recap my latest Plaud recording," pick the most recent
-   folder there (or match his title/date). If several are plausible, show the short list and
-   confirm.
-2. Run the normal pipeline from **Step 0** on that transcript. Whisper still mishears church
-   vocabulary, so de-garbling applies in full; any speaker labels map to the participant-labelling
-   rules in Step 2.
-3. Save finished documents to `~/Documents/Church & Ministry/` as usual.
+**Primary — official Plaud MCP (`plaud` server).** When Anthony says "write up / recap my latest
+Plaud recording" (or names one), pull it directly — no manual export needed:
+1. `mcp__plaud__list_files` (supports `query`, `date_from`, `date_to`) → pick the one he means
+   ("latest" = most recent). If several are plausible, show the short list + file IDs and confirm.
+2. `mcp__plaud__get_file` with the file ID → use its **`presigned_url`** (a 24h audio download link).
+   Download that audio into `~/Plaud Inbox/<name>.<ext>`.
+3. Transcribe locally: run the one-shot watcher so it processes the inbox now —
+   `/Library/Frameworks/Python.framework/Versions/3.13/bin/python3 ~/Projects/plaud-workflow/watch-and-transcribe.py`
+   → produces `~/Plaud Transcripts/<name>/transcript.txt`.
+   (Do NOT use `mcp__plaud__get_transcript` unless Anthony explicitly wants Plaud's own cloud
+   transcript — it uses his metered Plaud transcription; local is his default.)
+4. If a tool returns `Not authenticated` / `401`, call `mcp__plaud__login` (opens his browser for
+   Google sign-in) and retry.
 
-Pipeline/setup details (Riffado, the watcher, the LaunchAgent) live in
-`~/Projects/plaud-workflow/` — see its `docs/`. If no new transcript is appearing, the likely
-causes are: Docker/Riffado not running, or the Riffado Plaud login expired (~yearly) — see that
-project's TROUBLESHOOTING.
+**Fallback — audio-inbox auto-pipeline (no MCP / offline).** Anthony exports audio from the Plaud
+app; a Finder Folder Action moves plaud.ai downloads into `~/Plaud Inbox`, and the LaunchAgent
+`com.anthony.plaud-transcribe` transcribes them automatically. Either way the transcript lands at
+`~/Plaud Transcripts/<name>/transcript.txt`.
+
+**Then (both paths):** run the normal pipeline from **Step 0** on that transcript — Whisper still
+mishears church vocabulary (e.g. Ahnsahnghong→"Ansonhong"), so de-garbling applies in full; speaker
+labels map to the Step 2 rules. Save finished docs to `~/Documents/Church & Ministry/`.
+
+Setup/details live in `~/Projects/plaud-workflow/` (see its `docs/`).
 
 ## The pipeline
 
