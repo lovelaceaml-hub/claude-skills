@@ -60,7 +60,7 @@ app; a Finder Folder Action moves plaud.ai downloads into `~/Plaud Inbox`, and t
 
 **Then (both paths):** run the normal pipeline from **Step 0** on that transcript — Whisper still
 mishears church vocabulary (e.g. Ahnsahnghong→"Ansonhong"), so de-garbling applies in full; speaker
-labels map to the Step 2 rules. Save finished docs to `~/Documents/Church & Ministry/`.
+labels map to the Step 2 rules. Save finished docs to `~/Projects/education-recaps/recaps/`.
 
 Setup/details live in `~/Projects/plaud-workflow/` (see its `docs/`).
 
@@ -94,7 +94,7 @@ For each section write one `.md` file:
   starts, stutters, and dead-air chatter so it reads cleanly. Keep even the after-session
   fellowship section (just cleaned) — Anthony wants that as its own file too.
 - Begin with an H1 title and a one-line note of what the section is and its rough time range.
-- Save to `~/Documents/Church & Ministry/Cleaned Transcripts/<recording name>/`, numbered in
+- Save to `~/Projects/education-recaps/transcripts/<recording name>/`, numbered in
   order, e.g. `2026-07-12 — 1. First-Half Review (clean transcript).md`. (Location can differ
   for non-church inputs; ask if unclear.)
 
@@ -186,8 +186,8 @@ generator in `/private/tmp` (it's volatile). Builders and patterns:
 - **Recap box** `recap(heading, items[])`: blue-grey fill, navy left bar — a boxed "In short / Key
   points" summary, visually distinct from the gold callout.
 
-Save Word docs to `~/Documents/Church & Ministry/Recaps/`. When rebuilding an existing recap, move
-the old file to `Recaps/Superseded/` first (never delete).
+Save Word docs to `~/Projects/education-recaps/recaps/`. When rebuilding an existing recap, move
+the old file to `recaps/Superseded/` first (never delete).
 
 ## Verify before handing off
 
@@ -205,12 +205,17 @@ the old file to `Recaps/Superseded/` first (never delete).
 
 ## Backup
 
-Three homes, on purpose:
-- **Finished documents** → `~/Documents/Church & Ministry/` (iCloud-synced, **NOT** a git repo —
-  do not git-init a Documents subfolder).
-- **Generators, reusable builders, worked examples, guides, and Anthony's notes** →
-  `~/Projects/education-recaps/` (private GitHub repo; commit & push as you work).
+Two homes, on purpose (since 2026-07-14 everything for a recording lives in the project):
+- **Everything for the recordings** — transcripts, notes + per-session corrections canon,
+  generators, official reference transcripts, and the finished Word docs (`recaps/`, with
+  `recaps/Superseded/` for replaced versions) → `~/Projects/education-recaps/` (private GitHub
+  repo; commit & push as you work). Do NOT save into `~/Documents/Church & Ministry/` anymore —
+  pointer notes there redirect here.
 - **This skill (the reusable recipe + glossary)** → the git-backed `claude-skills` repo.
+
+When an education was taught from an official EduLMS video, keep that video's transcript in
+`references/` and treat it as authoritative for slide content (definitions, numbered lists,
+scriptures); Anthony's in-room notes stay authoritative for live-session facts.
 
 ## How Anthony uses this (plain language)
 

@@ -49,6 +49,9 @@ a recipe, assume it is spiritual content mis-transcribed.
   leadership structure.
 - **Passover, Sabbath, New Covenant, Zion, Heavenly Father, Heavenly Mother, Elohim** — core
   doctrine; keep exact.
+- **Sabbath = Saturday. There is NO "Sunday service."** The church keeps the seventh-day Sabbath
+  on **Saturday**; weekly worship and the gospel review are on the Sabbath. If the ASR or a draft
+  says "Sunday," it is wrong — use **Sabbath service / Saturday**.
 - **Mega Preaching Day, Bible Seminar, Passover Exhibition** — recurring church events.
 
 ## Number-reading cautions
