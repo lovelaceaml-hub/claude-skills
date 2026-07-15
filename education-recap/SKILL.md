@@ -66,11 +66,28 @@ Setup/details live in `~/Projects/plaud-workflow/` (see its `docs/`).
 
 ## The pipeline
 
+**Before starting, read `~/Projects/education-recaps/docs/RECAP-PLAYBOOK.md`** — the hard-won
+raw-transcript → final-document recipe from the July 2026 project (do's/don'ts, verification
+checklist, the standard four-document set for a review-plus-teaching recording). Its core rules:
+- **Precedence order:** Anthony's hand-edited Word finals > his session corrections canon > his
+  in-room notes > official video transcript > raw auto-transcription.
+- **Reconcile every number, name, and definition against the notes/video BEFORE writing it** —
+  don't just hold the glossary in mind.
+- **Scope every correction to the one place it belongs** — never search-and-replace a fix into
+  passages about something else (the Elohim-Academy-vs-EduLMS trap).
+- **No invented structure or polish:** no checklists/tables/recap boxes not in the teaching, no
+  business jargon, keep every tangent and anecdote in manuscripts.
+- **Neutral descriptive titles only** — never invent event codenames.
+- **The sign-off loop is expected:** Anthony hand-edits the Word finals; his edits become top
+  authority; re-sync the Markdown and any generator to his edits before ever regenerating.
+
 ### Step 0 — De-garble (always first)
-Hold `references/asr-glossary.md` in mind while reading. Reconstruct the intended church
-meaning throughout. Never let a mangled word ("product", "pricing", "customer",
-"food/breathing", "immunoglobulin", "milliliter", etc.) reach any output. Where a passage is
-genuinely unrecoverable, mark `[unclear in recording]` rather than invent content.
+Hold `references/asr-glossary.md` in mind while reading. Also load
+`~/Projects/education-recaps/references/CHURCH-VOCABULARY.md` — the master vocabulary and
+closed session rulings; if it and this skill disagree, CHURCH-VOCABULARY.md is newer. Reconstruct
+the intended church meaning throughout. Never let a mangled word ("product", "pricing",
+"customer", "food/breathing", "immunoglobulin", "milliliter", etc.) reach any output. Where a
+passage is genuinely unrecoverable, mark `[unclear in recording]` rather than invent content.
 
 **Anthony's own notes are ground truth.** If he provides notes he took in the room (often
 incomplete), reconcile the transcript against them and **prefer his notes** for church specifics,
@@ -187,7 +204,10 @@ generator in `/private/tmp` (it's volatile). Builders and patterns:
   points" summary, visually distinct from the gold callout.
 
 Save Word docs to `~/Projects/education-recaps/recaps/`. When rebuilding an existing recap, move
-the old file to `recaps/Superseded/` first (never delete).
+the old file to `recaps/Superseded/` first (never delete). **Finalized documents in `recaps/` may
+be hand-edited Word files** (Anthony opens and edits the `.docx` directly) — never mechanically
+regenerate over a hand-edited final without first re-syncing the generator/source content to match
+his edits, or you will silently discard his corrections.
 
 ## Verify before handing off
 
@@ -208,9 +228,10 @@ the old file to `recaps/Superseded/` first (never delete).
 Two homes, on purpose (since 2026-07-14 everything for a recording lives in the project):
 - **Everything for the recordings** — transcripts, notes + per-session corrections canon,
   generators, official reference transcripts, and the finished Word docs (`recaps/`, with
-  `recaps/Superseded/` for replaced versions) → `~/Projects/education-recaps/` (private GitHub
-  repo; commit & push as you work). Do NOT save into `~/Documents/Church & Ministry/` anymore —
-  pointer notes there redirect here.
+  `recaps/Superseded/` for replaced versions — these finals are often hand-edited by Anthony, so
+  don't regenerate over one without re-syncing first, see Step 4 note above) →
+  `~/Projects/education-recaps/` (private GitHub repo; commit & push as you work). Do NOT save
+  into `~/Documents/Church & Ministry/` anymore — pointer notes there redirect here.
 - **This skill (the reusable recipe + glossary)** → the git-backed `claude-skills` repo.
 
 When an education was taught from an official EduLMS video, keep that video's transcript in

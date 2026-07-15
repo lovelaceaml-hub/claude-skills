@@ -1,5 +1,10 @@
 # ASR De-Garbling Glossary for WMSCOG Church Transcripts
 
+> **Read alongside this file:** the consolidated master vocabulary now lives at
+> `~/Projects/education-recaps/references/CHURCH-VOCABULARY.md`. It carries the closed rulings
+> from the July 2026 First-Half Review (session-specific corrections this glossary doesn't have)
+> and is the newer, more authoritative source where the two disagree. Load both before de-garbling.
+
 Auto-speech-recognition (Whisper and similar) consistently mishears World Mission Society
 Church of God vocabulary as **business, sales, tech, and cooking words**. Before summarizing
 any transcript, mentally "translate" it back to what the speaker actually meant. **Never let a
@@ -50,8 +55,13 @@ a recipe, assume it is spiritual content mis-transcribed.
 - **Passover, Sabbath, New Covenant, Zion, Heavenly Father, Heavenly Mother, Elohim** — core
   doctrine; keep exact.
 - **Sabbath = Saturday. There is NO "Sunday service."** The church keeps the seventh-day Sabbath
-  on **Saturday**; weekly worship and the gospel review are on the Sabbath. If the ASR or a draft
-  says "Sunday," it is wrong — use **Sabbath service / Saturday**.
+  on **Saturday**; worship is on the Sabbath — there is no Sunday worship service. If the ASR or a
+  draft says "Sunday" in connection with *worship*, it is wrong — use **Sabbath service / Saturday**.
+  But a **preaching meeting** on Sunday can be legitimate — the July 2026 hybrid preaching
+  gathering had one ("Ordinarily we hold the preaching gathering in Zion; now we use a hybrid,
+  with a preaching meeting on Sunday"). Don't auto-correct every "Sunday" to "Sabbath"; check
+  whether it's describing worship (wrong, fix it) or a preaching meeting (can be right) and verify
+  against Anthony's notes.
 - **Mega Preaching Day, Bible Seminar, Passover Exhibition** — recurring church events.
 
 ## Number-reading cautions
@@ -70,6 +80,31 @@ Numbers are often correct but scrambled in sequence. Read them in context, not l
 
 When a number can't be resolved with confidence, describe it qualitatively ("in the tens of
 thousands," "roughly 60 new evangelists") rather than inventing a false-precise figure.
+
+## Rulings from the July 2026 First-Half Review
+
+Closed, decided questions from the July 12, 2026 education (full detail and quotes in
+`CHURCH-VOCABULARY.md` Part 2 — this is the compact version):
+
+- **"Eight preaching competencies" was a mishearing of "faith and preaching competency"** —
+  faith (internal capacity, 4 attitudes) + preaching competency (external capacity, 3 skills);
+  "faith and" was heard as "eight."
+- **Narrow-sense "evangelist" EXCLUDES group leaders and unit leaders** — never "including."
+- **Evangelists' conduct shapes NEW members** — not "other members."
+- **Evangelist qualification: participate in preaching 8 or more times** — not "four times or more."
+- **"Reporting," not "auditing,"** for gospel-activity records.
+- **The unit-leader recommendation list goes to the OVERSEER** — not "the coordinator," not "send me."
+- **Three confidences before baptism, in order:** first the Bible, second the brothers and
+  sisters, third seeing the preaching — then baptism.
+- **EduLMS tracks each member's weekly SELF-ASSESSMENT** (the Sabbath gospel review) — do not
+  confuse this with the separate Elohim Academy 70-subjects unit-leader requirement.
+- **"Brother Walter"** — not "Watson."
+- **The unity/fellowship time is "fun time"** — not "spare time."
+- **"Do not try to force contacts; fruit cannot be made."** — use this exact sentence when this
+  teaching point comes up.
+- **No business-jargon drift in new documents:** never "proactive knowledge worker"; never
+  "preaching partner" (use "ready soul"). (Two existing finals still contain the old phrasing —
+  that's fine, finals win; the rule is for documents written from here on.)
 
 ## How to use this file
 
