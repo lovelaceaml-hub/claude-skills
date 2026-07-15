@@ -21,6 +21,7 @@ a recipe, assume it is spiritual content mis-transcribed.
 |---|---|
 | product, pricing, price, sales, business, purchasing, purchase, transaction, order | gospel / preaching / preaching the gospel |
 | simple pricing, five preachings, street pricing | simple (street) preaching |
+| proactive knowledge worker | **proactive gospel worker** ("knowledge" misheard for "gospel") |
 | customer, customer data, customer situation | worship attendance / attendees |
 | value depreciation, value, index, remarkable growth of the number | gospel results / number of baptisms or evangelists |
 | baptism | baptism (usually correct) |
@@ -102,9 +103,11 @@ Closed, decided questions from the July 12, 2026 education (full detail and quot
 - **The unity/fellowship time is "fun time"** — not "spare time."
 - **"Do not try to force contacts; fruit cannot be made."** — use this exact sentence when this
   teaching point comes up.
-- **No business-jargon drift in new documents:** never "proactive knowledge worker"; never
-  "preaching partner" (use "ready soul"). (Two existing finals still contain the old phrasing —
-  that's fine, finals win; the rule is for documents written from here on.)
+- **No business-jargon drift in new documents:** "proactive knowledge worker" is an ASR garble for
+  "proactive gospel worker" — use "proactive gospel worker." "preaching partner" is the CORRECT
+  term; never use "ready soul" (an earlier editorial invention, now overturned).
+- **The finals now carry the official SIX roles of the evangelist** (per canon ruling #16) and use
+  "proactive gospel worker" throughout — both fixed as of the July 15, 2026 second-round rulings.
 
 ## How to use this file
 
