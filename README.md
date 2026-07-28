@@ -18,6 +18,7 @@ survives model changes and new conversations.
 | `education-recap` | Turn a raw church transcript into clean, usable documents — a de-garbled Markdown transcript split by section, plus review summaries and/or "polished manuscripts" of the teaching, however many the recording actually calls for |
 | `finish-and-verify` | How to finish work: testing, review, docs, backup, evidence-based handoff |
 | `instruction-maintenance` | Where a lesson should durably live (prompt, project docs, policy, skill, memory, hook) |
+| `interview` | Interview or grill Anthony — build a spec from a rough idea, or stress-test an existing plan, then write it down |
 | `optimumedicine-billing` | Anthony's medical-billing job — the PHI git allow-list safety rule, the AC reports pipeline, systems orientation |
 | `plaud-shared` + `plaud-browse/find/read/digest/followup/export` | Working with Plaud recordings end to end |
 | `project-lifecycle` | Start, document, back up, and hand off owned projects |
