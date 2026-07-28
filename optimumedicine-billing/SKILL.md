@@ -1,0 +1,36 @@
+---
+name: optimumedicine-billing
+description: Anthony's medical-billing day job (~/Projects/OptimuMedicine) — the confidentiality/PHI git allow-list that must be verified before any commit, the live AC reports pipeline, orientation to the billing systems, and document-building conventions. Use before ANY work inside ~/Projects/OptimuMedicine, before any commit or push there, and for anything touching Advanced Claims (AC) reports, the billing mastersheet, or billing-department deliverables.
+---
+
+# OptimuMedicine (Anthony's day job)
+
+`~/Projects/OptimuMedicine` is Anthony's **job**, not a hobby project: he is the incoming Revenue Cycle Manager over the billing department of an air + ground ambulance company (~$1.2M/month). It is active and current — never treat it as archived. Everything in it is work data; the source material contains PHI (HIPAA-protected patient information) and confidential company detail.
+
+## The one rule that protects the job — verify before EVERY commit
+
+The repo pushes to the private GitHub remote `lovelaceaml-hub/OptimuMedicine`, and its `.gitignore` is an **allow-list**: `*` ignores everything, then un-ignores ONLY `.gitignore`, `docs/`, `output/`, and `scripts/`.
+
+- **Only `docs/`, `output/`, `scripts/` reach GitHub. Nothing with PHI, patient identifiers, or real employee names may ever be placed in those three folders.** Anonymize first.
+- Confidential-and-local **by design** (ignored — leave them that way): the root meeting transcripts, `transcript-clean.md`, `Notes/`, `Provided Documents/`, `Reports/` (real AC exports live here), `Management/` (the real-names team deliverables), `working/`, `qa/`.
+- **Never `git add -f`** anything here. Before committing, run `git status --porcelain` and read the staged paths; when in doubt, `git diff --cached --stat`.
+- Keep this project isolated from church, personal, and monetization work — no shared examples, data, or cross-references in either direction. The Room already treats OptimuMedicine as a sensitive project requiring typed confirmation.
+
+## Orientation
+
+- Claims pipeline: **Implicit (dispatch) → Microsoft Lists (flights) → ESO (clinical) → Advanced Claims ("AC", the billing system)**. Stripe and QuickBooks are disconnected satellites. ESO→AC silent drops mean unbilled revenue — that risk motivates the missed-claim tracker.
+- Team: three billers heading to two + Anthony. Real names, per-person duties, and coverage risks live **locally only** in `Management/Billing-Team-Responsibility-and-Workflow-Map.docx` (built by `Management/build_map.py`) and in the auto-memory note `optimumedicine-billing`. Keep names out of this skill and out of the pushed folders.
+- Reporting doc of record: **`docs/AC-REPORTING-STANDARD.md`** (July 28, 2026 — it replaces `AC-REPORT-CATALOG.md`, which was written from one sample export). Read the standard's §3 before building any report. Pipeline architecture: `docs/REPORTS-PIPELINE-GUIDE.md`.
+
+## The AC reports pipeline (live)
+
+- System: work-OneDrive folder `Billing Reports/{Drop,Archive}` + `OptimuMedicine-Mastersheet.xlsx`, whose **embedded Power Query** rebuilds its tabs on open from the newest exports in `Drop`, classified by header signature. The M source of truth is `scripts/report_pipeline/queries/Section1.m`; the builder/injector scripts live in `scripts/report_pipeline/`.
+- AC CSV quirks: the header row repeats mid-file; rows fan out once per claim workflow tag; the column literally named `Primary Payer  Class` has TWO spaces.
+- **Mac Excel cannot complete a scripted Power Query refresh** (the fill needs an interactive consent click — proven with Microsoft's own template). Fill-verification happens on Windows. `Billing Reports/Setup/import_queries.ps1` has Windows Excel re-author all queries natively via COM — the cannot-fail path, safe to rerun.
+- Correctness check: `scripts/report_pipeline/expected_kpis.py` against the synthetic data in `Reports/Samples/synthetic/` (snapshot: `expected_kpis_snapshot.txt`).
+- Mac Excel gotchas: fully kill Excel between failed opens or `open -a` silently no-ops; `a1`/`a2` are reserved words in Excel AppleScript; Anthony has declined Excel screen access twice — do not re-ask.
+
+## Building documents here
+
+- `python-docx` 1.2.0 IS installed; there is NO pandoc and NO LibreOffice — do not try to install them. Preview a built docx via `textutil` → HTML, or headless Chrome for HTML→PNG.
+- The anonymized handbook is built by `scripts/build_handbook.py`; reuse its helpers for new deliverables. For the compiled-report workflow (subagent split + verification), see the `docx-reports` skill.

@@ -12,7 +12,16 @@ survives model changes and new conversations.
 | `lv-zion-firebase-apps` | How to safely work on the church Firebase apps (incl. deploy safety rules) |
 | `wm-social-automations` | The GroupMe nightly post and the Signal poll VM |
 | `building-apps-for-anthony` | How to build and hand off anything new for Anthony |
+| `build-polished-apps` | Design standards for modern, accessible app interfaces |
+| `deep-agentic-research` | Multi-agent research with independent lanes and skeptical cross-review |
+| `docx-reports` | The Haiku + Sonnet subagent split for compiled Word reports, plus this Mac's docx toolchain |
 | `education-recap` | Turn a raw church transcript into clean, usable documents — a de-garbled Markdown transcript split by section, plus review summaries and/or "polished manuscripts" of the teaching, however many the recording actually calls for |
+| `finish-and-verify` | How to finish work: testing, review, docs, backup, evidence-based handoff |
+| `instruction-maintenance` | Where a lesson should durably live (prompt, project docs, policy, skill, memory, hook) |
+| `optimumedicine-billing` | Anthony's medical-billing job — the PHI git allow-list safety rule, the AC reports pipeline, systems orientation |
+| `plaud-shared` + `plaud-browse/find/read/digest/followup/export` | Working with Plaud recordings end to end |
+| `project-lifecycle` | Start, document, back up, and hand off owned projects |
+| `the-room` | The Room multi-agent chat app — fresh-chat-per-phase rule, safety rules, operations |
 
 Each skill is a folder with a `SKILL.md` file. To update one, just edit its `SKILL.md`
 (or ask Claude to). This folder is backed up as the private GitHub repo
