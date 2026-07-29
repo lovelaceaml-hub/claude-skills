@@ -12,6 +12,7 @@ survives model changes and new conversations.
 | `lv-zion-firebase-apps` | How to safely work on the church Firebase apps (incl. deploy safety rules) |
 | `wm-social-automations` | The GroupMe nightly post and the Signal poll VM |
 | `building-apps-for-anthony` | How to build and hand off anything new for Anthony |
+| `codex-handoff` | Hand a project to Codex: write docs/CODEX-HANDOFF.md, then a Codex review loop until Codex confirms it can take over |
 | `build-polished-apps` | Design standards for modern, accessible app interfaces |
 | `deep-agentic-research` | Multi-agent research with independent lanes and skeptical cross-review |
 | `docx-reports` | The Haiku + Sonnet subagent split for compiled Word reports, plus this Mac's docx toolchain |
