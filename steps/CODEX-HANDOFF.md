@@ -2,9 +2,18 @@
 
 **You already have this skill.** `~/.claude/skills/steps` is symlinked into `~/.agents/skills/steps`, your global skill directory, so you load the exact same `SKILL.md` Claude does. Nothing to install.
 
-What this document is: what changed in that file on July 29, 2026, your half of the runtime mapping, and how to confirm you're wired correctly.
+What this document is: the mandatory post-planning handoff contract, your half of the runtime mapping, and how to confirm you're wired correctly.
 
 ## What changed
+
+After every completed planning session, the skill now requires Anthony to choose one implementation mode before any work starts:
+
+- **Steps:** one section per fresh chat.
+- **Full project:** the entire approved plan in one fresh chat.
+
+The planning chat must stop after asking this question:
+
+> Do you want to implement this as **Steps** (one section per fresh chat) or **Full project** (the entire plan in one fresh chat)?
 
 The skill now tells Anthony **which model, which effort level, and whether to use agents** for every section of a plan — not just the copy-paste prompt for the next chat.
 
@@ -12,6 +21,8 @@ The skill now tells Anthony **which model, which effort level, and whether to us
 - The rubric in the body is runtime-neutral: **frontier / balanced / fast** tiers plus the effort ladder. Each runtime's card at the bottom maps tiers to real model names.
 - Every model and every effort rung is available for the primary pick, the secondary pick, and for agents. The rubric chooses; it fences nothing off. The one standing rule: for irreversible, user-facing, or real-people's-data work, recommend the frontier tier — and if you recommend lower, give the reason in the same breath.
 - Plan files now carry a per-section setup line written for **both** runtimes, so a plan annotated in a Claude chat still reads correctly when you pick it up.
+- The model, effort, orchestration, rationale, and fallback guidance applies to both Steps and Full project. Full project uses all setup lines while completing the sections in one fresh chat.
+- A one-section plan still gets the same mode question and fresh-chat handoff.
 
 ## Your runtime card
 
@@ -39,7 +50,7 @@ Don't tell him to hand-edit `~/.codex/config.toml` for one section. That file is
 
 ## The only difference from Claude's side
 
-The procedure is identical — one section per chat, plan file as shared memory, stop after each section, hand over a copy-paste prompt. Only two things differ:
+The post-planning choice and fresh-chat rule are identical. Steps uses one section per chat; Full project uses one fresh chat for the entire plan. Only two runtime details differ:
 
 1. The names in the setup line (`gpt-5.6-sol · high`, not `Opus 5 · high`).
 2. Claude has a keyword, `ultracode`, that opts a turn into full multi-agent orchestration. You have no keyword — for you a fan-out means deliberately spawning several sub-agents for one section. Recommend it the same way, and let Anthony say yes before a large one.
@@ -57,10 +68,11 @@ The symlink must resolve to `/Users/anthony/.claude/skills/steps`, and the file 
 ```
 Read ~/.agents/skills/steps/SKILL.md and ~/.agents/skills/steps/CODEX-HANDOFF.md.
 
-Confirm three things in plain language, no more than five lines total:
+Confirm four things in plain language, no more than six lines total:
 1. That the symlink resolves and you load the same skill file Claude does.
-2. Your model and effort mapping for steps mode, in your own words.
-3. Anything in the skill that is wrong or unworkable for Codex specifically.
+2. That every completed plan requires a Steps-or-Full-project choice and a fresh-chat handoff.
+3. Your model and effort mapping for both modes, in your own words.
+4. Anything in the skill that is wrong or unworkable for Codex specifically.
 
 Then stop. Do not change any files.
 ```

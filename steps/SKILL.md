@@ -1,19 +1,47 @@
 ---
 name: steps
-description: Work a plan one section at a time across fresh chats — implement only the current section, log it in the plan file, then hand Anthony a copy-paste prompt to start the next section in a NEW chat, along with the model, effort level, and agents to use for it. Runs in both Claude Code and Codex. NEVER self-activate. Use only when Anthony types /steps, asks for sectioned/phased work, or answers yes when offered; when a large multi-section plan is approved and this mode is off, offer it with ONE question. Also active for the whole session when Anthony's prompt says "Implement section/phase N of the plan at <path>".
+description: After every completed planning session, ask Anthony whether to use Steps or Full project, then begin implementation only in a fresh chat. Steps implements one section per chat; Full project implements the entire approved plan in one chat. Always annotate every section with model, effort, and agent recommendations. Runs in both Claude Code and Codex. Also active for the whole session when Anthony's prompt says "Implement section/phase N of the plan at <path>" or "Implement the full plan at <path>".
 ---
 
 # Steps mode
 
-One section per chat; the plan file is the shared memory between chats. This keeps every chat's context small and focused — the same standing rule that built The Room v2 phase by phase.
+This skill has two implementation modes. In both modes, planning ends with a choice and implementation starts in a fresh chat. The plan file is the shared memory between chats.
 
-Activation is Anthony's call only: `/steps`, an explicit ask, or a yes to a single offer. Never switch into this mode silently.
+**Steps:** one section per fresh chat. The current chat implements only the selected section, logs it, and hands off the next section.
+
+**Full project:** the entire approved plan is implemented in one fresh chat. The new chat still reads the full plan, uses each section's setup line, and records progress in the Build log, but it does not stop for a section-by-section handoff.
+
+## Mandatory post-planning choice
+
+After **every completed planning session**, including a one-section or otherwise small plan:
+
+1. Make the plan durable if needed, number its sections, annotate **every** section with the setup line below, and add a `## Build log` section.
+2. Ask Anthony exactly:
+
+   > Do you want to implement this as **Steps** (one section per fresh chat) or **Full project** (the entire plan in one fresh chat)?
+
+3. Do not begin implementation in the planning chat. Wait for Anthony's choice.
+4. Once he chooses, give him the appropriate copy-paste prompt and begin only when that prompt is used in a new chat:
+
+   **Steps**
+
+   ```text
+   Implement section <N> of the plan at <full path to plan file>
+   ```
+
+   **Full project**
+
+   ```text
+   Implement the full plan at <full path to plan file>
+   ```
+
+This choice is mandatory even when the plan has only one section. The model, effort, orchestration, rationale, and fallback guidance below applies in both modes.
 
 Every section carries a **setup line**: model, effort level, and orchestration (solo, helper agents, or a full fan-out). Anthony gets that setup line with the handoff prompt, so starting the next chat is one paste plus one setting change.
 
 Both runtimes load this same file. Work out which one you are in — Claude Code or Codex — and use that runtime's card near the bottom. They do not offer the same model names or the same effort rungs.
 
-## Starting (`/steps` with a plan or an idea)
+## Preparing the plan and fresh-chat handoff
 
 1. Find the plan: an approved plan-mode file, a plan in the project's `docs/`, or the conversation itself. If there is no real plan yet, build one first (for anything big, offer `/interview` to lock it).
 2. Save the plan somewhere durable if it isn't already: project work → `docs/PLAN-<topic>.md` in that repo (committed); cross-project work → `~/.claude/plans/`. Number the sections. Each section must be one-chat-sized — finishable well before the context runs long; split any that aren't.
@@ -29,7 +57,11 @@ Both runtimes load this same file. Work out which one you are in — Claude Code
 
    Do all sections up front, not just the next one — Anthony can see the whole road, and the sizing is a check on whether the sections were split correctly.
 4. Add a `## Build log` section to the plan file if missing.
-5. Then implement ONLY the first unfinished section (or the section Anthony named).
+5. Complete the mandatory post-planning choice above. Do not implement here.
+
+When Anthony chooses **Steps**, the fresh chat implements ONLY the first unfinished section (or the section Anthony named).
+
+When Anthony chooses **Full project**, the fresh chat implements every unfinished section in order, using the setup line for each section and recording progress in the Build log.
 
 ## Picking the model, effort, and orchestration
 
@@ -71,6 +103,14 @@ The third part of the setup line. Most sections are solo; say `Agents: none` and
 - The ADHD reply rules apply: progress line every working turn.
 - If the section turns out harder than its setup line assumed, say so, tell Anthony what to switch to, and log it.
 
+## During a full project
+
+- Read the FULL plan plus its Build log before touching anything.
+- Work through every unfinished section in order; do not omit or silently redesign a section.
+- Use each section's setup line. If the current model or effort does not match, state the mismatch before starting that section and follow Anthony's direction.
+- Record each completed section in the Build log, including deviations and setup-line accuracy.
+- Run the full verification and wrap-up only after all sections are complete.
+
 ## Finishing a section
 
 1. Verify the section's work (proportional — use `finish-and-verify` for anything user-facing).
@@ -94,7 +134,7 @@ The third part of the setup line. Most sections are solo; say `Agents: none` and
 
 ## Fresh-chat entry
 
-A prompt of the form "Implement section N of the plan at <path>" means this skill is active for the whole session — no `/steps` needed. Read the plan and Build log first, then follow the rules above.
+A prompt of the form "Implement section N of the plan at <path>" means Steps mode is active for the whole session. A prompt of the form "Implement the full plan at <path>" means Full project mode is active for the whole session. No `/steps` is needed. Read the plan and Build log first, then follow the rules above.
 
 Check the section's setup line against what is actually running. If it doesn't match, say so in one line before starting — "This section wants frontier · xhigh; you're on a balanced model. Switch, or say go and I'll work as-is." Then do what Anthony says. Never stall a whole section over it.
 
