@@ -1,11 +1,17 @@
 ---
 name: optimumedicine-billing
-description: Anthony's medical-billing day job (~/Projects/OptimuMedicine) — the confidentiality/PHI git allow-list that must be verified before any commit, the live AC reports pipeline, orientation to the billing systems, and document-building conventions. Use before ANY work inside ~/Projects/OptimuMedicine, before any commit or push there, and for anything touching Advanced Claims (AC) reports, the billing mastersheet, or billing-department deliverables.
+description: Anthony's medical-billing day job — NEW work lives in "~/Projects/NEW OPTIMUMEDICINE" (fresh start July 28, 2026; the old ~/Projects/OptimuMedicine is history-only and must not be read for new reporting work). Covers the confidentiality/PHI boundaries, the approved reports-automation plan, orientation to the billing systems, and document-building conventions. Use before ANY OptimuMedicine work, and for anything touching Advanced Claims (AC) reports, the billing mastersheet, or billing-department deliverables.
 ---
 
 # OptimuMedicine (Anthony's day job)
 
-`~/Projects/OptimuMedicine` is Anthony's **job**, not a hobby project: he is the incoming Revenue Cycle Manager over the billing department of an air + ground ambulance company (~$1.2M/month). It is active and current — never treat it as archived. Everything in it is work data; the source material contains PHI (HIPAA-protected patient information) and confidential company detail.
+This is Anthony's **job**, not a hobby project: he is the incoming Revenue Cycle Manager over the billing department of an air + ground ambulance company (~$1.2M/month). Everything in it is work data; the source material contains PHI (HIPAA-protected patient information) and confidential company detail.
+
+## FRESH START — July 28, 2026 (Anthony's explicit instruction)
+
+- **The working folder is `~/Projects/NEW OPTIMUMEDICINE`** (curated: Reference Documents, Reports Project, Notes Repository, Company Documents). It is PHI-bearing, **local-only**: not a git repo, blanket-ignored by the projects-index allow-list, no remote — do not create one without an explicit decision.
+- **Do NOT read or reuse the old `~/Projects/OptimuMedicine` for new work.** Anthony: "I don't want you to view that old project at all. I want you to start fresh." That includes its Section1.m, mastersheet, AC-REPORTING-STANDARD.md, and report_pipeline scripts. The old-project sections further down in this skill are retained for historical context of the old repo only.
+- **Reports plan of record (approved):** `NEW OPTIMUMEDICINE/Reports Project/docs/REPORTS-AUTOMATION-PLAN.md`, with `BENCHMARKS.md` (metric targets + sources) and `MPCLOUD-SUPPORT-EMAIL.md` beside it. Summary: 7 scheduled AdvanceReporting email exports (one many-per-claim dimension each, XLSX non-paginated, timestamped) + daily bank CSV + weekly ESO export → OneDrive `RCM Data Drop` folder → 3 workbooks (RCM Master 13 tabs, Cash Recon 7 tabs, hand-edited Reference) refreshing on open on Anthony's WORK WINDOWS PC; 13 AR Codes in 5 queues replace the hand-typed Notes2 status. **As of the plan's approval NOTHING is built — docs only ("no code as of now"); build phases start on Anthony's go (Week 0 = he sends the MP Cloud permission email).**
 
 ## The one rule that protects the job — verify before EVERY commit
 
