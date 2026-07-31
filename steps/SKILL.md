@@ -41,6 +41,8 @@ Every section carries a **setup line**: model, effort level, and orchestration (
 
 Both runtimes load this same file. Work out which one you are in — Claude Code or Codex — and use that runtime's card near the bottom. They do not offer the same model names or the same effort rungs.
 
+**Naming the chat.** Every fresh-chat kickoff and handoff prompt states the project and section by name — never just a bare section number — because the very first line of that prompt is what any session-naming feature has to work with. Take `<Project Name>` from the plan file's own H1 (drop any subtitle after an em dash) and `<section title>` from that section's own header (already written on every section, e.g. `## Section 4 — Reminders and To-dos tab` → `Section 4: Reminders and To-dos tab`) — both already exist in every plan, so this only means carrying text that's already there into the prompt. If the runtime you're in exposes a way to rename the current chat directly, use it, phrased as `<Project> — Section N: <section title>`; otherwise trust the kickoff sentence to carry the name through on its own.
+
 ## Preparing the plan and fresh-chat handoff
 
 1. Find the plan: an approved plan-mode file, a plan in the project's `docs/`, or the conversation itself. If there is no real plan yet, build one first (for anything big, offer `/interview` to lock it).
@@ -127,14 +129,14 @@ The third part of the setup line. Most sections are solo; say `Agents: none` and
    - Then the prompt, in its own code block:
 
      ```
-     Implement section <N+1> of the plan at <full path to plan file>
+     Implement <Project Name> — Section <N+1>: <next section's title> — at <full path to plan file>
      ```
 
 5. If that was the last section: say the plan is complete and run the full wrap-up instead of a handoff prompt.
 
 ## Fresh-chat entry
 
-A prompt of the form "Implement section N of the plan at <path>" means Steps mode is active for the whole session. A prompt of the form "Implement the full plan at <path>" means Full project mode is active for the whole session. No `/steps` is needed. Read the plan and Build log first, then follow the rules above.
+A prompt of the form "Implement `<Project>` — Section N: `<title>` — at `<path>`" (or the older bare "Implement section N of the plan at `<path>`") means Steps mode is active for the whole session. A prompt of the form "Implement the full `<Project>` plan at `<path>`" (or the older bare "Implement the full plan at `<path>`") means Full project mode is active for the whole session. No `/steps` is needed. Read the plan and Build log first, then follow the rules above.
 
 Check the section's setup line against what is actually running. If it doesn't match, say so in one line before starting — "This section wants frontier · xhigh; you're on a balanced model. Switch, or say go and I'll work as-is." Then do what Anthony says. Never stall a whole section over it.
 
