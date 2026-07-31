@@ -1,6 +1,6 @@
 ---
 name: steps
-description: After every completed planning session, ask Anthony whether to use Steps or Full project, then begin implementation only in a fresh chat. Steps implements one section per chat; Full project implements the entire approved plan in one chat. Always annotate every section with model, effort, and agent recommendations. Runs in both Claude Code and Codex. Also active for the whole session when Anthony's prompt says "Implement section/phase N of the plan at <path>" or "Implement the full plan at <path>".
+description: After every completed planning session, ask Anthony whether to use Steps or Full project, then begin implementation only in a fresh chat. Steps implements one section per chat; Full project implements the entire approved plan in one chat. Always annotate every section with model, effort, and agent recommendations. Runs in both Claude Code and Codex. Also active for the whole session when Anthony's prompt says "Implement <Project> — Section/Phase N: <title> — at <path>" (or the older bare "Implement section/phase N of the plan at <path>") or "Implement the full <Project> plan at <path>".
 ---
 
 # Steps mode
@@ -21,18 +21,18 @@ After **every completed planning session**, including a one-section or otherwise
    > Do you want to implement this as **Steps** (one section per fresh chat) or **Full project** (the entire plan in one fresh chat)?
 
 3. Do not begin implementation in the planning chat. Wait for Anthony's choice.
-4. Once he chooses, give him the appropriate copy-paste prompt and begin only when that prompt is used in a new chat:
+4. Once he chooses, give him the appropriate copy-paste prompt and begin only when that prompt is used in a new chat. Every prompt names the project and, for Steps, the section's own title — pulled straight from the plan's H1 and that section's header (see the "Naming the chat" box below) — so the fresh chat's session title is never just "Section N implementation":
 
    **Steps**
 
    ```text
-   Implement section <N> of the plan at <full path to plan file>
+   Implement <Project Name> — Section <N>: <section title> — at <full path to plan file>
    ```
 
    **Full project**
 
    ```text
-   Implement the full plan at <full path to plan file>
+   Implement the full <Project Name> plan at <full path to plan file>
    ```
 
 This choice is mandatory even when the plan has only one section. The model, effort, orchestration, rationale, and fallback guidance below applies in both modes.
