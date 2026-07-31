@@ -75,6 +75,16 @@ drag-and-drop folder, not a real upload.)
 - **Contact sheet:** `makeimg catalog --project <name> --open` builds
   `catalog.html` — every image in a project with its prompt, on one page.
 
+## If Anthony would rather click than ask
+
+There is a local page — `makeimg app`, at <http://127.0.0.1:8770> — with the
+prompt box, a set builder, a searchable gallery of everything he has made, and
+buttons for the folder, PowerPoint, Word and PDF. Offer it when he says he
+wants to browse what he has, or make several pictures himself.
+
+**Don't start it for him from inside a task.** It blocks until Ctrl-C. Give him
+the command. Details: `~/Projects/image-studio/docs/LOCAL-APP.md`.
+
 ## Current engine state
 
 Check `~/Projects/image-studio/docs/ENGINE-NOTES.md` for what's live right
