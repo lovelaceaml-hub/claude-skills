@@ -1,6 +1,6 @@
 ---
 name: steps
-description: After every completed planning session, ask Anthony whether to use Steps or Full project, then begin implementation only in a fresh chat. Steps implements one section per chat; Full project implements the entire approved plan in one chat. Always annotate every section with model, effort, and agent recommendations. Runs in both Claude Code and Codex. Also active for the whole session when Anthony's prompt says "Implement <Project> — Section/Phase N: <title> — at <path>" (or the older bare "Implement section/phase N of the plan at <path>") or "Implement the full <Project> plan at <path>".
+description: After every completed planning session, ask Anthony whether to use Steps or Full project, then begin implementation only in a fresh chat. Steps implements one section per chat; Full project implements the entire approved plan in one chat. Always annotate every section with model, effort, and agent recommendations. Runs in Claude Code, Codex, and Antigravity (agy). Also active for the whole session when Anthony's prompt says "Implement <Project> — Section/Phase N: <title> — at <path>" (or the older bare "Implement section/phase N of the plan at <path>") or "Implement the full <Project> plan at <path>".
 ---
 
 # Steps mode
@@ -39,7 +39,7 @@ This choice is mandatory even when the plan has only one section. The model, eff
 
 Every section carries a **setup line**: model, effort level, and orchestration (solo, helper agents, or a full fan-out). Anthony gets that setup line with the handoff prompt, so starting the next chat is one paste plus one setting change.
 
-Both runtimes load this same file. Work out which one you are in — Claude Code or Codex — and use that runtime's card near the bottom. They do not offer the same model names or the same effort rungs.
+All three runtimes load this same file. Work out which one you are in — Claude Code, Codex, or Antigravity (agy) — and use that runtime's card near the bottom. They do not offer the same model names or the same effort rungs.
 
 **Naming the chat.** Every fresh-chat kickoff and handoff prompt states the project and section by name — never just a bare section number — because the very first line of that prompt is what any session-naming feature has to work with. Take `<Project Name>` from the plan file's own H1 (drop any subtitle after an em dash) and `<section title>` from that section's own header (already written on every section, e.g. `## Section 4 — Reminders and To-dos tab` → `Section 4: Reminders and To-dos tab`) — both already exist in every plan, so this only means carrying text that's already there into the prompt. If the runtime you're in exposes a way to rename the current chat directly, use it, phrased as `<Project> — Section N: <section title>`; otherwise trust the kickoff sentence to carry the name through on its own.
 
@@ -54,6 +54,7 @@ Both runtimes load this same file. Work out which one you are in — Claude Code
    Setup: frontier · high   (fallback: balanced · high)
      Claude: Opus 5 · high  (fallback: Sonnet 5 · high)
      Codex:  gpt-5.6-sol · high  (fallback: gpt-5.6-terra · high)
+     Antigravity: gemini-3.1-pro-high · high  (fallback: gemini-3.6-flash-high · high)
    Agents: none
    ```
 
@@ -207,3 +208,12 @@ Check the section's setup line against what is actually running. If it doesn't m
 - **Independent review:** `/review`, or a fresh reviewer agent with explicit requirements, regression, security, or usability criteria.
 - **Full fan-out:** there's no keyword. It means deliberately spawning several sub-agents for one section — recommend it the same way, and let Anthony say yes.
 - **Second opinion from Claude's side:** `codex exec --sandbox read-only -C <dir> -` with the prompt on stdin.
+
+## Runtime card — Antigravity (agy)
+
+- **Where he changes it:** the model/effort picker in the Antigravity IDE's chat panel, or `agy --model <id> --effort <low|medium|high>` flags for the CLI.
+- **Tiers:** frontier = **gemini-3.1-pro-high** (fallback: **claude-opus-4-6-thinking** — full Claude frontier reasoning is reachable inside Antigravity too) · balanced = **gemini-3.6-flash-high** · fast = **gemini-3.6-flash-low**.
+- **Efforts:** low, medium, high — **no xhigh or max rung**. When a section's setup line calls for xhigh or max, translate it as: stay at high effort and step up to the frontier model instead of hunting for a higher effort setting.
+- **Planning phase:** native, nothing to invoke beyond the product itself — type `/plan` in the chat (replaces the old `/planning`) or press `Shift+Tab` to cycle modes; the CLI takes the same thing as `agy --mode plan`.
+- **Agents:** sub-agent spawning exists natively but there are no tuned, named roles the way Codex has Sol/Terra/Luna. Treat any multi-agent fan-out the same way Codex's full fan-out is treated — recommend it, let Anthony say yes.
+- **Full fan-out:** there's no keyword, same as Codex. Recommend it by name when a section earns it and let Anthony choose.
