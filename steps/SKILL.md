@@ -118,21 +118,71 @@ The third part of the setup line. Most sections are solo; say `Agents: none` and
 1. Verify the section's work (proportional — use `finish-and-verify` for anything user-facing).
 2. Append to the Build log: date, what shipped, any deviation from the plan, anything the next chat must know, and whether the section's setup line was right.
 3. Commit and push (Anthony-owned projects).
-4. **STOP. Do not start the next section.** Give Anthony exactly this, in order:
+4. Create the chip for the next section — see **The chip** below. Exactly one, never queued ahead.
+5. **STOP. Do not start the next section.** Print the closing block below, verbatim in shape.
+6. If that was the last section: keep the same block, but replace the next-chat setup and copy box with "the plan is complete," run the full wrap-up, and drop the next-section question.
 
-   - One line: what now works, with the live link if there is one.
-   - The progress line: "Section 3 of 7 done."
-   - The setup for the next chat — model, effort, orchestration, why, fallback:
+### The closing block
 
-     > **Next chat — set Opus 5, effort High.** Section 4 touches four files and the live database, so it needs the judgment; High keeps the wait short since the plan already fixed the design. *Fallback:* Sonnet 5 · High — faster, acceptable only if you're willing to re-check the data writes. *Agents:* one read-only search agent first, to list every place the booking form is referenced.
+Every section chat ends with this, in this order. It is fixed — same shape every time, so Anthony never hunts for the next action.
 
-   - Then the prompt, in its own code block:
+```
+### Steps status
+✅ Section 1 — <title>
+✅ Section 2 — <title>
+▶️ Section 3 — <title>   ← just finished: <one line of what now works>
+💭 Section 4 — <title>
+💭 Section 5 — <title>
 
-     ```
-     Implement <Project Name> — Section <N+1>: <next section's title> — at <full path to plan file>
-     ```
+**Links:** [Project folder](/abs/path) · [PLAN.md](/abs/path/PLAN.md) · [Live site](https://…) · [<doc changed this chat>](/abs/path)
 
-5. If that was the last section: say the plan is complete and run the full wrap-up instead of a handoff prompt.
+### Next chat — Section 4: <title>
+* **Model:** Opus 5 (Effort: high)
+* **Agents:** no — <one line why>
+* **Reviewer:** yes — read-only, rubric: <what it checks>
+
+<Plain-language paragraph, his words not jargon: why THIS model and effort fit
+THIS section — what about the work needs that judgment, what would go wrong at
+less. Then the alternative model and effort, when to switch to it, and its
+pros and cons in a sentence or two.>
+
+<copy box: the fenced kickoff prompt, all paths absolute>
+
+### What I need from you
+1. ‼️ <blocking item — his time in concrete units, with the clickable link>
+2. <decision he owes>
+3. <thing only he can do>
+```
+
+Then the questions, as the last thing in the turn — clickable where the runtime has buttons, a numbered list to type a reply to where it doesn't. Ask only what applies:
+
+- **Route** — only when the chat surfaced a real fork. Options are the actual routes, recommendation first.
+- **Your to-dos** — "Did you get to the items above?" → *Done* / *Not yet, hold the next section* / *Skip them, not blocking*.
+- **Model** — "Use the recommended `<model · effort>`, or the alternative `<model · effort>`?"
+- **Next section** — "Start Section `<N+1>`?" → *Yes* / *Not yet*. On **Yes**: confirm the chip exists, point him at it, then archive this chat. Do not start the section here — the fresh-chat rule stands.
+
+Rules that ride along:
+
+- Every destination named anywhere in the block carries its link inline — project folder, plan file, live URL, any doc created or changed this chat, dashboards, repos, consoles. Local paths as clickable absolute links.
+- The copy box sits after the reason paragraph and before the to-do list. Every path inside it is absolute.
+- Build the status list from the plan's own Build log, never from memory or a recalled summary — memory goes stale and will show sections as pending that already shipped.
+- Never skip a part because "there's nothing to say." Write "Nothing — you're clear" under **What I need from you**; write the status list even when only one section is done.
+
+### The chip
+
+In runtimes that have background-task chips (Claude Code desktop), create one for the next section before printing the block. It runs locally; set its working directory to the project folder. Its prompt must stand alone — the receiving session shares no context:
+
+- The kickoff line: `Implement <Project> — Section <N+1>: <title> — at <absolute plan path>`
+- **Three docs to read first**, absolute paths. The plan file *including its Build log* is always one. For the other two, name the best that actually exist — check, don't assume: a handoff or progress doc (`docs/HANDOFF.md`, `docs/PROGRESS.md`, `docs/CODEX-HANDOFF.md`), the project's governing skill, its `README.md`, or its user manual. Never name a file you haven't confirmed is there.
+- The setup line verbatim: model · effort · fallback · agents · reviewer — inside the prompt, not only in the summary.
+- The safety facts that matter for that section: deploy commands, branch warnings, what not to touch, where credentials live, whether real people's data is in scope.
+- A gate: confirm the Build log shows Section `<N>` complete; if it doesn't, stop and report rather than working.
+
+The chip's one-line summary carries `Model: X, effort: Y` so Anthony can set the picker before clicking. Chips complement the copy box, never replace it — they don't survive an app restart. Dismiss a chip that gets superseded.
+
+### Chats that aren't a Steps section
+
+An ordinary chat — a quick fix, a question, a one-off task — uses the scaled-down version: links for every destination named, the **What I need from you** list, and the questions when a real decision is open. No status list, no chip, no copy box, since there is no next section to hand off.
 
 ## Fresh-chat entry
 
