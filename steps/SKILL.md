@@ -1,6 +1,6 @@
 ---
 name: steps
-description: After every completed planning session, ask Anthony whether to use Steps or Full project, then begin implementation only in a fresh chat. Steps implements one section per chat; Full project implements the entire approved plan in one chat. Always annotate every section with model, effort, and agent recommendations. Runs in Claude Code, Codex, and Antigravity (agy). Also active for the whole session when Anthony's prompt says "Implement <Project> — Section/Phase N: <title> — at <path>" (or the older bare "Implement section/phase N of the plan at <path>") or "Implement the full <Project> plan at <path>".
+description: After every completed planning session, ask Anthony whether to use Steps or Full project, then begin implementation only in a fresh chat. Steps implements one plan unit per chat; Full project implements the entire approved plan in one chat. Always annotate every plan unit with model, effort, and agent recommendations. Runs in Claude Code, Codex, and Antigravity (agy). Also active for the whole session when Anthony's prompt says "Implement <Project> — Step/Section/Phase <ID>: <title> — at <path>" (or the older bare "Implement step/section/phase <ID> of the plan at <path>") or "Implement the full <Project> plan at <path>".
 ---
 
 # Steps mode
@@ -21,12 +21,12 @@ After **every completed planning session**, including a one-section or otherwise
    > Do you want to implement this as **Steps** (one section per fresh chat) or **Full project** (the entire plan in one fresh chat)?
 
 3. Do not begin implementation in the planning chat. Wait for Anthony's choice.
-4. Once he chooses, give him the appropriate copy-paste prompt and begin only when that prompt is used in a new chat. Every prompt names the project and, for Steps, the section's own title — pulled straight from the plan's H1 and that section's header (see the "Naming the chat" box below) — so the fresh chat's session title is never just "Section N implementation":
+4. Once he chooses, give him the appropriate copy-paste prompt and begin only when that prompt is used in a new chat. Every prompt names the project and, for Steps, the plan unit's own label, identifier, and title — pulled straight from the plan's H1 and that unit's header (see the "Naming the chat" box below) — so the fresh chat's session title is never just "Step A2 implementation" or "Section 2 implementation":
 
    **Steps**
 
    ```text
-   Implement <Project Name> — Section <N>: <section title> — at <full path to plan file>
+   Implement <Project Name> — <Step|Section|Phase> <ID>: <unit title> — at <full path to plan file>
    ```
 
    **Full project**
@@ -41,7 +41,7 @@ Every section carries a **setup line**: model, effort level, and orchestration (
 
 All three runtimes load this same file. Work out which one you are in — Claude Code, Codex, or Antigravity (agy) — and use that runtime's card near the bottom. They do not offer the same model names or the same effort rungs.
 
-**Naming the chat.** Every fresh-chat kickoff and handoff prompt states the project and section by name — never just a bare section number — because the very first line of that prompt is what any session-naming feature has to work with. Take `<Project Name>` from the plan file's own H1 (drop any subtitle after an em dash) and `<section title>` from that section's own header (already written on every section, e.g. `## Section 4 — Reminders and To-dos tab` → `Section 4: Reminders and To-dos tab`) — both already exist in every plan, so this only means carrying text that's already there into the prompt. If the runtime you're in exposes a way to rename the current chat directly, use it, phrased as `<Project> — Section N: <section title>`; otherwise trust the kickoff sentence to carry the name through on its own.
+**Naming the chat.** Every fresh-chat kickoff and handoff prompt states the project and plan unit by name — never just a bare identifier — because the very first line of that prompt is what any session-naming feature has to work with. Preserve the label and identifier used by the plan: `Step A2` stays `Step A2`, `Section 4` stays `Section 4`, and `Phase 3` stays `Phase 3`. Take `<Project Name>` from the plan file's own H1 (drop any subtitle after an em dash) and the unit title from that unit's header (e.g. `## Step A2 — Nothing lands on a blank page` → `Step A2: Nothing lands on a blank page`) — both already exist in every plan, so this only means carrying text that's already there into the prompt. If the runtime you're in exposes a way to rename the current chat directly, use that same `<Project> — <unit label and ID>: <unit title>` phrasing; otherwise trust the kickoff sentence to carry the name through on its own.
 
 ## Preparing the plan and fresh-chat handoff
 
@@ -125,19 +125,22 @@ The third part of the setup line. Most sections are solo; say `Agents: none` and
 
 ### The closing block
 
+Use the plan's own unit label and identifier throughout this block. Never translate
+`Step A2` into `Section 2`, renumber an alphanumeric step, or collapse grouped steps.
+
 Every section chat ends with this, in this order. It is fixed — same shape every time, so Anthony never hunts for the next action.
 
 ```
 ### Steps status
-✅ Section 1 — <title>
-✅ Section 2 — <title>
-▶️ Section 3 — <title>   ← just finished: <one line of what now works>
-💭 Section 4 — <title>
-💭 Section 5 — <title>
+✅ <unit label and ID> — <title>
+✅ <unit label and ID> — <title>
+▶️ <unit label and ID> — <title>   ← just finished: <one line of what now works>
+💭 <unit label and ID> — <title>
+💭 <unit label and ID> — <title>
 
 **Links:** [Project folder](/abs/path) · [PLAN.md](/abs/path/PLAN.md) · [Live site](https://…) · [<doc changed this chat>](/abs/path)
 
-### Next chat — Section 4: <title>
+### Next chat — <unit label and ID>: <title>
 * **Model:** Opus 5 (Effort: high)
 * **Agents:** no — <one line why>
 * **Reviewer:** yes — read-only, rubric: <what it checks>
@@ -160,7 +163,7 @@ Then the questions, as the last thing in the turn — clickable where the runtim
 - **Route** — only when the chat surfaced a real fork. Options are the actual routes, recommendation first.
 - **Your to-dos** — "Did you get to the items above?" → *Done* / *Not yet, hold the next section* / *Skip them, not blocking*.
 - **Model** — "Use the recommended `<model · effort>`, or the alternative `<model · effort>`?"
-- **Next section** — "Start Section `<N+1>`?" → *Yes* / *Not yet*. On **Yes**: confirm the chip exists, point him at it, then archive this chat. Do not start the section here — the fresh-chat rule stands.
+- **Next unit** — "Start `<next unit label and ID>`?" → *Yes* / *Not yet*. On **Yes**: confirm the chip exists, point him at it, then archive this chat. Do not start the unit here — the fresh-chat rule stands.
 
 Rules that ride along:
 
@@ -173,11 +176,11 @@ Rules that ride along:
 
 In runtimes that have background-task chips (Claude Code desktop), create one for the next section before printing the block. It runs locally; set its working directory to the project folder. Its prompt must stand alone — the receiving session shares no context:
 
-- The kickoff line: `Implement <Project> — Section <N+1>: <title> — at <absolute plan path>`
+- The kickoff line: `Implement <Project> — <next unit label and ID>: <title> — at <absolute plan path>`
 - **Three docs to read first**, absolute paths. The plan file *including its Build log* is always one. For the other two, name the best that actually exist — check, don't assume: a handoff or progress doc (`docs/HANDOFF.md`, `docs/PROGRESS.md`, `docs/CODEX-HANDOFF.md`), the project's governing skill, its `README.md`, or its user manual. Never name a file you haven't confirmed is there.
 - The setup line verbatim: model · effort · fallback · agents · reviewer — inside the prompt, not only in the summary.
 - The safety facts that matter for that section: deploy commands, branch warnings, what not to touch, where credentials live, whether real people's data is in scope.
-- A gate: confirm the Build log shows Section `<N>` complete; if it doesn't, stop and report rather than working.
+- A gate: confirm the Build log shows the preceding unit complete; if it doesn't, stop and report rather than working.
 
 The chip's one-line summary carries `Model: X, effort: Y` so Anthony can set the picker before clicking. Chips complement the copy box, never replace it — they don't survive an app restart. Dismiss a chip that gets superseded.
 
@@ -187,7 +190,7 @@ An ordinary chat — a quick fix, a question, a one-off task — uses the scaled
 
 ## Fresh-chat entry
 
-A prompt of the form "Implement `<Project>` — Section N: `<title>` — at `<path>`" (or the older bare "Implement section N of the plan at `<path>`") means Steps mode is active for the whole session. A prompt of the form "Implement the full `<Project>` plan at `<path>`" (or the older bare "Implement the full plan at `<path>`") means Full project mode is active for the whole session. No `/steps` is needed. Read the plan and Build log first, then follow the rules above.
+A prompt of the form "Implement `<Project>` — Step/Section/Phase `<ID>`: `<title>` — at `<path>`" (or the older bare "Implement step/section/phase `<ID>` of the plan at `<path>`") means Steps mode is active for the whole session. Identifiers may be numeric or alphanumeric, such as `A2`. A prompt of the form "Implement the full `<Project>` plan at `<path>`" (or the older bare "Implement the full plan at `<path>`") means Full project mode is active for the whole session. No `/steps` is needed. Read the plan and Build log first, then follow the rules above.
 
 Check the section's setup line against what is actually running. If it doesn't match, say so in one line before starting — "This section wants frontier · xhigh; you're on a balanced model. Switch, or say go and I'll work as-is." Then do what Anthony says. Never stall a whole section over it.
 
