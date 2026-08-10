@@ -25,6 +25,15 @@ survives model changes and new conversations.
 | `plaud-shared` + `plaud-browse/find/read/digest/followup/export` | Working with Plaud recordings end to end |
 | `project-lifecycle` | Start, document, back up, and hand off owned projects |
 | `the-room` | The Room multi-agent chat app — fresh-chat-per-phase rule, safety rules, operations |
+| `make-images` | Make AI images via Image Studio's `makeimg` — no new subscription or API key |
+
+**Vendored design/Stitch bundle** (added 2026-08-05, third-party content — under
+Anthony's review for whether it stays): `design-md`, `taste-design`, `enhance-prompt`,
+`find-skills`, `react-vite-dashboard`, `remotion`, `shadcn-ui`, and nine `stitch-*`
+skills (`code-to-design`, `extract-design-md`, `extract-static-html`, `generate-design`,
+`loop`, `manage-design-system`, `react-components`, `react-native`, `upload-to-stitch`).
+These convert designs between code and Google Stitch; `build-polished-apps` remains the
+policy-mandated design authority.
 
 Each skill is a folder with a `SKILL.md` file. To update one, just edit its `SKILL.md`
 (or ask Claude to). This folder is backed up as the private GitHub repo
