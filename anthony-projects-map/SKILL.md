@@ -59,12 +59,12 @@ Before deploying anything Firebase/npm-based, read the `anthony-mac-environment`
 - **passover-exhibition-survey** — Not an app — records · last changed 2026-07-16
 - **personal-appearance-guide** — Local only — confidential personal appearance research · last changed 2026-07-19
 - **personal-flow** — Working on the Mac, from the iPhone browser, and from the iPhone keyboard on its own — and now rewriting selected text on the Mac. Phase 4 (Command Mode) built and… · http://127.0.0.1:8825 · last changed 2026-08-06 · ⚠️ on branch `phase/4-command-mode`, 13 ahead of main
-- **personal-plaud** — Live — Section 7 grill in progress (31 July 2026): the transcript junk fix shipped — Whisper's hallucination loops ("Thank you. Thank you. …" ×40, foreign-language… · http://127.0.0.1:8823 · last changed 2026-08-03
-- **plaud-workflow** — Live · last changed 2026-08-06
-- **preaching** — Last reviewed: August 9, 2026 · https://lvzion.vercel.app · last changed 2026-08-09 · ⚠️ on branch `codex/lv-zion-auth-doc-reconciliation`, 8 ahead of main
+- **personal-plaud** — Live — Section 7 grill in progress (31 July 2026): the transcript junk fix shipped — Whisper's hallucination loops ("Thank you. Thank you. …" ×40, foreign-language… · http://127.0.0.1:8823 · last changed 2026-08-10
+- **plaud-workflow** — Live · last changed 2026-08-10
+- **preaching** — Last reviewed: August 9, 2026 · https://lvzion.vercel.app · last changed 2026-08-10 · ⚠️ on branch `codex/lv-zion-auth-doc-reconciliation`, 9 ahead of main
 - **season-map** — Live local-first app - encrypted planning and the companion workbook are verified; private cloud sync and first-time user testing remain pending · https://season-map-ashy.vercel.app · last changed 2026-07-22
 - **speakers-forge** — Live · https://claude.ai/code/artifact/e7c215d5-40e3-4a45-9693-79ecd3da0822 · last changed 2026-07-18
-- **study-room-scheduler** — Both systems active by owner decision August 1, 2026; bookings do not synchronize. The July 26 End early and earlier UI refinements are live here · https://lvrooms.web.app · last changed 2026-08-07
+- **study-room-scheduler** — Both systems active by owner decision August 1, 2026; bookings do not synchronize. The July 26 End early and earlier UI refinements are live here · https://lvrooms.web.app · last changed 2026-08-10
 - **the-room** — Live — installed on this Mac (v2 rebuild through Phase 5: concurrent Team Mode, quota leashes, one-writer safety, directives/watchdogs, sensitive-project gates,… · http://127.0.0.1:8091 · last changed 2026-07-30
 - **tools** · not a git repo
 - **video-transcriber** — Existing sites are live; Academy-domain support is built and locally verified, with one Chrome Reload click still required. Finished videos and transcripts now… · http://127.0.0.1:8765. · last changed 2026-08-03
