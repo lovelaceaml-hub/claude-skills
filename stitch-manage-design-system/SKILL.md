@@ -35,18 +35,18 @@ Stitch MCP tools:
 
 ## 🧠 Synthesis from Description
 
-If you need to extract a design system from existing screens, use the `design-md` skill (in the `stitch-utilities` plugin).
+If you need to extract a design system from existing source, use the portable `stitch::extract-design-md` skill.
 
 If there are no existing screens (new project), or the user provides a direct description (e.g., "dark theme, blue and purple, rounded, Inter font"):
 
-1. Map the user's vague terms to precise values using the design mappings (see `design-md` skill in `stitch-utilities` or `generate-design` skill).
+1. Map the user's vague terms to precise values using `stitch::extract-design-md` or `stitch::generate-design`.
 2. Select concrete hex codes, font families, and roundness values.
-3. Generate the `DESIGN.md` file (refer to the `design-md` skill in `stitch-utilities` for structure).
+3. Generate the `DESIGN.md` file using the structure below.
 4. Proceed to the "Create or Update Design System in Stitch" step below.
 
 ## 📝 Output Structure
 
-The `DESIGN.md` file should follow the structure defined in the `design-md` skill (in the `stitch-utilities` plugin).
+The `DESIGN.md` file should describe the product purpose and visual identity, then record reusable color, typography, spacing, shape, elevation, imagery/icon, component, state, responsive, motion, accessibility, and anti-pattern decisions with concrete values.
 
 ## 🚀 Create or Update Design System in Stitch
 
@@ -63,9 +63,9 @@ design system in Stitch.
 > before proceeding. Do **NOT** upload until the user confirms.
 
 1. **Upload `DESIGN.md`**:
-   - **Option A (Recommended - Uploader Script)**: Use the modified `upload-to-stitch` Python script which natively handles `.md` files. It base64-encodes the markdown file in-process and sends it to the `/v1/projects/{projectId}/screens:batchCreate` endpoint, bypassing output token limits.
+   - **Option A (Recommended - Uploader Script)**: Use the modified `stitch::upload-to-stitch` Python script from the active `stitch-upload-to-stitch` directory; it natively handles `.md` files. It base64-encodes the markdown file in-process and sends it to the `/v1/projects/{projectId}/screens:batchCreate` endpoint, bypassing output token limits.
      ```bash
-     python3 stitch-skills/plugins/stitch-design/skills/upload-to-stitch/scripts/upload_to_stitch.py \
+     python3 <SKILL_DIR>/../stitch-upload-to-stitch/scripts/upload_to_stitch.py \
        --project-id <PROJECT_ID> \
        --file-path /path/to/DESIGN.md \
        --api-key <API_KEY> \
@@ -129,4 +129,4 @@ See [reference/tool-schema.md](reference/tool-schema.md) for the full
 
 ## 💡 Best Practices
 
-Refer to the `design-md` skill (in the `stitch-utilities` plugin) for best practices on describing design elements.
+Keep every design description concrete enough that another runtime can reproduce it without access to the original screen.

@@ -9,10 +9,10 @@ description: Start, build, update, document, privately back up, and hand off pro
 
 1. Read `anthony-projects-map` to confirm the project does not already exist or belong inside an existing system.
 2. Read `anthony-mac-environment` before npm/npx, Firebase, clasp, LaunchAgent, or Mac automation work.
-3. Read `building-apps-for-anthony` for significant apps, features, or automations.
+3. Read `build-polished-apps` for a new app, redesign, or significant user-interface change.
 4. Read the repository's top-level `AGENTS.md` first, then inspect its README, `docs/HANDOFF.md`, active plan and Build log, status, remote, live URL, tests, and user changes. If the contract is missing, record that gap and create it as part of authorized project work.
 5. Record a baseline of pre-existing changed and untracked files, relevant failing checks, and current user-visible behavior before editing.
-6. Ask Anthony only about product, church, personal, or business choices that materially change the result. Own the technical decisions.
+6. Ask Anthony only about product, church, personal, or business choices that materially change the result. Own the technical decisions. Complete technical setup yourself; leave Anthony only identity, consent, purchase, or physical-device actions that genuinely require him, written as small click-level steps.
 
 ## Establish the project safely
 
@@ -25,6 +25,16 @@ description: Start, build, update, document, privately back up, and hand off pro
 - Keep secrets in Keychain, environment files excluded from Git, or provider secret stores.
 
 Do not initialize, commit, push, document, or index a read-only investigation, external repository Anthony does not own, disposable test fixture, or temporary research folder as though it were a permanent project.
+
+## Reusable engineering safeguards
+
+Apply these defaults only when the project's requested behavior calls for them; do not retrofit architecture merely because a safeguard is listed here.
+
+- **Offline-safe adoption:** When an app moves from local or baked-in data to a live source, keep the known-good offline fallback and validate incoming data before adopting it. Reject missing, malformed, or unsafe records rather than replacing the fallback blindly.
+- **Chrome MV3 extensions:** Let the browser handle the job whenever possible. Add a local helper only when native tooling requires it; bind that helper to loopback and require a per-app shared token on every request.
+- **Importers and watchers:** Copy incoming files to a staging area, wait for writes to settle, lock processing, and deduplicate with stable source IDs in a small state file.
+- **Money:** Store monetary values as integer minor units (such as cents), never floating-point numbers.
+- **Sensitive local apps:** Bind local services to loopback and expose them only through an authenticated Tailscale/TLS path; never bind sensitive data services to an untrusted network interface.
 
 ## Keep one per-repository contract
 

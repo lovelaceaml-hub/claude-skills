@@ -130,6 +130,16 @@ Do not report style nits.
 
 Give the reviewer the request, approved plan and Build log, execution envelope, complete diff, and verification evidence. Never tell the reviewer what verdict to reach. A required reviewer failure is not a pass: log it and print the full review brief as a copy-paste fallback.
 
+## Cross-runtime takeover
+
+The active plan, its Build log, top-level `AGENTS.md`, and `docs/HANDOFF.md` are the runtime-neutral handoff. Before a lane takeover, ground from the real project in this order: project handoff/progress/plan docs; README and deploy configuration; recent Git history and status; then governing skills. Never guess remaining work.
+
+The receiving runtime must be able to distinguish verified state from assumptions and find: numbered remaining work with observable acceptance criteria; exact run/test/deploy commands; branch and deployment traps; authoritative references; credential locations by name only; privacy, local-only, schema, and external-action boundaries; and unresolved questions. Put those facts in the canonical project files above, not only in chat.
+
+Use the section's read-only reviewer contract to argue against takeover readiness. Fold every accepted answer into the canonical files and Build log. Stop after three unsuccessful review rounds or when only Anthony can answer; a failed reviewer call or an unconfirmed handoff remains pending.
+
+Legacy `docs/CODEX-HANDOFF.md` files remain historical evidence. Read one when the active plan points to it, migrate any still-open contract into `AGENTS.md`, `docs/HANDOFF.md`, and the active plan, and do not create a new runtime-specific handoff file.
+
 When Anthony chooses **Steps**, the fresh chat implements ONLY the first unfinished section (or the section Anthony named).
 
 When Anthony chooses **Full project**, the fresh chat implements every unfinished section in order, using the setup line for each section and recording progress in the Build log.
@@ -296,17 +306,17 @@ Check the section's setup line against what is actually running. If it doesn't m
 ## Runtime card — Claude Code
 
 - **Where he changes it:** the model selector in the Claude Code app; `/model` in the terminal.
-- **Tiers:** frontier = **Opus 5** · balanced = **Sonnet 5** · fast = **Haiku 4.5**. Fable 5 is also in the picker; this rubric doesn't route build work to it.
+- **Tiers:** frontier = **Opus 5** · balanced = **Sonnet 5** · fast = **Haiku 4.5**. Use the current picker as the availability source; do not maintain an exhaustive model catalog here.
 - **Efforts:** low, medium, high, xhigh, max — all five available.
-- **Agents:** `Explore` (read-only fan-out search), `general-purpose` (multi-step research), `Plan` (architect), `claude` (catch-all). A subagent takes a **model** override — Haiku for mechanical sweeps, Sonnet for research, Opus for review — but it inherits the session's effort; only agents inside a workflow take an effort override too.
+- **Agents:** use the runtime's current read-only explorer, general worker, and planning/review roles by capability. A helper's model may be overridden when the surface supports it; verify the current role and effort controls instead of relying on a catalog copied into this skill.
 - **Full fan-out:** Anthony types **`ultracode`** in his prompt to opt that turn into multi-agent orchestration. Recommend it by name when a section earns it, and give him the sentence to paste.
 
 ## Runtime card — Codex
 
 - **Where he changes it:** Codex's `/model` picker, or per-run flags `-c model=… -c model_reasoning_effort=…`. Don't hand-edit `~/.codex/config.toml` for a one-off section — that file is the audited baseline (`gpt-5.6-sol` / `medium`).
-- **Tiers:** frontier = **gpt-5.6-sol** · balanced = **gpt-5.6-terra** · fast = **gpt-5.6-luna** *when the launcher exposes it* — as of July 29, 2026 Codex reports only Sol and Terra selectable, so the fast tier is **Terra at low/medium effort** and you say that out loud. Also available: gpt-5.5 (frontier-class, older), gpt-5.4 and gpt-5.4-mini (everyday / small), gpt-5.3-codex-spark (ultra-fast).
-- **Efforts:** low, medium, high, xhigh everywhere. **`max` only on the 5.6 family** (sol, terra, luna) — on 5.5, 5.4, 5.4-mini and spark the top rung is xhigh. There is also an `ultra` rung on sol and terra, but his config sets `show-ultra-in-model-picker-slider = false`, so don't recommend it unless he asks.
-- **Build routing:** Sol is the lead/controller. For a bounded implementation capsule, delegate production edits to the tuned `executor_luna` role (pinned in `/Users/anthony/.codex/agents/executor_luna.toml` to gpt-5.6-luna · max). The role remains callable even when Luna is absent from the model picker. If the role itself is unavailable, use Terra · high and report the fallback; never silently substitute.
+- **Tiers:** frontier = **gpt-5.6-sol** · balanced = **gpt-5.6-terra** · fast = **gpt-5.6-luna** through a tuned role when available. Use the current `/model` picker and `/Users/anthony/.codex/agents/*.toml` role pins as the availability source; do not maintain the broader Codex model catalog here.
+- **Efforts:** low, medium, high, and xhigh are normal section choices; tuned 5.6 roles may pin max. Confirm the current model's supported rungs before recommending anything outside the section's setup line.
+- **Build routing:** Sol is the lead/controller. For a bounded implementation capsule, delegate production edits to the tuned `executor_luna` role defined in `/Users/anthony/.codex/agents/executor_luna.toml`. If the role itself is unavailable, use Terra · high and report the fallback; never silently substitute.
 - **Sol review:** use Codex's native `/review` for every section, with the reviewer contract and complete diff. If native review cannot run, use a fresh read-only reviewer with the same brief and record the deviation.
 - **Opus review tier:** when the setup says `Review: Sol + Opus`, run a read-only Claude review from the trusted repository:
 
@@ -321,7 +331,7 @@ Check the section's setup line against what is actually running. If it doesn't m
 ## Runtime card — Antigravity (agy)
 
 - **Where he changes it:** the model/effort picker in the Antigravity IDE's chat panel, or `agy --model <id> --effort <low|medium|high>` flags for the CLI.
-- **Tiers:** frontier = **gemini-3.1-pro-high** (fallback: **claude-opus-4-6-thinking** — full Claude frontier reasoning is reachable inside Antigravity too) · balanced = **gemini-3.6-flash-high** · fast = **gemini-3.6-flash-low**.
+- **Tiers:** frontier = **gemini-3.1-pro-high** · balanced = **gemini-3.6-flash-high** · fast = **gemini-3.6-flash-low**. Use the current Antigravity picker as the availability source and keep each plan section's explicit fallback authoritative.
 - **Efforts:** low, medium, high — **no xhigh or max rung**. When a section's setup line calls for xhigh or max, translate it as: stay at high effort and step up to the frontier model instead of hunting for a higher effort setting.
 - **Planning phase:** native, nothing to invoke beyond the product itself — type `/plan` in the chat (replaces the old `/planning`) or press `Shift+Tab` to cycle modes; the CLI takes the same thing as `agy --mode plan`.
 - **Agents:** sub-agent spawning exists natively but there are no tuned, named roles the way Codex has Sol/Terra/Luna. Treat any multi-agent fan-out the same way Codex's full fan-out is treated — recommend it, let Anthony say yes.

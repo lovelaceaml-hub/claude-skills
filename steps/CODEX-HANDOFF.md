@@ -1,6 +1,6 @@
 # Steps mode — handoff to Codex
 
-**You already have this skill.** `~/.claude/skills/steps` is symlinked into `~/.agents/skills/steps`, your global skill directory, so you load the exact same `SKILL.md` Claude does. Nothing to install.
+**You already have this skill.** `/Users/anthony/.claude/skills/steps` is symlinked into `/Users/anthony/.agents/skills/steps`, your global skill directory, so Codex loads the same `SKILL.md` as Claude and Antigravity. Nothing to install.
 
 What this document is: the mandatory post-planning handoff contract, your half of the runtime mapping, and how to confirm you're wired correctly.
 
@@ -20,7 +20,8 @@ The skill now tells Anthony **which model, which effort level, and whether to us
 - Recommendations are always **primary + secondary**, each with a one-line reason and the benefit, and the cost stated in Anthony's time.
 - The rubric in the body is runtime-neutral: **frontier / balanced / fast** tiers plus the effort ladder. Each runtime's card at the bottom maps tiers to real model names.
 - Every model and every effort rung is available for the primary pick, the secondary pick, and for agents. The rubric chooses; it fences nothing off. The one standing rule: for irreversible, user-facing, or real-people's-data work, recommend the frontier tier — and if you recommend lower, give the reason in the same breath.
-- Plan files now carry a per-section setup line written for **both** runtimes, so a plan annotated in a Claude chat still reads correctly when you pick it up.
+- Plan files carry a per-section setup line for **all three** runtimes, so a plan annotated in Claude or Antigravity still reads correctly when Codex picks it up.
+- The `## Cross-runtime takeover` section makes the active plan, Build log, `AGENTS.md`, and `docs/HANDOFF.md` canonical; runtime-specific handoff files are historical inputs, not new deliverables.
 - The model, effort, orchestration, rationale, and fallback guidance applies to both Steps and Full project. Full project uses all setup lines while completing the sections in one fresh chat.
 - A one-section plan still gets the same mode question and fresh-chat handoff.
 
@@ -32,11 +33,11 @@ The skill now tells Anthony **which model, which effort level, and whether to us
 | --- | --- | --- |
 | frontier | `gpt-5.6-sol` | architecture, irreversible work, debugging a repeat failure, normal build sections |
 | balanced | `gpt-5.6-terra` | a spelled-out build section; substantial parallel sub-agent work |
-| fast | `gpt-5.6-luna` **if your launcher exposes it** — Codex reported on July 29, 2026 that only Sol and Terra are selectable, so substitute **Terra at low/medium** and say so | mechanical, repeatable work — extraction, classification, transformation, structured summaries |
+| fast | `gpt-5.6-luna` through the tuned `executor_luna` role when available | mechanical, repeatable work — extraction, classification, transformation, structured summaries |
 
-Also available: `gpt-5.5` (frontier-class, older), `gpt-5.4` / `gpt-5.4-mini` (everyday / small), `gpt-5.3-codex-spark` (ultra-fast).
+Use the current `/model` picker and `/Users/anthony/.codex/agents/*.toml` as the source for availability. This companion does not maintain the broader model catalog.
 
-**Efforts** — `low` / `medium` / `high` / `xhigh` on every model. **`max` only on the 5.6 family** (sol, terra, luna); on 5.5, 5.4, 5.4-mini and spark the top rung is `xhigh`. An `ultra` rung exists on sol and terra, but Anthony's config sets `show-ultra-in-model-picker-slider = false`, so don't recommend it unless he asks for it.
+**Efforts** — `low` / `medium` / `high` / `xhigh` are normal section choices; tuned 5.6 roles may pin `max`. Confirm current support before recommending a rung outside the section setup line.
 
 **Where Anthony changes it** — the `/model` picker, or per-run flags:
 
@@ -44,9 +45,9 @@ Also available: `gpt-5.5` (frontier-class, older), `gpt-5.4` / `gpt-5.4-mini` (e
 codex -c model=gpt-5.6-sol -c model_reasoning_effort=high
 ```
 
-Don't tell him to hand-edit `~/.codex/config.toml` for one section. That file is the audited baseline (`gpt-5.6-sol` / `medium`) and `~/.claude/scripts/audit-ai-system.sh` checks the model line.
+Don't tell him to hand-edit `/Users/anthony/.codex/config.toml` for one section. That file is the audited baseline and `/Users/anthony/.claude/scripts/audit-ai-system.sh` checks its required settings.
 
-**Sub-agents** — enabled in `~/.codex/config.toml` under `[features.multi_agent_v2]`, tool namespace `agents`. Roles per `~/.claude/policy/CODEX-ADAPTER.md`: Sol leads, Terra for substantial parallel work needing strong reasoning or tool use, Luna for clear repeatable work. If Luna isn't exposed by the current launcher, use Terra and report the limitation. For important sections use `/review` or a fresh reviewer agent with explicit criteria — that one is required by `finish-and-verify`, not optional.
+**Sub-agents** — roles are defined in `/Users/anthony/.codex/agents/*.toml` and routed by `/Users/anthony/.claude/policy/CODEX-ADAPTER.md`: Sol leads, tuned Luna handles bounded production work, and Terra is the reported fallback. For important sections use `/review` or a fresh reviewer agent with explicit criteria — that one is required by `finish-and-verify`, not optional.
 
 ## The only difference from Claude's side
 
@@ -60,18 +61,18 @@ The post-planning choice, the fresh-chat rule, and the closing block in `## Fini
 ## Confirm you're wired
 
 ```bash
-ls -l ~/.agents/skills/steps && cat ~/.agents/skills/steps/SKILL.md | head -20
+ls -l /Users/anthony/.agents/skills/steps && sed -n '1,20p' /Users/anthony/.agents/skills/steps/SKILL.md
 ```
 
-The symlink must resolve to `/Users/anthony/.claude/skills/steps`, and the file must contain a `## Runtime card — Codex` section. Then pick any plan file in `~/.claude/plans/` or a project's `docs/`, and check whether its sections carry setup lines — if they don't, that plan predates this change and the next steps chat should annotate them.
+The symlink must resolve to `/Users/anthony/.claude/skills/steps`, and the file must contain a `## Runtime card — Codex` section. Then pick the exact absolute path of the active plan and check whether its sections carry setup lines — if they do not, that plan predates this change and the next Steps chat should annotate them.
 
 ## Paste this into Codex
 
 ```
-Read ~/.agents/skills/steps/SKILL.md and ~/.agents/skills/steps/CODEX-HANDOFF.md.
+Read /Users/anthony/.agents/skills/steps/SKILL.md and /Users/anthony/.agents/skills/steps/CODEX-HANDOFF.md.
 
 Confirm four things in plain language, no more than six lines total:
-1. That the symlink resolves and you load the same skill file Claude does.
+1. That the symlink resolves and you load the same skill file all three runtimes use.
 2. That every completed plan requires a Steps-or-Full-project choice and a fresh-chat handoff.
 3. Your model and effort mapping for both modes, in your own words.
 4. Anything in the skill that is wrong or unworkable for Codex specifically.

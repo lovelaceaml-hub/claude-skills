@@ -5,7 +5,7 @@ description: Master directory of every project in ~/Projects — what each app i
 
 # Anthony's project directory
 
-All projects live in `/Users/anthony/Projects`, each backed up as a **private** GitHub repo under `github.com/lovelaceaml-hub/<same-folder-name>`. Anthony is non-technical — Claude handles all git, deploys, and terminal work (see the `building-apps-for-anthony` skill). Most apps serve his church, LV Zion (World Mission Society Church of God, Las Vegas) and its Work Mission (WM).
+All projects live in `/Users/anthony/Projects`. Backup-safe owned projects use a **private** GitHub repo under `github.com/lovelaceaml-hub/<same-folder-name>`; confidential and documented local-only boundaries win. Anthony is non-technical, so the active runtime handles git, deploys, and terminal work under the `project-lifecycle` skill. Most apps serve his church, LV Zion (World Mission Society Church of God, Las Vegas) and its Work Mission (WM).
 
 > **This file has two halves.** The **inventory** below is regenerated every morning at 7:30 from the projects themselves (`~/.claude/scripts/generate-projects-map.py`), so every folder in `~/Projects` always appears and its status is never stale — do not hand-edit it. Everything after it is **hand-written gotchas**: deploy warnings, shared backends, project IDs, things that will bite you. Those are the real value and are preserved across regenerations.
 >

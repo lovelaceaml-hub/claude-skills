@@ -1,22 +1,19 @@
 ---
 name: lv-zion-firebase-apps
-description: How to safely work on the LV Zion church Firebase apps — worship-duty-app (lv-zion-duties), morning-prayer-app (lv-wm-prayer), exhibition-tours (lvz-tours-2026) — including the deploy-safety rules, the embedded song sub-app, Google Sheet sources of truth, and shared conventions. Use before editing or deploying any of these apps or touching their Firebase projects or Firestore data.
+description: Cross-repository safety rules for the LV Zion church Firebase apps, including shared-project deploy boundaries, the embedded song sub-app, one-way Sheet data, credentials, and shared conventions. Use before editing or deploying these apps or touching their Firebase projects or Firestore data; read each repository for current portfolio facts.
 ---
 
 # LV Zion Firebase apps
 
-Buildless vanilla-JS PWAs (no framework, no bundler) for LV Zion church (WMSCOG Las Vegas). All deploys use `npm_config_cache=/tmp/npm-cache npx -y firebase-tools@latest deploy …` from the app folder (see `anthony-mac-environment`).
+Cross-repository safeguards for the LV Zion church Firebase apps. Current live URLs, project roster, ports, sheet names/IDs, and exact deploy commands belong in each repository's README, `AGENTS.md`, and handoff/setup docs; read those before acting. Use `anthony-mac-environment` for the current Firebase CLI invocation.
 
-## Which repo owns which Firebase project
+## Cross-repository deployment safeguards
 
-| Repo | Firebase project | Live URL | Deploy scope |
-|---|---|---|---|
-| worship-duty-app | `lv-zion-duties` | lv-zion-duties.web.app | hosting + functions + rules (canonical owner) |
-| morning-prayer-app | `lv-wm-prayer` | lv-wm-prayer.web.app | ⚠️ `--only hosting,firestore` ONLY |
-| wm-groupme-prayer-post | `lv-wm-prayer` (functions only) | — | `--only functions` |
-| exhibition-tours | `lvz-tours-2026` | lvz-tours-2026.web.app | hosting + rules |
+- `worship-duty-app` is the canonical owner of its Firestore rules and functions. A normal publish may be narrower; deploy rules or functions only when the repository's current contract says they intentionally changed and were reviewed.
+- `morning-prayer-app` and `wm-groupme-prayer-post` share the `lv-wm-prayer` Firebase project. The prayer app must use its documented hosting/Firestore-only scope; the GroupMe repository alone owns that project's functions.
+- `exhibition-tours` owns its separate hosting and rules. Use its current repository command rather than copying a scope from this skill.
 
-**Critical safety rule:** the `lv-wm-prayer` Firebase project is shared. Its Cloud Functions (`wmGroupmePost`, `wmGroupmePostPreview`) belong to the `wm-groupme-prayer-post` repo. A full/default deploy from `morning-prayer-app` would DELETE those functions. Always scope deploys as in the table.
+**Critical safety rule:** the `lv-wm-prayer` Firebase project is shared. Its Cloud Functions (`wmGroupmePost`, `wmGroupmePostPreview`) belong to the `wm-groupme-prayer-post` repo. A full/default deploy from `morning-prayer-app` would DELETE those functions. Always use the prayer repository's documented narrow deploy scope.
 
 ## The song sub-app inside worship-duty-app
 
@@ -32,9 +29,9 @@ New Song Selection lives inside worship-duty-app as a role-gated presider view (
 
 Other church members edit the Google Sheets; the apps only read. Never build a Firestore→Sheet write path.
 
-- **Worship duty schedule**: "LV Zion Worship Duty Schedule" sheet → published CSV → Firestore `schedule` collection (synced by the `scheduledSheetSync` function every 2h). The song sub-app reads the same `schedule` collection for presider assignments.
-- **Prayer gathering**: "2026 Schedule – Prayer Gathering" sheet, doc id `1LmcdF0o3D6EdG2cS2cee8hTRLIO5ujvDvD_cEQmhSZw`, read via published CSV; approved changes are Firestore overrides that auto-clear when the sheet catches up. Attendance auto-fills from a published flat CSV tab of the Zoom attendance master sheet (the URL is stored in `mpg_app/settings.attendanceCsvUrl`).
-- Do NOT use the "2026 Service Schedule" sheet from the Service Presiding folder — confirmed wrong source.
+- **Worship duty:** read `/Users/anthony/Projects/worship-duty-app/docs/HANDOFF.md` for the current sheet, sync cadence, collection, and name-map behavior. The embedded song flow consumes the same validated schedule data.
+- **Prayer gathering:** read `/Users/anthony/Projects/morning-prayer-app/docs/IMPLEMENTATION.md` for the current schedule and attendance sources and settings. Approved Firestore overrides clear when the documented sheet catches up.
+- Use only the source named in the current project docs. Never substitute a similarly named service schedule or copy a sheet ID from this skill.
 
 ## Shared conventions
 
@@ -44,5 +41,5 @@ Other church members edit the Google Sheets; the apps only read. Never build a F
 - **Design**: minimal/professional, NO cross or church imagery (WMSCOG doctrine), no emoji in the UI.
 - **UX**: swipe left/right switches tabs; tapping the header/masthead goes home — required in all of Anthony's apps.
 - **Hosting cache**: send `Cache-Control: no-cache` for `/`, `**/index.html`, and `**/*.js` — Firebase matches request PATHS, so `/` needs its own rule.
-- Local serving: plain `python3 -m http.server` (ports: duty 8087, prayer 8082, tours 8083) via the Projects-root launch.json.
+- Local serving ports and commands live in each repository's current docs and the Projects-root launch configuration.
 - Firestore rules for `lv-zion-duties` deploy from the worship-duty-app repo (canonical).
