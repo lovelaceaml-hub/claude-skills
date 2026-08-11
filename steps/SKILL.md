@@ -1,6 +1,15 @@
 ---
 name: steps
-description: After every completed planning session, ask Anthony whether to use Steps or Full project, then begin implementation only in a fresh chat. Steps implements one plan unit per chat; Full project implements the entire approved plan in one chat. Always annotate every plan unit with model, effort, and agent recommendations. Runs in Claude Code, Codex, and Antigravity (agy). Also active for the whole session when Anthony's prompt says "Implement <Project> — Step/Section/Phase <ID>: <title> — at <path>" (or the older bare "Implement step/section/phase <ID> of the plan at <path>") or "Implement the full <Project> plan at <path>".
+description: >-
+  After every completed planning session, ask Anthony whether to use Steps or
+  Full project, then begin implementation only in a fresh chat. Steps
+  implements one plan unit per chat; Full project implements the entire
+  approved plan in one chat. Always annotate every plan unit with model,
+  effort, lane, review, and agent recommendations. Runs in Claude Code, Codex,
+  and Antigravity (agy). Also active for the whole session when Anthony's
+  prompt says "Implement <Project> — Step/Section/Phase <ID>: <title> — at
+  <path>" (or the older bare "Implement step/section/phase <ID> of the plan at
+  <path>") or "Implement the full <Project> plan at <path>".
 ---
 
 # Steps mode
@@ -10,6 +19,30 @@ This skill has two implementation modes. In both modes, planning ends with a cho
 **Steps:** one section per fresh chat. The current chat implements only the selected section, logs it, and hands off the next section.
 
 **Full project:** the entire approved plan is implemented in one fresh chat. The new chat still reads the full plan, uses each section's setup line, and records progress in the Build log, but it does not stop for a section-by-section handoff.
+
+## Lanes and the planning gate
+
+A **lane** is the runtime that owns implementation for one plan section. Every section declares exactly one lane.
+
+- **Default lane: Codex.** Sol leads the section and delegates bounded production implementation to the tuned `executor_luna` role.
+- **Claude lane: by exception.** Use it when Anthony assigns Claude or the work specifically benefits from Claude's runtime.
+- **Antigravity lane: backup.** Use it only when the plan or Anthony assigns it.
+- **One runtime at a time.** Do not implement the same project concurrently in multiple runtimes. A lane change happens only at a section boundary, requires Anthony's explicit choice, and is appended to the plan's Build log before the new lane starts.
+- **Shared memory:** the durable plan, its Build log, and committed design artifacts. Chat memory is never the handoff contract.
+
+### Plan-review gate
+
+Claude normally drafts the plan. Before Claude finalizes any plan that has three or more sections, is irreversible, or touches real people's data, get a read-only adversarial critique from Sol:
+
+```text
+codex exec --sandbox read-only -C "<absolute project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -
+```
+
+Pass a brief on stdin that names the absolute plan path and says: argue against the plan; identify missing decisions, unsafe assumptions, untestable acceptance criteria, scope creep, rollback gaps, and sections too ambiguous for Luna. The critique is advice, not the canonical plan. Claude resolves it, writes the final plan, and records any deliberately rejected material concern. If the cross-runtime call fails, show Anthony the complete critique brief as a copy-paste block; never silently skip the gate.
+
+### Author for Luna
+
+Write every section so `executor_luna` can execute it without rediscovering the architecture: absolute paths, bounded ownership, protected areas, settled interfaces, observable acceptance criteria, exact verification commands, and required completion output. Keep it one-chat-sized. If an executor encounters a design or product ambiguity that would change the result, it must stop, ask Anthony **one** question, and record the ambiguity and answer in the Build log.
 
 ## Mandatory post-planning choice
 
@@ -35,9 +68,9 @@ After **every completed planning session**, including a one-section or otherwise
    Implement the full <Project Name> plan at <full path to plan file>
    ```
 
-This choice is mandatory even when the plan has only one section. The model, effort, orchestration, rationale, and fallback guidance below applies in both modes.
+This choice is mandatory even when the plan has only one section. The model, effort, lane, review, orchestration, rationale, and fallback guidance below applies in both modes.
 
-Every section carries a **setup line**: model, effort level, and orchestration (solo, helper agents, or a full fan-out). Anthony gets that setup line with the handoff prompt, so starting the next chat is one paste plus one setting change.
+Every section carries a **setup line**: model, effort level, lane, review tier, and orchestration (solo, helper agents, or a full fan-out). Anthony gets that setup line with the handoff prompt, so starting the next chat is one paste plus one setting change.
 
 All three runtimes load this same file. Work out which one you are in — Claude Code, Codex, or Antigravity (agy) — and use that runtime's card near the bottom. They do not offer the same model names or the same effort rungs.
 
@@ -47,20 +80,55 @@ All three runtimes load this same file. Work out which one you are in — Claude
 
 1. Find the plan: an approved plan-mode file, a plan in the project's `docs/`, or the conversation itself. If there is no real plan yet, build one first (for anything big, offer `/interview` to lock it).
 2. Save the plan somewhere durable if it isn't already: project work → `docs/PLAN-<topic>.md` in that repo (committed); cross-project work → `~/.claude/plans/`. Number the sections. Each section must be one-chat-sized — finishable well before the context runs long; split any that aren't.
-3. Annotate **every** section in the plan file with its setup line, using the rubric below. Write both runtimes' names so the plan reads correctly in either one:
+3. Annotate **every** section in the plan file with its setup line, using the rubric below. Write all runtime names so the plan reads correctly after a lane switch:
 
    ```
    ### Section 4 — Wire the booking form to Firestore
-   Setup: frontier · high   (fallback: balanced · high)
+   Setup: frontier · high (fallback: balanced · high) · Lane: Codex · Review: Sol + Opus
      Claude: Opus 5 · high  (fallback: Sonnet 5 · high)
      Codex:  gpt-5.6-sol · high  (fallback: gpt-5.6-terra · high)
      Antigravity: gemini-3.1-pro-high · high  (fallback: gemini-3.6-flash-high · high)
    Agents: none
    ```
 
+   Use `Review: Sol` for ordinary internal work. Use `Review: Sol + Opus` for user-facing, irreversible, security/data-sensitive, or real-people-data work. Sol review is required for every section; Opus is the additional cross-system review tier.
+
    Do all sections up front, not just the next one — Anthony can see the whole road, and the sizing is a check on whether the sections were split correctly.
 4. Add a `## Build log` section to the plan file if missing.
 5. Complete the mandatory post-planning choice above. Do not implement here.
+
+## Execution envelope
+
+Every kickoff prompt and chip includes this compact contract. Fill it with facts from the approved plan; never leave a receiving runtime to infer scope.
+
+```markdown
+## Execution envelope
+- Project / unit: <plan H1> — <unit label, ID, and title>
+- Lane: <Codex | Claude | Antigravity>
+- Read first: <three confirmed absolute file paths; the plan including Build log is always first>
+- In scope: <bounded deliverables and owned files>
+- Protected / out of scope: <files, systems, data, and later sections not to touch>
+- Acceptance: <observable completion criteria>
+- Verify: <exact commands or walkthroughs>
+- Completion output: <Build log facts, changed files, verification evidence, commit/push status, limitations, and next-section handoff>
+```
+
+The envelope carries the section's model, effort, fallback, agents, and review tier immediately above or below this block. For real-people data, name the privacy boundary and any no-print/no-copy rule explicitly.
+
+## Reviewer contract
+
+Every review brief uses this shape:
+
+```markdown
+You are a read-only reviewer. Do not edit files or Git state.
+Review in this order: correctness → security/privacy → compatibility/regressions → tests/evidence → operability/handoff.
+Passing tests are evidence, not proof. Check the diff and the observable contract.
+Return only actionable findings, highest severity first, with file/line or reproducible evidence.
+If there are no material findings, say so and name what you actually checked.
+Do not report style nits.
+```
+
+Give the reviewer the request, approved plan and Build log, execution envelope, complete diff, and verification evidence. Never tell the reviewer what verdict to reach. A required reviewer failure is not a pass: log it and print the full review brief as a copy-paste fallback.
 
 When Anthony chooses **Steps**, the fresh chat implements ONLY the first unfinished section (or the section Anthony named).
 
@@ -92,17 +160,19 @@ Every model and every effort rung is available for the primary pick, the seconda
 
 ## Orchestration — solo, helpers, or a fan-out
 
-The third part of the setup line. Most sections are solo; say `Agents: none` and move on.
+The `Agents:` line completes the setup. Most sections are solo; say `Agents: none` and move on.
 
 - **Helper agents** — a read-only search agent to map where something lives, or a bounded research agent. Use them when the section would otherwise flood the chat with file reading. These do not need Anthony's permission; they are ordinary delegation and the Codex adapter asks for it when parallel work materially helps.
-- **Independent reviewer** — required by `finish-and-verify` for anything user-facing or important: a fresh agent, frontier model, given a rubric different from the builder's. Also proceeds without asking.
+- **Independent reviewer** — Sol reviews every section. Opus joins for anything user-facing, irreversible, security/data-sensitive, or involving real people's data. The reviewer is read-only and receives the reviewer contract above.
 - **Full fan-out** — many agents drafting and adversarially verifying in parallel. Worth it for a section that is genuinely wide: a migration across dozens of files, an audit, an exhaustive review, a research sweep. Not worth it for a normal three-file build section. It is expensive, so recommend it and let Anthony choose — never opt him in silently. Keep the lanes bounded and say plainly what got left out if you cap coverage.
 - **One writer**: agents may read anything, but only the main chat edits files that overlap.
 
 ## During a section
 
 - Read the FULL plan plus its Build log before touching anything — earlier chats record their deviations there, and the plan outranks memory.
+- Confirm the section's declared lane matches the runtime actually running. If Anthony explicitly switches lanes at this boundary, update the Build log before implementation.
 - Do only this section's work. Out-of-scope discoveries go into the Build log or a background task — never fixed inline.
+- Follow the execution envelope. If an unresolved design or product choice would materially change what Anthony receives, stop, ask Anthony one question, and log the answer.
 - The ADHD reply rules apply: progress line every working turn.
 - If the section turns out harder than its setup line assumed, say so, tell Anthony what to switch to, and log it.
 
@@ -117,11 +187,17 @@ The third part of the setup line. Most sections are solo; say `Agents: none` and
 ## Finishing a section
 
 1. Verify the section's work (proportional — use `finish-and-verify` for anything user-facing).
-2. Append to the Build log: date, what shipped, any deviation from the plan, anything the next chat must know, and whether the section's setup line was right.
-3. Commit and push (Anthony-owned projects).
-4. Create the chip for the next section — see **The chip** below. Exactly one, never queued ahead.
-5. **STOP. Do not start the next section.** Print the closing block below, verbatim in shape.
-6. If that was the last section: keep the same block, but replace the next-chat setup and copy box with "the plan is complete," run the full wrap-up, and drop the next-section question.
+2. Run the section's declared review tier. Never claim a skipped or failed review passed.
+3. Append to the Build log: date, what shipped, any deviation from the plan, lane used or switched, review evidence, anything the next chat must know, and whether the section's setup line was right.
+4. Commit and push (Anthony-owned projects). Use a real description and this trailer:
+
+   ```text
+   Implemented-by: <runtime/model> · Reviewed-by: <Sol | Sol + Opus | pending Section N>
+   ```
+
+5. Create the chip for the next section — see **The chip** below. Exactly one, never queued ahead.
+6. **STOP. Do not start the next section.** Print the closing block below, verbatim in shape.
+7. If that was the last section: keep the same block, but replace the next-chat setup and copy box with "the plan is complete," run the full wrap-up, and drop the next-section question.
 
 ### The closing block
 
@@ -141,9 +217,10 @@ Every section chat ends with this, in this order. It is fixed — same shape eve
 **Links:** [Project folder](/abs/path) · [PLAN.md](/abs/path/PLAN.md) · [Live site](https://…) · [<doc changed this chat>](/abs/path)
 
 ### Next chat — <unit label and ID>: <title>
-* **Model:** Opus 5 (Effort: high)
+* **Lane:** <Codex | Claude | Antigravity> — <exact app-opening instruction>
+* **Model:** <runtime model> (Effort: <level>)
 * **Agents:** no — <one line why>
-* **Reviewer:** yes — read-only, rubric: <what it checks>
+* **Review:** Sol + Opus — read-only, rubric: <what it checks>
 
 <Plain-language paragraph, his words not jargon: why THIS model and effort fit
 THIS section — what about the work needs that judgment, what would go wrong at
@@ -151,6 +228,10 @@ less. Then the alternative model and effort, when to switch to it, and its
 pros and cons in a sentence or two.>
 
 <copy box: the fenced kickoff prompt, all paths absolute>
+
+### Usage advice
+**Source:** [AI Usage Dashboard status](/Users/anthony/Projects/ai-usage-dashboard/data/status.json) · [Dashboard](http://127.0.0.1:8990)
+**Advice:** <continue as planned | downshift next section | switch lane next section | wait for reset> — <one sentence using the live utilization and reset time>
 
 ### What I need from you
 1. ‼️ <blocking item — his time in concrete units, with the clickable link>
@@ -170,7 +251,24 @@ Rules that ride along:
 - Every destination named anywhere in the block carries its link inline — project folder, plan file, live URL, any doc created or changed this chat, dashboards, repos, consoles. Local paths as clickable absolute links.
 - The copy box sits after the reason paragraph and before the to-do list. Every path inside it is absolute.
 - Build the status list from the plan's own Build log, never from memory or a recalled summary — memory goes stale and will show sections as pending that already shipped.
+- Name the next section's lane and the app Anthony should open. For Claude use “Claude desktop app (Applications → Claude)”; for Codex use “Codex desktop app (Applications → Codex)”; for Antigravity use “Antigravity (open its IDE chat panel).”
 - Never skip a part because "there's nothing to say." Write "Nothing — you're clear" under **What I need from you**; write the status list even when only one section is done.
+
+### Live usage advice
+
+At the end of a section—never mid-section—read:
+
+- `/Users/anthony/Projects/ai-usage-dashboard/data/status.json`
+- `/Users/anthony/Projects/ai-usage-dashboard/config/config.json`
+
+Map the next section's lane to `providers.claude`, `providers.codex`, or `providers.antigravity`. If top-level `generatedAt` is more than 10 minutes old, `ok` is false, `stale` is true, or every relevant window is `expired`/`suspect`, say the data is not trustworthy and link the dashboard; do not invent advice. Otherwise use the highest live `windows[].utilization` that gates the planned model or pool. For Codex, use `primary` unless the planned model is Spark; for Antigravity, use the windows whose `models` include the planned model; for Claude, include its active session, weekly, and applicable per-model windows.
+
+- **Below 80%:** continue on the planned lane and model.
+- **80–94%:** finish the current section, then recommend downshifting the next section only if its setup rubric permits the cheaper model.
+- **95–99%:** finish the current section, then recommend switching the next section to a healthy lane when the work fits there; otherwise wait for the named reset.
+- **100%:** do not start the next section on that provider. Give `resetsFriendly` and `resetsCountdown`; Anthony chooses another lane or waits.
+
+Never switch lanes or models automatically; Anthony decides at the boundary. Heads Up reset dialogs exist only when both `notifications.enabled` and `notifications.notifyOnReset` are true. If either is false, say no automatic reset ping is promised and give the exact reset time in the closing block.
 
 ### The chip
 
@@ -178,7 +276,8 @@ In runtimes that have background-task chips (Claude Code desktop), create one fo
 
 - The kickoff line: `Implement <Project> — <next unit label and ID>: <title> — at <absolute plan path>`
 - **Three docs to read first**, absolute paths. The plan file *including its Build log* is always one. For the other two, name the best that actually exist — check, don't assume: a handoff or progress doc (`docs/HANDOFF.md`, `docs/PROGRESS.md`, `docs/CODEX-HANDOFF.md`), the project's governing skill, its `README.md`, or its user manual. Never name a file you haven't confirmed is there.
-- The setup line verbatim: model · effort · fallback · agents · reviewer — inside the prompt, not only in the summary.
+- The setup line verbatim: model · effort · fallback · lane · agents · review — inside the prompt, not only in the summary.
+- The complete execution envelope from this skill.
 - The safety facts that matter for that section: deploy commands, branch warnings, what not to touch, where credentials live, whether real people's data is in scope.
 - A gate: confirm the Build log shows the preceding unit complete; if it doesn't, stop and report rather than working.
 
@@ -207,10 +306,17 @@ Check the section's setup line against what is actually running. If it doesn't m
 - **Where he changes it:** Codex's `/model` picker, or per-run flags `-c model=… -c model_reasoning_effort=…`. Don't hand-edit `~/.codex/config.toml` for a one-off section — that file is the audited baseline (`gpt-5.6-sol` / `medium`).
 - **Tiers:** frontier = **gpt-5.6-sol** · balanced = **gpt-5.6-terra** · fast = **gpt-5.6-luna** *when the launcher exposes it* — as of July 29, 2026 Codex reports only Sol and Terra selectable, so the fast tier is **Terra at low/medium effort** and you say that out loud. Also available: gpt-5.5 (frontier-class, older), gpt-5.4 and gpt-5.4-mini (everyday / small), gpt-5.3-codex-spark (ultra-fast).
 - **Efforts:** low, medium, high, xhigh everywhere. **`max` only on the 5.6 family** (sol, terra, luna) — on 5.5, 5.4, 5.4-mini and spark the top rung is xhigh. There is also an `ultra` rung on sol and terra, but his config sets `show-ultra-in-model-picker-slider = false`, so don't recommend it unless he asks.
-- **Sub-agents:** enabled (`[features.multi_agent_v2]`, tool namespace `agents`). Roles come from his Codex adapter — **Sol leads; Terra for substantial parallel work needing strong reasoning or tool use; Luna for clear repeatable work** (extraction, classification, transformation, structured summaries). If Luna isn't exposed by the current launcher, use Terra and say so.
-- **Independent review:** `/review`, or a fresh reviewer agent with explicit requirements, regression, security, or usability criteria.
+- **Build routing:** Sol is the lead/controller. For a bounded implementation capsule, delegate production edits to the tuned `executor_luna` role (pinned in `/Users/anthony/.codex/agents/executor_luna.toml` to gpt-5.6-luna · max). The role remains callable even when Luna is absent from the model picker. If the role itself is unavailable, use Terra · high and report the fallback; never silently substitute.
+- **Sol review:** use Codex's native `/review` for every section, with the reviewer contract and complete diff. If native review cannot run, use a fresh read-only reviewer with the same brief and record the deviation.
+- **Opus review tier:** when the setup says `Review: Sol + Opus`, run a read-only Claude review from the trusted repository:
+
+  ```text
+  claude -p --model opus --effort high --permission-mode plan --add-dir "<absolute repository path>" "<complete reviewer-contract brief with absolute plan path>"
+  ```
+
+  Do not enable bypass permissions. If the command fails, print the complete brief as a copy-paste block for Anthony and log the missing review; never silently skip it or call the section fully reviewed.
 - **Full fan-out:** there's no keyword. It means deliberately spawning several sub-agents for one section — recommend it the same way, and let Anthony say yes.
-- **Second opinion from Claude's side:** `codex exec --sandbox read-only -C <dir> -` with the prompt on stdin.
+- **Sol critique from Claude's side:** `codex exec --sandbox read-only -C "<absolute project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -` with the adversarial planning brief on stdin.
 
 ## Runtime card — Antigravity (agy)
 
