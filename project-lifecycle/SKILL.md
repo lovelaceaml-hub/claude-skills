@@ -10,7 +10,7 @@ description: Start, build, update, document, privately back up, and hand off pro
 1. Read `anthony-projects-map` to confirm the project does not already exist or belong inside an existing system.
 2. Read `anthony-mac-environment` before npm/npx, Firebase, clasp, LaunchAgent, or Mac automation work.
 3. Read `building-apps-for-anthony` for significant apps, features, or automations.
-4. Inspect the current repository, README, `docs/`, project instructions, status, remote, live URL, tests, and user changes.
+4. Read the repository's top-level `AGENTS.md` first, then inspect its README, `docs/HANDOFF.md`, active plan and Build log, status, remote, live URL, tests, and user changes. If the contract is missing, record that gap and create it as part of authorized project work.
 5. Record a baseline of pre-existing changed and untracked files, relevant failing checks, and current user-visible behavior before editing.
 6. Ask Anthony only about product, church, personal, or business choices that materially change the result. Own the technical decisions.
 
@@ -25,6 +25,17 @@ description: Start, build, update, document, privately back up, and hand off pro
 - Keep secrets in Keychain, environment files excluded from Git, or provider secret stores.
 
 Do not initialize, commit, push, document, or index a read-only investigation, external repository Anthony does not own, disposable test fixture, or temporary research folder as though it were a permanent project.
+
+## Keep one per-repository contract
+
+Every permanent owned repository uses top-level `AGENTS.md` as the canonical contract all runtimes read. Keep it concise and project-specific. It must state:
+
+- **Orientation:** what the project is, current status, live or local surface, and the first files to read.
+- **Plan and Build log:** the exact active plan path and where its `## Build log` lives. If no section is active, name the latest completed plan and say there is no active section.
+- **Verification:** exact commands and any real-user walkthrough required before completion.
+- **Traps and boundaries:** deploy triggers, branch rules, shared services, sensitive-data limits, local-only areas, credentials location, and destructive operations that need confirmation.
+
+The top-level `CLAUDE.md` compatibility file contains exactly `@AGENTS.md` plus a final newline. Never duplicate the contract there. Update `AGENTS.md`, `docs/HANDOFF.md`, and the plan's Build log together when project truth, routing, verification, or a critical trap changes.
 
 ## Build in coherent milestones
 
@@ -50,9 +61,9 @@ Every owned project must have a top-level README beginning with:
 - **Website:** <live link, or a plain explanation of how it runs>
 - **Status:** Live / Local only / In progress / Retired
 - **Docs:**
-  - [User Manual](docs/USER-MANUAL.md) — how to use it
-  - [Setup Guide](docs/SETUP-GUIDE.md) — how to install or run it
-  - [Creation Guide](docs/CREATION-GUIDE.md) — how it was built
+  - [Handoff](docs/HANDOFF.md) — current state, decisions, and next work
+  - [Active plan](docs/PLAN-<topic>.md) — numbered sections and Build log
+  - [User Manual](docs/USER-MANUAL.md) — only when real people use the app
   - [All documents →](docs/)
 ```
 
@@ -60,11 +71,10 @@ Update links and status in the same session as the related change. Update `/User
 
 ## Keep plain-language documentation current
 
-- Inspect `docs/USER-MANUAL.md`, `docs/SETUP-GUIDE.md`, and `docs/CREATION-GUIDE.md`; update every affected guide and confirm unchanged guides remain accurate rather than forcing meaningless churn.
-- `USER-MANUAL.md` explains how Anthony or the real audience uses the result.
-- `SETUP-GUIDE.md` explains how to install, restore, or run it on a Mac, including click-only steps Anthony must perform.
-- `CREATION-GUIDE.md` records architecture, important decisions, data flow, risks, and how to change or rebuild it.
-- Add Quick Start, Troubleshooting, Handoff, or Playbook documents only when they provide real value.
+- Required durable docs are the README, `docs/HANDOFF.md`, and a numbered plan with a `## Build log`. Keep all three current in the same session as the work they describe.
+- Add `docs/USER-MANUAL.md` only for an app real people use. It explains the real audience's tasks in plain language.
+- Create `docs/SETUP-GUIDE.md` or `docs/CREATION-GUIDE.md` only when Anthony asks. Existing useful guides may remain; do not delete them merely to slim the default.
+- Add Quick Start, Troubleshooting, or Playbook documents only when they provide real value.
 - Keep plans, research, and design documents inside the project's `docs/` folder.
 
 ## Finish
