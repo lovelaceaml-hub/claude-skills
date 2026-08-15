@@ -30,6 +30,16 @@ description: Finish project or artifact work with proportional testing, real-use
 
 Skip independent agents for tiny reversible edits when direct verification is stronger and faster.
 
+## Project retro + survey (project completion only)
+
+Triggers only for Anthony-owned projects where file-changing work was authorized — never for read-only reviews or external repos. Runs only when a PROJECT or the full plan completes (last section done, or Anthony says it's finished) — never per-section.
+
+When completion is known at finish time, run the retro and survey BEFORE the final backup push in "Complete project records" below, so both land in the same commit. If survey answers arrive after that push, give them their own small commit/push — the handoff must say plainly whether the retro/survey made it into the pushed backup or followed in a separate one.
+
+Assemble a ~1-page retro in the project's `docs/`, built ONLY from existing files (Build log, ledger rows, completion reports, decisions logs) — no new investigation. Cover: what shipped vs. planned, deviations, failure lessons worth a house rule, and setup-line accuracy. For a failure lesson, PROPOSE the house rule to Anthony; route it through `instruction-maintenance` only after he says yes — never add it unilaterally.
+
+Then run a 2-minute survey: 3–5 clickable/numbered questions to Anthony — was the result what you wanted; what was annoying; keep or change the workflow; anything to remember. The survey never blocks completion: if Anthony declines or doesn't answer, record "survey declined/pending" in the retro file and close.
+
 ## Complete project records
 
 When files changed in an Anthony-owned project:

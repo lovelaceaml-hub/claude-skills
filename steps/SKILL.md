@@ -216,9 +216,11 @@ The `Agents:` line completes the setup. Most sections are solo; say `Agents: non
 Use the plan's own unit label and identifier throughout this block. Never translate
 `Step A2` into `Section 2`, renumber an alphanumeric step, or collapse grouped steps.
 
-Every section chat ends with this, in this order. It is fixed — same shape every time, so Anthony never hunts for the next action.
+Every section chat ends with this, in this order. It is fixed — same shape every time, so Anthony never hunts for the next action. The narrative part stays ~6 lines: what shipped, proof it works, and where the full detail lives (links, Build log) — never re-narrating what those files already say. The structural elements below (status list, links, next-chat setup, copy box, usage advice, what-I-need-from-you, questions) stay fixed.
 
 ```
+<narrative, ≤6 lines: what shipped, proof it works, where the detail lives — links, not re-narration>
+
 ### Steps status
 ✅ <unit label and ID> — <title>
 ✅ <unit label and ID> — <title>
@@ -234,10 +236,8 @@ Every section chat ends with this, in this order. It is fixed — same shape eve
 * **Agents:** no — <one line why>
 * **Review:** Sol + Opus — read-only, rubric: <what it checks>
 
-<Plain-language paragraph, his words not jargon: why THIS model and effort fit
-THIS section — what about the work needs that judgment, what would go wrong at
-less. Then the alternative model and effort, when to switch to it, and its
-pros and cons in a sentence or two.>
+<One line, his words not jargon: why THIS model and effort fit THIS section.
+One line: the alternative model and effort, and when to switch to it.>
 
 <copy box: the fenced kickoff prompt, all paths absolute>
 
