@@ -30,6 +30,8 @@ A **lane** is the runtime that owns implementation for one plan section. Every s
 - **One runtime at a time.** Do not implement the same project concurrently in multiple runtimes. A lane change happens only at a section boundary, requires Anthony's explicit choice, and is appended to the plan's Build log before the new lane starts.
 - **Shared memory:** the durable plan, its Build log, and committed design artifacts. Chat memory is never the handoff contract.
 
+A Codex-lane section may also execute from inside a Claude Code chat through the `codex-dispatch` skill (`/Users/anthony/.claude/skills/codex-dispatch/SKILL.md`): the coordinator compiles a work order, dispatches Codex's executor non-interactively (`codex exec`, background), reviews the diff against the baseline, and reports. That still counts as the Codex lane — no lane switch, nothing extra in the Build log beyond the normal section entry. In this dispatched flow the section's code review belongs to Claude (the orchestrator plan's locked decision 4: Claude grades Codex's code, never the reverse); the per-section Sol requirement is satisfied by Sol's read-only critiques of plans and artifacts in that flow, not by Sol grading the executor's diff. The one-runtime rule still holds: never run an interactive Codex session on the same project while a dispatch is in flight.
+
 ### Plan-review gate
 
 Claude normally drafts the plan. Before Claude finalizes any plan that has three or more sections, is irreversible, or touches real people's data, get a read-only adversarial critique from Sol:
