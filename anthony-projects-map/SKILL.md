@@ -15,7 +15,7 @@ Before deploying anything Firebase/npm-based, read the `anthony-mac-environment`
 
 <!-- BEGIN GENERATED INVENTORY -->
 
-*Generated from the projects themselves on 14 August 2026 — do not hand-edit this section; it is rewritten by `~/.claude/scripts/generate-projects-map.py`. Every folder in `~/Projects` appears here, so nothing can go missing.*
+*Generated from the projects themselves on 16 August 2026 — do not hand-edit this section; it is rewritten by `~/.claude/scripts/generate-projects-map.py`. Every folder in `~/Projects` appears here, so nothing can go missing.*
 
 **59 projects.** Each project's own README `## Quick links` block is the source of truth; this is a roll-up of it.
 
@@ -30,7 +30,7 @@ Before deploying anything Firebase/npm-based, read the `anthony-mac-environment`
 - **Operations Meeting** — Not an app — a workflow · last changed 2026-07-16
 - **OptimuMedicine** — Company research + records + live reporting pipeline (mastersheet in work OneDrive) · last changed 2026-07-28
 - **WAPLE Project** · not a git repo
-- **academy-quiz-app** — A polished, installable study and live-quiz app for the church academy courses. Members can study privately in five modes or join a host-led game from their phones · https://academy-quiz-app.vercel.app · last changed 2026-08-10 · ⚠️ on branch `codex/academy-quiz-next-redesign`, 8 ahead of main
+- **academy-quiz-app** — A polished, installable study and live-quiz app for the church academy courses. Members can study privately in five modes or join a host-led game from their phones · https://academy-quiz-app.vercel.app · last changed 2026-08-15 · ⚠️ on branch `codex/word-festival-book4`
 - **ai-usage-dashboard** — Live (Local + Tailscale) · http://127.0.0.1:8990 · last changed 2026-08-10
 - **app-design-system** — Local only · last changed 2026-08-10
 - **bible-study-contact-tracker** — Live — one setup step left for Anthony · https://bible-study-contact-tracker.vercel.app · last changed 2026-07-16
@@ -62,12 +62,12 @@ Before deploying anything Firebase/npm-based, read the `anthony-mac-environment`
 - **personal-flow** — Working on the Mac, from the iPhone browser, and from the iPhone keyboard on its own — and now rewriting selected text on the Mac. Phase 4 (Command Mode) built and… · http://127.0.0.1:8825 · last changed 2026-08-10 · ⚠️ on branch `phase/4-command-mode`, 14 ahead of main
 - **personal-plaud** — Live — Section 7 grill in progress (31 July 2026): the transcript junk fix shipped — Whisper's hallucination loops ("Thank you. Thank you. …" ×40, foreign-language… · http://127.0.0.1:8823 · last changed 2026-08-10
 - **plaud-workflow** — Live · last changed 2026-08-10
-- **preaching** — Last reviewed: August 11, 2026 · https://lvzion.vercel.app · last changed 2026-08-14 · ⚠️ on branch `codex/lv-zion-auth-doc-reconciliation`, 27 ahead of main
+- **preaching** — Last reviewed: August 15, 2026 · https://lvzion.vercel.app · last changed 2026-08-15 · ⚠️ on branch `codex/rooms-section-6`, 1 ahead of main
 - **preaching-curriculum** — A ten-week, instructor-led curriculum that helps seven existing Bible teachers master and preach ten official World Mission Society Church of God subjects — one… · last changed 2026-08-13
 - **season-map** — Live local-first app - encrypted planning and the companion workbook are verified; private cloud sync and first-time user testing remain pending · https://season-map-ashy.vercel.app · last changed 2026-07-22
 - **speakers-forge** — Live · https://claude.ai/code/artifact/e7c215d5-40e3-4a45-9693-79ecd3da0822 · last changed 2026-07-18
 - **study-room-scheduler** — Both systems active by owner decision August 1, 2026; bookings do not synchronize. The July 26 End early and earlier UI refinements are live here · https://lvrooms.web.app · last changed 2026-08-10
-- **the-room** — Live — installed on this Mac (v2 rebuild through Phase 5: concurrent Team Mode, quota leashes, one-writer safety, directives/watchdogs, sensitive-project gates,… · http://127.0.0.1:8091 · last changed 2026-07-30
+- **the-room** — Mothballed 2026-08-16 (reversible) — watchman owns phone notifications now; see the-room skill for the resume command. · last changed 2026-07-30
 - **tools** · not a git repo
 - **video-transcriber** — Existing sites are live; Academy-domain support is built and locally verified, with one Chrome Reload click still required. Finished videos and transcripts now… · http://127.0.0.1:8765. · last changed 2026-08-03
 - **waple-to-apple-music** · last changed 2026-07-28
@@ -113,7 +113,7 @@ Before deploying anything Firebase/npm-based, read the `anthony-mac-environment`
 - **email-cleaner** — Local email cleanup tool (Python backend + local web interface) to parse Google Takeout `.mbox` exports, categorize emails using AI/heuristics, and perform batch cleanup.
 - **plaud-workflow** — ⚠️ **Superseded in practice by `personal-plaud`.** Its LaunchAgent `com.anthony.plaud-transcribe` is disabled (`.plist.disabled`) because both watched `~/Plaud Inbox` and the old one keeps audio while the new one deletes it — **never run both**. Still owns the Plaud MCP registration and the `PlaudDownloadsMover` folder action, so do not delete it. New transcription work goes in `personal-plaud`.
 - **personal-plaud** — Anthony's own private Plaud replacement (no subscription): recordings transcribe locally on the Mac GPU, two views (timestamps + cleaned), audio deleted after, AI templates via the claude/codex/gemini CLIs. FastAPI + SQLite + vanilla-JS PWA at 127.0.0.1:8823, LaunchAgent `com.anthony.personal-plaud`, phone access via Tailscale. ⚠️ **Tailscale serve ports are claimed: 443 = Personal Plaud, 8443 = The Room.** Any new phone-accessible app must claim its own port. ⚠️ If it ever stops updating, check for a stray hand-started copy holding port 8823 — that caused an 8,000-restart crash loop in July 2026 (fixed 2026-07-26).
-- **the-room** — Local chat room where @Claude / @Codex / @AGY talk to each other and to Anthony, on 127.0.0.1:8091 (LaunchAgent `com.anthony.the-room`, v0.8.0, zero dependencies, `node:sqlite`). Six modes incl. concurrent Team Mode and Plan Room; approvals are fail-closed; **self-edit is banned** — The Room cannot be worked on from inside a room. OptimuMedicine and Finances require typed confirmation. Its ntfy phone channel lives in the gitignored `config/config.json` and is **reused by `watchman`** — read it at runtime, never copy the topic elsewhere. Tests: `node --test --test-concurrency=1` (must be serialized). Progress lives in the plan file `~/.claude/plans/yes-add-all-of-adaptive-trinket.md`, not in a HANDOFF.
+- **the-room** — Local chat room where @Claude / @Codex / @AGY talk to each other and to Anthony, on 127.0.0.1:8091 (LaunchAgent `com.anthony.the-room`, v0.8.0, zero dependencies, `node:sqlite`). Six modes incl. concurrent Team Mode and Plan Room; approvals are fail-closed; **self-edit is banned** — The Room cannot be worked on from inside a room. OptimuMedicine and Finances require typed confirmation. Its ntfy phone channel lives in the gitignored `config/config.json`; watchman owns its own copy of the ntfy topic at `watchman/config/notify.json` since 2026-08-16 — the Room's copy is no longer read at runtime by anything else. Tests: `node --test --test-concurrency=1` (must be serialized). Progress lives in the plan file `~/.claude/plans/yes-add-all-of-adaptive-trinket.md`, not in a HANDOFF.
 - **watchman** — The daily 7:45 AM check (LaunchAgent `com.anthony.watchman`) that pushes one phone message **only when something needs Anthony** — silent jobs, crash-looping daemons, unanswering services, runaway logs, unbacked-up work. Standard library only, no AI credits. Sends via `curl` because this Mac's python.org build cannot verify HTTPS certificates.
 
 ## Church document archives & tools
