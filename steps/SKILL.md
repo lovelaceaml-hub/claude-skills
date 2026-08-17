@@ -265,6 +265,7 @@ Rules that ride along:
 - Build the status list from the plan's own Build log, never from memory or a recalled summary — memory goes stale and will show sections as pending that already shipped.
 - Name the next section's lane and the app Anthony should open. For Claude use “Claude desktop app (Applications → Claude)”; for Codex use “Codex desktop app (Applications → Codex)”; for Antigravity use “Antigravity (open its IDE chat panel).”
 - Never skip a part because "there's nothing to say." Write "Nothing — you're clear" under **What I need from you**; write the status list even when only one section is done.
+- **Session hygiene (standing habit, from the orchestrator plan Section 5):** a section chat self-titles per "Naming the chat" above (the kickoff line carries the name; a chat cannot rename itself) and self-archives after its report — concretely, on Anthony's *Yes* to the next unit (per the CLAUDE-ADAPTER chip rule) or his answer to the plan-complete survey, the chat calls `mcp__ccd_session_mgmt__archive_session` with `session_id: "self"` (this ends the conversation, so it is the very last call). If he never answers, the 14-day sweep catches it. Archive is never delete: archived chats stay searchable and reopenable from the desktop app's Archived list. Chats untouched 14+ days are archived by the sweep (`docs/WEEKLY-REPORT.md` § habit); anything ambiguous (worktree-backed, untitled, plan-titled and under 3 weeks) is listed for Anthony instead of archived.
 
 ### Live usage advice
 

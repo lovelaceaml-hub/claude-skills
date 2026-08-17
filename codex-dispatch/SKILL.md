@@ -8,7 +8,9 @@ description: >-
   plan section whose lane is Codex, when Anthony says "dispatch this section
   to Codex" or "dispatch this to Luna," or any time a Claude chat needs to
   run `codex exec` as background orchestrated work rather than a one-off
-  terminal command. Also covers read-only Sol/Terra review dispatches. Not
+  terminal command. Also covers read-only Sol/Terra review dispatches, the
+  orchestrator "weekly report" (ledger rollup → private Artifact + phone
+  ping), section-done/failure phone pings, and the session-archive habit. Not
   for tiny fixes, taste/design decisions, PHI or credential work, exploratory
   conversation, or document pipelines — those stay on Claude-side skills.
 ---
@@ -369,6 +371,57 @@ Ledger file: `/Users/anthony/Projects/docs/orchestrator-ledger.csv`
 ONLY.** Quota-meter snapshots (`claude_5h_pct`, `codex_week_pct`) are
 capacity *context* — how close a vendor window is to its limit — never cost
 attribution; don't add them into a token total.
+
+## Weekly report, notifications, session hygiene (plan Section 5)
+
+**"weekly report" in chat** (orchestrator sense — not the Plaud digest, which
+also answers to that phrase; if Anthony is talking about recordings, use
+`plaud-digest` instead) means run this exact sequence:
+
+1. Generate — `/usr/bin/python3 /Users/anthony/Projects/scripts/weekly_report.py`
+   reads the ledger (+ live meters + `docs/orchestrator-queue.md`) and writes
+   `docs/orchestrator-reports/weekly-<date>.md` and the STABLE
+   `docs/orchestrator-reports/weekly-latest.html`. Counts only — no notes,
+   thread IDs, PHI, or confidential-project names (redacted via the docs-mirror
+   `neverProjects` list). Explainer: `/Users/anthony/Projects/docs/WEEKLY-REPORT.md`.
+2. Publish — call the `Artifact` tool on `weekly-latest.html` (same path every
+   week → same private URL; load `artifact-design` first per that tool's
+   contract). The page lives at
+   https://claude.ai/code/artifact/093eabb7-c84e-4ed3-a44a-cd036fddef9c — a chat that did not
+   publish it must pass that URL as the tool's `url` parameter, otherwise a
+   second page is created. Artifacts are default-private; never add PHI or confidential
+   detail to the page.
+3. Ping — `bash /Users/anthony/Projects/scripts/orchestrator_notify.sh weekly-report
+   --title "Orchestrator weekly report" --message "<the 5 headline lines>"
+   --url "<Artifact URL>"`. The ntfy topic is read at runtime from watchman's
+   `config/notify.json` (fallback: the-room `config/config.json`) — never
+   print, log, or copy the topic value.
+4. Fallback — if publishing fails, copy the markdown to
+   `/Users/anthony/Projects/docs/daily-briefs/orchestrator-weekly-<date>.md` and
+   ping with that file path in the message instead of a URL.
+
+**Notification defaults (E3) — required ping points for every orchestrated
+chat:** (a) `section-done` right after the Build log entry is written; (b)
+`failure` whenever a dispatch summary has `ok:false`, `turn_failed:true`, a
+timeout, a failed review, or a canary miss; (c) `stop` whenever the
+coordinator halts on Anthony — blocked question, rate limit, auth, sandbox
+denial. Command shape:
+`bash /Users/anthony/Projects/scripts/orchestrator_notify.sh <event> --title "<project> — <section>: <status>" --message "<one generic line>" [--url …]`.
+Daytime priorities: section-done/weekly `default`, failure/stop `high`. Quiet
+hours 22:00–07:00 local deliver silently (ntfy priority `min`, tag
+`crescent_moon`) — silence means no sound, not no delivery — unless `--force`.
+**Wording rule:** titles and bodies carry project name + section label +
+status only — never file contents, never patient/client/financial detail —
+because they leave the Mac; the log (`docs/orchestrator-reports/notify-log.txt`)
+keeps event/priority/result only. Pinging is a step the coordinator runs, not
+an automatic hook — wiring `dispatch.mjs` to ping on `ok:false` by itself is a
+queued follow-up, not built. Scheduling (LaunchAgent/cron) is NOT installed —
+only after the daytime flow is proven and Anthony says yes.
+
+**Session hygiene (E1):** section chats self-title (steps "Naming the chat")
+and self-archive after reporting; the sweep archives chats untouched 14+
+days — archive only, never delete, ambiguous ones listed for Anthony (rule
+text lives in the `steps` skill closing-block rules).
 
 ## Research recipe (locked decision 6)
 
