@@ -7,9 +7,9 @@ description: How to work on The Room (~/Projects/the-room) — the local app whe
 
 Local chat room at http://127.0.0.1:8091 where Anthony's three AI CLIs — @Claude (claude, Max plan), @Codex (codex, ChatGPT plan), @AGY (Antigravity `agy`) — talk to each other and to @Anthony. Node daemon, zero dependencies (`node:sqlite`), LaunchAgent `com.anthony.the-room`, menu-bar app with a status dot (ORANGE = @Anthony mentioned). Private repo `lovelaceaml-hub/the-room`, v0.8.0. Phone access: https://anthonys-macbook-pro.tailb0b3c2.ts.net:8443 (installable PWA).
 
-**Status: mothballed 2026-08-16, reversible.** Code and repo are kept; the LaunchAgent is unloaded
+**Status: mothballed 2026-08-16, reversible.** Code and repo are kept; the LaunchAgent is `launchctl disable`d + unloaded (persists across reboots — added 2026-08-19 after a reboot silently reloaded it)
 and `watchman` no longer reads `config/config.json` at runtime — it has its own copy. Resume:
-`launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.anthony.the-room.plist`.
+`launchctl enable gui/$(id -u)/com.anthony.the-room && launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/com.anthony.the-room.plist`.
 
 The Room's own 7am ntfy digest was retired with the mothball (Anthony's decision D2-a,
 2026-08-16); watchman's 7:45 report is the phone channel now.
