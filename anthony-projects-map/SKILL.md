@@ -15,9 +15,9 @@ Before deploying anything Firebase/npm-based, read the `anthony-mac-environment`
 
 <!-- BEGIN GENERATED INVENTORY -->
 
-*Generated from the projects themselves on 16 August 2026 — do not hand-edit this section; it is rewritten by `~/.claude/scripts/generate-projects-map.py`. Every folder in `~/Projects` appears here, so nothing can go missing.*
+*Generated from the projects themselves on 19 August 2026 — do not hand-edit this section; it is rewritten by `~/.claude/scripts/generate-projects-map.py`. Every folder in `~/Projects` appears here, so nothing can go missing.*
 
-**59 projects.** Each project's own README `## Quick links` block is the source of truth; this is a roll-up of it.
+**60 projects.** Each project's own README `## Quick links` block is the source of truth; this is a roll-up of it.
 
 - **1. Church of God** · not a git repo
 - **2. OptimuMedicine** · not a git repo
@@ -31,22 +31,22 @@ Before deploying anything Firebase/npm-based, read the `anthony-mac-environment`
 - **OptimuMedicine** — Company research + records + live reporting pipeline (mastersheet in work OneDrive) · last changed 2026-07-28
 - **WAPLE Project** · not a git repo
 - **academy-quiz-app** — A polished, installable study and live-quiz app for the church academy courses. Members can study privately in five modes or join a host-led game from their phones · https://academy-quiz-app.vercel.app · last changed 2026-08-15 · ⚠️ on branch `codex/word-festival-book4`
-- **ai-usage-dashboard** — Live (Local + Tailscale) · http://127.0.0.1:8990 · last changed 2026-08-10
+- **ai-usage-dashboard** — Live (Local + Tailscale) · http://127.0.0.1:8990 · last changed 2026-08-18
 - **app-design-system** — Local only · last changed 2026-08-10
 - **bible-study-contact-tracker** — Live — one setup step left for Anthony · https://bible-study-contact-tracker.vercel.app · last changed 2026-07-16
 - **browser-shield** — Rebuild in progress. Emergency archives are complete for Ahnsahnghong, Jerusalem Mother, Church of God Wiki, and static watvmedia material. The live WATV Media… · last changed 2026-08-12
 - **church-data-backup** — Nightly encrypted backups of everything your church apps store — kept on this Mac and in your · last changed 2026-08-10
 - **claude-chat-archive** — Live · last changed 2026-07-16
 - **codex-workflow** — Selective Sol–Luna–Terra workflow — the rules that decide which AI model does which job when you · last changed 2026-08-10
-- **docs-scout** — In progress — sections 1–10 of 11 built. Both jobs are live: the daily alert check at 08:20 every morning, and the three Sunday briefs at 08:40. All five guides are… · last changed 2026-08-10
-- **docs-scout-archive** — Private, personal-use full-text copies of official documentation and public learning pages collected by Docs Scout · last changed 2026-08-11
+- **docs-scout** — In progress — sections 1–10 of 11 built. Both jobs are live: the daily alert check at 08:20 every morning, and the three Sunday briefs at 08:40. All five guides are… · last changed 2026-08-16
+- **docs-scout-archive** — Private, personal-use full-text copies of official documentation and public learning pages collected by Docs Scout · last changed 2026-08-16
 - **education-recaps** — Not an app — a workflow · last changed 2026-08-06
 - **email-cleaner** — Local only · http://localhost:8000 · last changed 2026-07-16
 - **exhibition-tours** — Live · https://lvz-tours-2026.web.app · last changed 2026-07-17
 - **file-organizer** — Live · last changed 2026-07-19
 - **heads-up** — A dialog in the middle of your screen that stays until you click OK. For the handful of things a fading banner is too quiet for · last changed 2026-07-30
 - **image-studio** — The local build and final guides are ready, with a verified private GitHub backup. Required compatibility confirmation in Keynote/PowerPoint, Canva, Google Slides,… · http://127.0.0.1:8770 · last changed 2026-08-01
-- **left-bar** — Your own designed strip in the empty space to the left of the MacBook's camera notch — the half of the menu bar macOS never uses · last changed 2026-08-06
+- **left-bar** — Your own designed strip in the empty space to the left of the MacBook's camera notch — the half of the menu bar macOS never uses · last changed 2026-08-18
 - **link-router** — Native macOS link router and browser picker application (Velja alternative). Acts as the system's default HTTP/HTTPS protocol handler, applying routing rules,… · last changed 2026-08-07
 - **lv-mission-app** — Live · https://lv-mission-app.vercel.app · last changed 2026-07-16
 - **lv-zion-ecosystem** — Not an app — notes · last changed 2026-07-26
@@ -59,25 +59,26 @@ Before deploying anything Firebase/npm-based, read the `anthony-mac-environment`
 - **operational-excellence-learning** — Live mobile-ready learning app and complete self-study course · https://life-worth-improving.web.app · last changed 2026-07-22
 - **passover-exhibition-survey** — Not an app — records · last changed 2026-07-16
 - **personal-appearance-guide** — Local only — confidential personal appearance research · last changed 2026-07-19
-- **personal-flow** — Working on the Mac, from the iPhone browser, and from the iPhone keyboard on its own — and now rewriting selected text on the Mac. Phase 4 (Command Mode) built and… · http://127.0.0.1:8825 · last changed 2026-08-10 · ⚠️ on branch `phase/4-command-mode`, 14 ahead of main
-- **personal-plaud** — Live — Section 7 grill in progress (31 July 2026): the transcript junk fix shipped — Whisper's hallucination loops ("Thank you. Thank you. …" ×40, foreign-language… · http://127.0.0.1:8823 · last changed 2026-08-10
+- **personal-flow** — Relaunch planning is complete and independently reviewed; implementation has not started. The local-first core has strong pieces, but transactional recovery,… · http://127.0.0.1:8825 · last changed 2026-08-17 · ⚠️ on branch `phase/4-command-mode`, 15 ahead of main
+- **personal-plaud** — Current app live; Ultimate plan approved for implementation on 16 August 2026. Implementation has not started. The old v2 Section 7 stays open until the Ultimate… · http://127.0.0.1:8823 · last changed 2026-08-16
 - **plaud-workflow** — Live · last changed 2026-08-10
-- **preaching** — Last reviewed: August 15, 2026 · https://lvzion.vercel.app · last changed 2026-08-15 · ⚠️ on branch `codex/rooms-section-6`, 1 ahead of main
+- **preaching** — Last reviewed: August 14, 2026 · https://lvzion.vercel.app · last changed 2026-08-19 · ⚠️ on branch `codex/section-2-entry-repair`, 1 ahead of main
 - **preaching-curriculum** — A ten-week, instructor-led curriculum that helps seven existing Bible teachers master and preach ten official World Mission Society Church of God subjects — one… · last changed 2026-08-13
+- **scripts** · not a git repo
 - **season-map** — Live local-first app - encrypted planning and the companion workbook are verified; private cloud sync and first-time user testing remain pending · https://season-map-ashy.vercel.app · last changed 2026-07-22
 - **speakers-forge** — Live · https://claude.ai/code/artifact/e7c215d5-40e3-4a45-9693-79ecd3da0822 · last changed 2026-07-18
 - **study-room-scheduler** — Both systems active by owner decision August 1, 2026; bookings do not synchronize. The July 26 End early and earlier UI refinements are live here · https://lvrooms.web.app · last changed 2026-08-10
-- **the-room** — Mothballed 2026-08-16 (reversible) — watchman owns phone notifications now; see the-room skill for the resume command. · last changed 2026-07-30
+- **the-room** — Live — installed on this Mac (v2 rebuild through Phase 5: concurrent Team Mode, quota leashes, one-writer safety, directives/watchdogs, sensitive-project gates,… · http://127.0.0.1:8091 · last changed 2026-07-30
 - **tools** · not a git repo
 - **video-transcriber** — Existing sites are live; Academy-domain support is built and locally verified, with one Chrome Reload click still required. Finished videos and transcripts now… · http://127.0.0.1:8765. · last changed 2026-08-03
 - **waple-to-apple-music** · last changed 2026-07-28
-- **watchman** — Live — installed 26 July 2026, runs at 3:00 and 8:00 every morning · last changed 2026-08-10
+- **watchman** — Live — installed 26 July 2026, runs at 3:00 and 8:00 every morning · last changed 2026-08-16
 - **website-to-word** — Live — one setup step left for Anthony · last changed 2026-08-03
 - **wm-groupme-prayer-post** — Live · https://us-central1-lv-wm-prayer.cloudfunctions.net/wmGroupmePostPreview · last changed 2026-08-04
 - **wm-preaching-signal-poll** — Live — one setup step left for Anthony · last changed 2026-07-16
 - **wmc-academy-learning** — Complete — 215 lessons, six books, two timelines, seven theme decks, and one premium lesson deck · last changed 2026-07-19 · ⚠️ on branch `codex/lawlessness-hell-powerpoint`, 1 ahead of main
 - **worship-duty-app** — Live. 26 July 2026: member writes were broken and are now fixed — Firebase · https://lv-zion-duties.web.app · last changed 2026-08-09
-- **zoom-mcp-server** — Live (registered with Claude Code at user scope, name zoom) · last changed 2026-08-10
+- **zoom-mcp-server** — Built, but NOT currently registered with Claude Code (audit D14 reconciled 2026-08-19: `~/.claude.json` user scope lists only plaud + stitch; no project `.mcp.json` or Codex entry names it). Zoom access today comes from the claude.ai `zoom-plugin` connector. Re-register with `claude mcp add --scope user zoom …` if the local server is wanted back · last changed 2026-08-10
 
 <!-- END GENERATED INVENTORY -->
 

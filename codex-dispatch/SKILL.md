@@ -160,7 +160,8 @@ node /Users/anthony/.claude/skills/codex-dispatch/scripts/dispatch.mjs \
   --model gpt-5.6-luna --effort max --sandbox workspace-write \
   --timeout-s 3600 --idle-timeout-s 420 \
   --events "<absolute path to a scratch .jsonl file>" \
-  --last-message "<absolute path to a scratch file for the full final message>"
+  --last-message "<absolute path to a scratch file for the full final message>" \
+  --notify-label "<project> — <section>"
 ```
 
 Launch it with Claude's Bash tool in the **background**
@@ -199,6 +200,8 @@ characters).
 | `--last-message` | Full (uncapped) final `agent_message` text is written here |
 | `--allow-network` | Only for a task Anthony has explicitly approved network access for — see Safety rules |
 | `--codex-bin` | Override binary discovery |
+| `--notify-label` | `"<project> — <section>"`; when set, an `ok:false` summary triggers a self-sent `failure` ping (generic body only) via `orchestrator_notify.sh` before the summary line is printed |
+| `--notify-dry-run` | Passes `--dry-run` through to the notify script — for tests; a real dispatch should omit this |
 
 ## Safety rules (non-negotiable)
 
@@ -413,10 +416,17 @@ hours 22:00–07:00 local deliver silently (ntfy priority `min`, tag
 **Wording rule:** titles and bodies carry project name + section label +
 status only — never file contents, never patient/client/financial detail —
 because they leave the Mac; the log (`docs/orchestrator-reports/notify-log.txt`)
-keeps event/priority/result only. Pinging is a step the coordinator runs, not
-an automatic hook — wiring `dispatch.mjs` to ping on `ok:false` by itself is a
-queued follow-up, not built. Scheduling (LaunchAgent/cron) is NOT installed —
-only after the daytime flow is proven and Anthony says yes.
+keeps event/priority/result only. Pass `--notify-label "<project> — <section>"`
+on every dispatch and the runner sends the `failure` ping itself whenever the
+summary comes back `ok:false` (generic body only: `error_kind`/`exit_code`/
+`timed_out`/`turn_failed` — never last_message, stderr_tail, error_message
+text, thread ids, or file contents). `section-done` and `stop` pings remain
+steps the coordinator runs by hand. `--notify-dry-run` passes `--dry-run`
+through to the notify script, for tests. Scheduling: the weekly report runs as
+the Claude Code desktop scheduled task `orchestrator-weekly-report` (Sundays
+18:00, installed 2026-08-19 after the daytime flow was proven and Anthony said
+yes; definition `~/.claude/scheduled-tasks/orchestrator-weekly-report/SKILL.md`).
+No LaunchAgent/cron.
 
 **Session hygiene (E1):** section chats self-title (steps "Naming the chat")
 and self-archive after reporting; the sweep archives chats untouched 14+

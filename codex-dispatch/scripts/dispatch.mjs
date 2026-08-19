@@ -18,7 +18,8 @@
  *     [--model gpt-5.6-luna] [--effort max] [--sandbox workspace-write|read-only]
  *     [--resume <thread_id>] [--timeout-s 3600] [--idle-timeout-s 420]
  *     [--events <events.jsonl>] [--last-message <file>] [--allow-network]
- *     [--codex-bin <path>]
+ *     [--codex-bin <path>] [--notify-label "<project> — <section>"]
+ *     [--notify-dry-run]
  *
  * Always prints exactly one JSON line to stdout and exits 0 if that line's
  * `ok` is true, nonzero otherwise — including on a pre-flight refusal (not a
@@ -26,9 +27,16 @@
  * line of stdout regardless of how the run ended. This is a deliberate
  * addition beyond "print one line on close": pre-flight refusals reuse the
  * exact same schema so a caller never has to special-case them.
+ *
+ * When `--notify-label` is set, a summary with `ok:false` triggers a
+ * best-effort, generic-only `failure` phone ping via
+ * /Users/anthony/Projects/scripts/orchestrator_notify.sh before the summary
+ * line is written (see maybeNotifyFailure). `--notify-dry-run` passes
+ * `--dry-run` through to that script for tests. Usage errors (argv mistakes
+ * caught before the label is parsed) never ping.
  */
 
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -37,6 +45,7 @@ const TAIL_MAX = 64 * 1024; // rolling stdout/stderr tail kept in memory
 const STDERR_SUMMARY_CAP = 2000; // stderr_tail cap in the printed summary
 const LAST_MESSAGE_CAP = 4000; // last_message cap in the printed summary
 const EVENTS_MAX_BYTES = 50 * 1024 * 1024; // cap on the --events JSONL file
+const NOTIFY_SCRIPT = '/Users/anthony/Projects/scripts/orchestrator_notify.sh';
 
 // Error classification (Sol 20 / Opus 4): ported from the-room's adapter so a
 // caller can branch on `error_kind` instead of grepping error_message text.
@@ -61,7 +70,8 @@ const FIXED_PATH_DIRS = [
  *   cwd: string|null, order: string|null, model: string, effort: string,
  *   sandbox: 'workspace-write'|'read-only', resume: string|null,
  *   timeoutS: number, idleTimeoutS: number, events: string|null,
- *   lastMessage: string|null, allowNetwork: boolean, codexBin: string|null
+ *   lastMessage: string|null, allowNetwork: boolean, codexBin: string|null,
+ *   notifyLabel: string|null, notifyDryRun: boolean
  * }} Options
  */
 
@@ -84,6 +94,8 @@ function parseArgs(argv) {
     lastMessage: null,
     allowNetwork: false,
     codexBin: null,
+    notifyLabel: null,
+    notifyDryRun: false,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -136,6 +148,12 @@ function parseArgs(argv) {
       case '--codex-bin':
         opts.codexBin = next();
         break;
+      case '--notify-label':
+        opts.notifyLabel = next();
+        break;
+      case '--notify-dry-run':
+        opts.notifyDryRun = true;
+        break;
       default:
         fail(`unrecognized argument: ${a}`);
     }
@@ -163,9 +181,17 @@ function fail(msg) {
  * Emit the one-and-only JSON summary line, then exit with the matching code.
  * Every exit path in this script — pre-flight refusal or a completed/killed
  * child — funnels through here so a caller only ever parses one stdout line.
+ * When `summary.ok` is false and a `--notify-label` was parsed, fires a
+ * best-effort `failure` phone ping (maybeNotifyFailure) BEFORE the summary
+ * line is written, and records whether it landed in `summary.notified`. A
+ * usage error (fail(), called before notifyLabel is set in main()) never
+ * pings — notifyLabel is still null at that point.
  * @param {Record<string, any>} summary
  */
 function emitAndExit(summary) {
+  if (!summary.ok && notifyLabel) {
+    summary.notified = maybeNotifyFailure(summary);
+  }
   process.stdout.write(`${JSON.stringify(summary)}\n`);
   process.exit(summary.ok ? 0 : 1);
 }
@@ -189,8 +215,53 @@ function baseSummary(field = {}) {
     error_kind: null,
     stderr_tail: '',
     network: false,
+    notified: false,
     ...field,
   };
+}
+
+// Module-level notify settings (Sol 20 follow-up): fail() and emitAndExit
+// run before/without access to parsed `opts` on some paths, so the label and
+// dry-run flag are staged here and set in main() right after parseArgs
+// succeeds. Left null/false, a usage-error refusal (fail()) never pings —
+// that is intended, not a bug: parseArgs hasn't succeeded yet at that point.
+let notifyLabel = null;
+let notifyDryRun = false;
+
+/**
+ * Best-effort phone ping for a failing dispatch. Runs synchronously via
+ * `bash <NOTIFY_SCRIPT> failure ...` and NEVER changes the summary content,
+ * stdout line, or exit code — any failure (missing script, non-zero exit,
+ * thrown error) is swallowed here and only surfaces as `notified:false`.
+ * The message body is GENERIC ONLY: error_kind/exit_code/timed_out/
+ * turn_failed. It must never include last_message, stderr_tail,
+ * error_message text, thread ids, or file contents — those can carry
+ * project detail and this ping leaves the Mac.
+ * @param {Record<string, any>} summary
+ * @returns {boolean} true only when a ping was attempted and the notify
+ *   script exited 0.
+ */
+function maybeNotifyFailure(summary) {
+  try {
+    const msg =
+      `error_kind=${summary.error_kind ?? 'unknown'}; ` +
+      `exit=${summary.exit_code ?? 'n/a'}; ` +
+      `timed_out=${Boolean(summary.timed_out)}; ` +
+      `turn_failed=${Boolean(summary.turn_failed)}`;
+    const args = [
+      NOTIFY_SCRIPT,
+      'failure',
+      '--title',
+      `${notifyLabel}: dispatch failed`,
+      '--message',
+      msg,
+      ...(notifyDryRun ? ['--dry-run'] : []),
+    ];
+    const res = spawnSync('bash', args, { stdio: 'ignore', timeout: 20000 });
+    return res.status === 0;
+  } catch {
+    return false;
+  }
 }
 
 /**
@@ -409,6 +480,10 @@ function makeLineReader(cb) {
 
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
+  // Stage the module-level notify settings now that parseArgs has succeeded
+  // (Sol 20 follow-up) — fail() runs earlier than this and must never ping.
+  notifyLabel = opts.notifyLabel;
+  notifyDryRun = opts.notifyDryRun;
   const startedAt = Date.now();
 
   let cwd = path.resolve(String(opts.cwd));
