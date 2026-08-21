@@ -47,14 +47,14 @@ codex -c model=gpt-5.6-sol -c model_reasoning_effort=high
 
 Don't tell him to hand-edit `/Users/anthony/.codex/config.toml` for one section. That file is the audited baseline and `/Users/anthony/.claude/scripts/audit-ai-system.sh` checks its required settings.
 
-**Sub-agents** — roles are defined in `/Users/anthony/.codex/agents/*.toml` and routed by `/Users/anthony/.claude/policy/CODEX-ADAPTER.md`: Sol leads, tuned Luna handles bounded production work, and Terra is the reported fallback. For important sections use `/review` or a fresh reviewer agent with explicit criteria — that one is required by `finish-and-verify`, not optional.
+**Sub-agents** — roles are defined in `/Users/anthony/.codex/agents/*.toml` and routed by `/Users/anthony/.claude/policy/CODEX-ADAPTER.md`: Sol is the sole root, tuned Luna handles bounded production, and `coordinator_terra` behaviorally supervises one self-contained branch without editing. Codex automatically chooses the smallest useful topology and never targets the 100 ceiling. For important sections use `/review` or a fresh reviewer agent with explicit criteria — that one is required by `finish-and-verify`, not optional.
 
 ## The only difference from Claude's side
 
 The post-planning choice, the fresh-chat rule, and the closing block in `## Finishing a section` are identical. Steps uses one section per chat; Full project uses one fresh chat for the entire plan. Only four runtime details differ:
 
 1. The names in the setup line (`gpt-5.6-sol · high`, not `Opus 5 · high`).
-2. Claude has a keyword, `ultracode`, that opts a turn into full multi-agent orchestration. You have no keyword — for you a fan-out means deliberately spawning several sub-agents for one section. Recommend it the same way, and let Anthony say yes before a large one.
+2. Claude has a keyword, `ultracode`, that opts a turn into full multi-agent orchestration. Codex has no keyword and does not require a separate opt-in: within an approved section, Sol automatically stays solo, delegates directly to Luna, or uses logical/nested Terra supervision according to useful independent work. Concurrent writers need disjoint absolute-path ownership; shared integration is sequential; transient capacity backpressure is `100 → 50 → 24 → 12`.
 3. **The closing questions.** You have no clickable buttons. Ask the same questions as a numbered list Anthony answers by typing a number — route, his to-dos, recommended model or the alternative, start the next section. Everything above them (status list, links, the model/effort/agents/reviewer block, the plain-language reason, the copy box, "What I need from you") is written exactly as the skill specifies.
 4. **No chip.** You cannot create background-task chips, so skip that step entirely. The copy box carries the whole handoff — which is why every path inside it must be absolute. On "yes, start the next section," hand him the copy box and stop; you also have no way to archive the chat, so say the section belongs in a fresh one and leave it there.
 

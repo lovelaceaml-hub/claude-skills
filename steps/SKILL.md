@@ -187,10 +187,10 @@ Every model and every effort rung is available for the primary pick, the seconda
 
 The `Agents:` line completes the setup. Most sections are solo; say `Agents: none` and move on.
 
-- **Helper agents** — a read-only search agent to map where something lives, or a bounded research agent. Use them when the section would otherwise flood the chat with file reading. These do not need Anthony's permission; they are ordinary delegation and the Codex adapter asks for it when parallel work materially helps.
+- **Helper agents** — a read-only search agent to map where something lives, or a bounded research agent. Use them when the section would otherwise flood the chat with file reading. These do not need Anthony's permission; they are ordinary delegation.
 - **Independent reviewer** — Sol reviews every section. Opus joins for anything user-facing, irreversible, security/data-sensitive, or involving real people's data. The reviewer is read-only and receives the reviewer contract above.
-- **Full fan-out** — many agents drafting and adversarially verifying in parallel. Worth it for a section that is genuinely wide: a migration across dozens of files, an audit, an exhaustive review, a research sweep. Not worth it for a normal three-file build section. It is expensive, so recommend it and let Anthony choose — never opt him in silently. Keep the lanes bounded and say plainly what got left out if you cap coverage.
-- **One writer**: agents may read anything, but only the main chat edits files that overlap.
+- **Full fan-out** — many agents drafting and adversarially verifying in parallel. Worth it for a section that is genuinely wide: a migration across dozens of files, an audit, an exhaustive review, a research sweep. Not worth it for a normal three-file build section. For Claude and Antigravity it remains opt-in: recommend it and let Anthony choose. Codex is the explicit exception described in its runtime card: it automatically selects task-shaped fan-out within the approved section. Keep lanes bounded and say plainly what got left out if coverage is reduced.
+- **Writer ownership**: concurrent writers need disjoint absolute-path ownership. Shared files, schemas, interfaces, indexes, and integration points keep one owner and run sequentially.
 
 ## During a section
 
@@ -336,10 +336,10 @@ Check the section's setup line against what is actually running. If it doesn't m
 
 ## Runtime card — Codex
 
-- **Where he changes it:** Codex's `/model` picker, or per-run flags `-c model=… -c model_reasoning_effort=…`. Don't hand-edit `~/.codex/config.toml` for a one-off section — that file is the audited baseline (`gpt-5.6-sol` / `medium`).
+- **Where he changes it:** Codex's `/model` picker, or per-run flags `-c model=… -c model_reasoning_effort=…`. Don't hand-edit `~/.codex/config.toml` for a one-off section — that file's reviewed baseline is `gpt-5.6-sol` / `high`.
 - **Tiers:** frontier = **gpt-5.6-sol** · balanced = **gpt-5.6-terra** · fast = **gpt-5.6-luna** through a tuned role when available. Use the current `/model` picker and `/Users/anthony/.codex/agents/*.toml` role pins as the availability source; do not maintain the broader Codex model catalog here.
 - **Efforts:** low, medium, high, and xhigh are normal section choices; tuned 5.6 roles may pin max. Confirm the current model's supported rungs before recommending anything outside the section's setup line.
-- **Build routing:** Sol is the lead/controller. For a bounded implementation capsule, delegate production edits to the tuned `executor_luna` role defined in `/Users/anthony/.codex/agents/executor_luna.toml`. If the role itself is unavailable, use Terra · high and report the fallback; never silently substitute.
+- **Build routing:** Sol is the sole root/controller. It stays solo for small or sequential work, delegates a few disjoint capsules directly to `/Users/anthony/.codex/agents/executor_luna.toml`, uses logical Terra supervision for different permission envelopes, or creates true `/Users/anthony/.codex/agents/coordinator_terra.toml` branches for self-contained workstreams. A coordinator normally supervises 8–12 Luna children and never edits, operates Git, integrates shared files, publishes, or claims completion.
 - **Sol review:** use Codex's native `/review` for every section, with the reviewer contract and complete diff. If native review cannot run, use a fresh read-only reviewer with the same brief and record the deviation.
 - **Opus review tier:** when the setup says `Review: Sol + Opus`, run a read-only Claude review from the trusted repository:
 
@@ -348,7 +348,7 @@ Check the section's setup line against what is actually running. If it doesn't m
   ```
 
   Do not enable bypass permissions. If the command fails, print the complete brief as a copy-paste block for Anthony and log the missing review; never silently skip it or call the section fully reviewed.
-- **Full fan-out:** there's no keyword. It means deliberately spawning several sub-agents for one section — recommend it the same way, and let Anthony say yes.
+- **Automatic fan-out:** no keyword or separate opt-in is required. Codex chooses the smallest useful topology from the approved task shape and never spawns agents merely to fill the 100 ceiling. Every explicit child uses its named role with `fork_turns="none"`; concurrent writers have disjoint absolute-path ownership; shared integration stays sequential with Sol. On transient capacity rejection, retry unstarted IDs once and reduce `100 → 50 → 24 → 12` while preserving completed results and reporting reduced coverage.
 - **Sol critique from Claude's side:** `codex exec --sandbox read-only -C "<absolute project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -` with the adversarial planning brief on stdin.
 
 ## Runtime card — Antigravity (agy)
@@ -357,5 +357,5 @@ Check the section's setup line against what is actually running. If it doesn't m
 - **Tiers:** frontier = **Gemini 3.1 Pro (High)** · balanced = **Gemini 3.7 Flash (High)** · fast = **Gemini 3.7 Flash (Low)**. Use the current Antigravity picker as the availability source and keep each plan section's explicit fallback authoritative.
 - **Efforts:** low, medium, high — **no xhigh or max rung**. When a section's setup line calls for xhigh or max, translate it as: stay at high effort and step up to the frontier model instead of hunting for a higher effort setting.
 - **Planning phase:** native, nothing to invoke beyond the product itself — type `/plan` in the chat (replaces the old `/planning`) or press `Shift+Tab` to cycle modes; the CLI takes the same thing as `agy --mode plan`.
-- **Agents:** sub-agent spawning exists natively but there are no tuned, named roles the way Codex has Sol/Terra/Luna. Treat any multi-agent fan-out the same way Codex's full fan-out is treated — recommend it, let Anthony say yes.
-- **Full fan-out:** there's no keyword, same as Codex. Recommend it by name when a section earns it and let Anthony choose.
+- **Agents:** sub-agent spawning exists natively but there are no tuned, named roles the way Codex has Sol/Terra/Luna. Antigravity fan-out remains opt-in: recommend it by name when a section earns it and let Anthony choose.
+- **Full fan-out:** there is no keyword. Unlike Codex's automatic task-shaped routing, Antigravity requires Anthony's explicit choice before a large fan-out.
