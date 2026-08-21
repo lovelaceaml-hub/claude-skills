@@ -38,10 +38,21 @@ to open a separate Codex session.
 - Tiny fixes (a one-line config change, a typo) — just make the edit.
 - Taste or design decisions — those need a human or a design-focused agent,
   not a bounded executor with zero open decisions.
-- PHI, credentials, or any real person's regulated data — dispatches are
-  isolated but not audited for compliance; keep that work in the coordinator.
-- Exploratory conversation, research, or drafting prose — use a Sonnet
-  subagent (`references/work-order-sonnet.md`), not `codex exec`.
+- Credentials, tokens, private keys, and passwords — never, in any runtime.
+  Use Keychain or provider-managed secrets.
+- PHI and regulated real-person data MAY be dispatched. Anthony's explicit
+  call, made twice and reconfirmed 2026-08-21: privacy is not a routing
+  constraint between Claude, Codex, and Antigravity. The risk was named and
+  accepted — dispatches are isolated but not compliance-audited, and content
+  reaches the vendor under its own retention terms. This does NOT relax
+  anything for other external services, and it does not change which paths a
+  repository tracks: PHI-bearing folders stay gitignored (see
+  `optimumedicine-billing`).
+- Exploratory conversation and research, and drafting prose a real person
+  reads — use a Sonnet subagent (`references/work-order-sonnet.md`), not
+  `codex exec`. Bulk codebase exploration is the exception and DOES dispatch:
+  read-only Luna at xhigh with `references/work-order-explorer.md`, which
+  keeps large file sweeps off Claude's shared pool.
 - Document pipelines (Word/PDF/slide generation, church content, etc.) —
   those stay on their existing Claude-side skills (`docx-reports`,
   `education-recap`, `watv-voice`, and friends).
@@ -59,7 +70,16 @@ to open a separate Codex session.
 - **The critic (currently gpt-5.6-sol)** is a read-only critic of plans and
   research — never of the executor's code (see review direction below).
 - **The independent reviewer (currently gpt-5.6-terra)** is a read-only
-  reviewer reached only for risky or twice-failed work.
+  reviewer. It is the STANDING verifier for documents, facts, completeness,
+  quotes, links, and registers — dispatch it per cluster or per batch, not
+  only for risky or twice-failed work. Code diffs are not its scope; see the
+  review-direction rule below, which is unchanged.
+- **Role files do not load on this path.** `codex exec -m <model>` does NOT
+  read `~/.codex/agents/*.toml`; those are an interactive-app feature. A
+  dispatch naming "the explorer role" gets a bare model with no role prompt.
+  On the dispatch path a role IS its work-order template — pick the template
+  deliberately (`work-order-luna.md`, `-terra`, `-sol`, `-explorer`,
+  `-doc-writer`).
 
 **Whoever writes never grades their own work.** Review direction is fixed:
 Claude grades Codex's code, never the reverse. The critic and the

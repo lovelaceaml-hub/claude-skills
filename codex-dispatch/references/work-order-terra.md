@@ -53,3 +53,10 @@ your verdict — form your own.
 - Terra also covers the periodic independent-review role for risky or
   twice-failed work outside the strict escalation ladder, per locked
   decision 3.
+- **Standing document-verification mode (2026-08-21).** Terra is also the
+  routine verifier for documents, facts, completeness, quotes, links, and
+  registers — dispatched per cluster or per batch, not as an escalation.
+  In that mode the "facts only, no prior reviewer conclusions" rule still
+  holds, but the facts are the source material and the produced document
+  rather than a diff and failing checks. Verdict shape is unchanged. Code
+  diffs remain out of scope in every mode: Claude grades Codex's code.

@@ -150,6 +150,8 @@ When Anthony chooses **Full project**, the fresh chat implements every unfinishe
 
 Every model and every effort rung is available for the primary pick, the secondary pick, and for agents — the rubric chooses, it does not fence anything off. Always give a **primary** and a **secondary**, each with one short reason and the benefit. Say which to pick and when the fallback is the better trade.
 
+**Pick the pool before the tier.** Anthony's providers bill to independent quotas, and Claude's shared weekly (`seven_day`) is consistently the scarce one while Codex and Antigravity sit near idle. Route by *job* first — `references/routing.md` holds the table and the continuous rule — then choose the tier within whatever pool that job lands in. Claude's shared pool is reserved for what Anthony wants it doing: authoring plans, reviewing code diffs, and adjudicating conflicts. Implementation, verification, exploration, and internal prose default to Codex. The rubric below still decides *how hard* to think; routing decides *whose quota pays for it*.
+
 **By what the section actually is**
 
 | The section is… | Primary | Secondary |
@@ -158,7 +160,7 @@ Every model and every effort rung is available for the primary pick, the seconda
 | A normal build section: several files, clear spec, real integration | frontier · high — the default for real work; holds a multi-file change together | balanced · high — faster and lighter on the subscription; only when the section is genuinely spelled out |
 | Debugging something that already failed once | frontier · xhigh — a failed fix usually means a wrong assumption, and that needs thinking, not speed | frontier · max — second failed attempt only. At the third, stop: name the wrong assumption and ask ONE question (shared policy) rather than grinding at max |
 | UI polish, design pass, copy people read | frontier · high — taste and consistency across a whole screen | balanced · high — a small bounded tweak on an already-approved design |
-| Config, wiring, docs, link updates, one or two files, no judgment calls | balanced · medium — quick, and there is nothing here to get clever about | fast · low — purely mechanical only (renames, moves, boilerplate) |
+| Config, wiring, docs, link updates, one or two files, no judgment calls | balanced · medium — quick, and there is nothing here to get clever about | fast · low — mechanical work with no judgment call: renames, moves, boilerplate, link checks, Build-log hygiene, ledger rollups, quick in-session lookups |
 | Verification, backup, handoff | frontier · high — verification is where quiet failures get caught | balanced · medium — when the section shipped nothing user-facing |
 
 **Effort ladder** — `low` mechanical / `medium` clear plan, ordinary edits / `high` the honest default for a build section / `xhigh` design decisions, correctness-critical work, a second attempt at a bug / `max` last resort after repeated failure or a real unknown.
@@ -269,19 +271,26 @@ Rules that ride along:
 
 ### Live usage advice
 
-At the end of a section—never mid-section—read:
+Routing is continuous, not a rescue at 80%. Read the pools at every section boundary and route by job — `references/routing.md` is the table and the authority.
 
-- `/Users/anthony/Projects/ai-usage-dashboard/data/status.json`
-- `/Users/anthony/Projects/ai-usage-dashboard/config/config.json`
+Read `/Users/anthony/Projects/ai-usage-dashboard/data/status.json` (and `config/config.json` when the config matters).
 
-Map the next section's lane to `providers.claude`, `providers.codex`, or `providers.antigravity`. If top-level `generatedAt` is more than 10 minutes old, `ok` is false, `stale` is true, or every relevant window is `expired`/`suspect`, say the data is not trustworthy and link the dashboard; do not invent advice. Otherwise use the highest live `windows[].utilization` that gates the planned model or pool. For Codex, use `primary` unless the planned model is Spark; for Antigravity, use the windows whose `models` include the planned model; for Claude, include its active session, weekly, and applicable per-model windows.
+**Trust the data first.** If top-level `generatedAt` is more than 10 minutes old, `ok` is false, `stale` is true, or every relevant window is `expired`/`suspect`, say the data is not trustworthy and link the dashboard; do not invent advice.
 
-- **Below 80%:** continue on the planned lane and model.
-- **80–94%:** finish the current section, then recommend downshifting the next section only if its setup rubric permits the cheaper model.
+**Read both windows** for the pool that gates the planned work — the 5-hour and the weekly. The 5-hour is what stops work mid-section; a weekly-only check walks into a wall. For Claude include the session, weekly, and applicable per-model windows; for Codex use `primary` unless the planned model is Spark, which has its own `spark` window; for Antigravity use the windows whose `models` include the planned model.
+
+**A missing, expired, or stale window is `unknown` — never `0`.** Window keys come and go: `codex.spark` was absent from `status.json` at 02:00 on 2026-08-21 and present at 05:20, and Antigravity's 5-hour buckets frequently report `expired: true`. Unknown capacity is not headroom. Say so and ask.
+
+- **Below 80%:** the routing row's primary.
+- **80–94%:** take the row's named alternate and say why in one line. Code-diff review is exempt — it never leaves Claude.
 - **95–99%:** finish the current section, then recommend switching the next section to a healthy lane when the work fits there; otherwise wait for the named reset.
 - **100%:** do not start the next section on that provider. Give `resetsFriendly` and `resetsCountdown`; Anthony chooses another lane or waits.
 
-Never switch lanes or models automatically; Anthony decides at the boundary. Heads Up reset dialogs exist only when both `notifications.enabled` and `notifications.notifyOnReset` are true. If either is false, say no automatic reset ping is promised and give the exact reset time in the closing block.
+**What is automatic and what is not.** Substituting a routing row's named alternate at 80% is automatic — that is the table doing its job, and it gets one line of explanation. Changing a *section's declared Lane* between runtimes is not: that is Anthony's call at the boundary, and it goes in the Build log before the new lane starts. Anthony's explicit override of any row wins immediately and without argument; log it and never re-litigate it.
+
+**Timing is advisory.** Pools refill on a weekly rhythm (`references/routing.md` § Timing). When the planned pool is above 60%, name the reset that would give the work the most headroom. Anthony decides when anything starts.
+
+Heads Up reset dialogs exist only when both `notifications.enabled` and `notifications.notifyOnReset` are true. If either is false, say no automatic reset ping is promised and give the exact reset time in the closing block.
 
 ### The chip
 
@@ -334,7 +343,7 @@ Check the section's setup line against what is actually running. If it doesn't m
 ## Runtime card — Antigravity (agy)
 
 - **Where he changes it:** the model/effort picker in the Antigravity IDE's chat panel, or `agy --model <id> --effort <low|medium|high>` flags for the CLI.
-- **Tiers:** frontier = **gemini-3.1-pro-high** · balanced = **gemini-3.6-flash-high** · fast = **gemini-3.6-flash-low**. Use the current Antigravity picker as the availability source and keep each plan section's explicit fallback authoritative.
+- **Tiers:** frontier = **Gemini 3.1 Pro (High)** · balanced = **Gemini 3.7 Flash (High)** · fast = **Gemini 3.7 Flash (Low)**. Use the current Antigravity picker as the availability source and keep each plan section's explicit fallback authoritative.
 - **Efforts:** low, medium, high — **no xhigh or max rung**. When a section's setup line calls for xhigh or max, translate it as: stay at high effort and step up to the frontier model instead of hunting for a higher effort setting.
 - **Planning phase:** native, nothing to invoke beyond the product itself — type `/plan` in the chat (replaces the old `/planning`) or press `Shift+Tab` to cycle modes; the CLI takes the same thing as `agy --mode plan`.
 - **Agents:** sub-agent spawning exists natively but there are no tuned, named roles the way Codex has Sol/Terra/Luna. Treat any multi-agent fan-out the same way Codex's full fan-out is treated — recommend it, let Anthony say yes.
