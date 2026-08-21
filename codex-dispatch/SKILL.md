@@ -147,6 +147,23 @@ into a prompt. Templates live in `references/`:
 | The critic (Sol) | `references/work-order-sol.md` | Artifact path(s) + attack mandate — all material objections severity-ranked with evidence; fewer than 5 allowed only if it states what it checked; **approval is not an allowed output** |
 | The independent reviewer (Terra) | `references/work-order-terra.md` | Facts only — diff, failing checks, logs, Build log excerpt, acceptance evidence — explicitly NOT prior reviewers' conclusions |
 
+**Compile the order, don't hand-write it.** `scripts/compile-order.mjs` builds
+the work order from a plan section, so the coordinator reviews a generated
+document instead of assembling one by hand:
+
+```
+node /Users/anthony/.claude/skills/codex-dispatch/scripts/compile-order.mjs \
+  --plan "<absolute plan path>" --section "<id>" --role luna \
+  --out "<absolute path for the compiled order>"
+```
+
+It pastes `references/executor-contract.md` verbatim at runtime, mints a fresh
+canary as the final line, and derives the file allowlist from the section's
+fenced ```allowlist block. It **fails closed** (exit 2, nothing written) when
+that block is absent or holds a non-absolute path -- it never infers paths
+from prose. `--self-test` exercises all of it. Review the compiled order
+before dispatching; the compiler removes the typing, not the judgement.
+
 **Why the contract has to be pasted in, not referenced:** `-m gpt-5.6-luna`
 on a bare `codex exec` call does NOT load
 `~/.codex/agents/executor_luna.toml` — role files are an interactive-app

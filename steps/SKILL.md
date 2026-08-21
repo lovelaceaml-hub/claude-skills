@@ -115,6 +115,17 @@ Every kickoff prompt and chip includes this compact contract. Fill it with facts
 - Completion output: <Build log facts, changed files, verification evidence, commit/push status, limitations, and next-section handoff>
 ```
 
+**Every Codex-lane section also carries a fenced allowlist block** — one absolute path per line, `#` for comments:
+
+````markdown
+```allowlist
+/Users/anthony/Projects/example/src/form.ts
+/Users/anthony/Projects/example/src/api.ts
+```
+````
+
+This is what `codex-dispatch/scripts/compile-order.mjs` reads to build the executor's file allowlist. It **fails closed**: no fenced block, or any line that is not an absolute path, and it refuses to compile rather than guessing. Prose in `In scope` is for Anthony and the reviewer; the fenced block is the machine-readable contract, and the two must agree.
+
 The envelope carries the section's model, effort, fallback, agents, and review tier immediately above or below this block. For real-people data, name the privacy boundary and any no-print/no-copy rule explicitly.
 
 ## Reviewer contract

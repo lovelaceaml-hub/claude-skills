@@ -10,7 +10,12 @@
 #   timestamp_utc dispatch_id attempt project section role model effort
 #   sandbox network timed_out canary_ok allowlist_ok thread_id exit_status
 #   duration_s input_tokens cached_input_tokens output_tokens total_tokens
-#   concurrency_note outcome notes
+#   concurrency_note outcome notes routed_model
+#
+# DERIVED, not accepted from the caller:
+#   followed_table = true/false/unknown, from routed_model vs model. Pass
+#   routed_model (what the routing table prescribes for this job) and the
+#   comparison is made here -- a dispatch cannot assert its own compliance.
 #
 # MEASURED, not accepted from the caller:
 #   claude_5h_pct codex_week_pct quota_freshness quota_source
@@ -48,7 +53,7 @@ set -euo pipefail
 LEDGER_PATH="${LEDGER_PATH:-/Users/anthony/Projects/docs/orchestrator-ledger.csv}"
 
 # Fixed column order — the exact order the header line and every row use.
-COLUMNS="timestamp_utc dispatch_id attempt project section role model effort sandbox network timed_out canary_ok allowlist_ok thread_id exit_status duration_s input_tokens cached_input_tokens output_tokens total_tokens claude_5h_pct codex_week_pct quota_freshness quota_source concurrency_note outcome notes"
+COLUMNS="timestamp_utc dispatch_id attempt project section role model effort sandbox network timed_out canary_ok allowlist_ok thread_id exit_status duration_s input_tokens cached_input_tokens output_tokens total_tokens claude_5h_pct codex_week_pct quota_freshness quota_source concurrency_note outcome notes routed_model followed_table"
 
 # One variable per column, all starting empty. bash 3.2 (macOS default) has
 # no associative arrays and no `[[ -v ]]`, so plain named variables + a case
@@ -80,6 +85,8 @@ v_quota_source=""
 v_concurrency_note=""
 v_outcome=""
 v_notes=""
+v_routed_model=""
+v_followed_table=""
 
 for arg in "$@"; do
   key="${arg%%=*}"
@@ -112,6 +119,10 @@ for arg in "$@"; do
     concurrency_note) v_concurrency_note="$val" ;;
     outcome) v_outcome="$val" ;;
     notes) v_notes="$val" ;;
+    routed_model) v_routed_model="$val" ;;
+    followed_table)
+      echo "ledger-append.sh: warning: followed_table is derived from routed_model vs model, ignoring" >&2
+      ;;
     *)
       echo "ledger-append.sh: warning: unrecognized key '$key', ignoring" >&2
       ;;
@@ -120,6 +131,25 @@ done
 
 if [ -z "$v_timestamp_utc" ]; then
   v_timestamp_utc="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+fi
+
+# --- Routing compliance (derived, never asserted) --------------------------
+# Decision 13 (2026-08-21): the ledger must record whether a dispatch followed
+# the routing table, so drift becomes a number in the weekly report instead of
+# something discovered months later. The previous lane rule ("Codex is the
+# default") was ignored for months precisely because nothing measured it.
+#
+# The caller supplies routed_model -- what the routing table prescribes for
+# this job. Whether that was FOLLOWED is computed here by comparing it to the
+# model actually used, so a dispatch cannot simply claim compliance.
+if [ -z "$v_routed_model" ]; then
+  v_followed_table="unknown"
+elif [ -z "$v_model" ]; then
+  v_followed_table="unknown"
+elif [ "$v_routed_model" = "$v_model" ]; then
+  v_followed_table="true"
+else
+  v_followed_table="false"
 fi
 
 # --- Quota autofill (measured, never caller-supplied) ----------------------
