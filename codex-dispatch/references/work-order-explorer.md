@@ -22,24 +22,16 @@ Dispatch ID: <uuid or short id>
 Project root: <absolute path>
 Mode: read-only investigation (no files may be created or modified)
 
-## The question
+## Task facts
 
-<One sentence. The single thing this dispatch must answer.>
-
-## Where to start
-
-- <absolute path> — <why it's a starting point>
-- <absolute path> — <why>
+Question: <One sentence. The single thing this dispatch must answer.>
+Where to start: ["<existing absolute path inside the project root>"]
+Out of scope: <paths, vendored code, build output, or areas that will waste the sweep; include anything genuinely off-limits>
 
 Treat these as the starting point, not a boundary. Follow related files,
 symbols, call sites, imports, configuration, and documentation wherever they
 help answer the question accurately. Say so if the answer turns out to live
 somewhere the starting points didn't suggest.
-
-## Out of scope
-
-- <paths, vendored code, build output, or areas that will waste the sweep>
-- Do not read: <anything genuinely off-limits>
 
 ## Required output shape
 

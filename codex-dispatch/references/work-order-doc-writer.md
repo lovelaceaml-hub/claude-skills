@@ -23,13 +23,14 @@ Dispatch ID: <uuid or short id>
 Project root: <absolute path>
 Mode: workspace-write, documentation only
 
-## Verified facts (this is your only source — do not investigate)
+## Task facts
 
 <The coordinator has already confirmed these. Write from them. Do NOT go
 looking for more, do NOT re-derive them, and do NOT correct them.>
 
 - What shipped: <plain statement>
 - Files changed: <absolute paths>
+- Files you own: ["<documentation-only absolute path inside the project root and plan allowlist>"]
 - Verification run and result: <exact commands and outcomes>
 - Deviations from plan: <or "none">
 - Lane and reviewer: <who implemented, who reviewed, what verdict>
@@ -38,10 +39,16 @@ looking for more, do NOT re-derive them, and do NOT correct them.>
 If a fact needed to write the assigned document is missing from this list,
 STOP and report the gap. Do not fill it by inference or by reading around.
 
-## Files you own (edit ONLY these)
+## Facts-only source rule
 
-- <absolute path> — <which section>
-- <absolute path> — <which section>
+- The Task facts above are your only factual source. Do not investigate,
+  re-derive, correct, or supplement them by reading around.
+- If a needed fact is missing, stop and report the exact gap instead of
+  inferring an answer.
+
+The compiler turns `Files you own` into the order's exact documentation write
+allowlist. It rejects source-code extensions, paths outside the project root,
+and paths absent from the plan allowlist.
 
 ## Protected — do not touch
 

@@ -32,15 +32,17 @@ Antigravity's Claude & GPT pool runs Claude-family models without touching Antho
 | Author a plan | Opus 5 · xhigh | `seven_day` | continue; state the cost |
 | Implementation | `gpt-5.6-luna` · max, workspace-write | `primary` | Gemini 3.1 Pro (High) |
 | Implementation — documents, explicit acceptance criteria | `gpt-5.6-luna` · xhigh, workspace-write | `primary` | Gemini 3.1 Pro (High) |
-| Code-diff review | Opus 5 / Sonnet 5 | `seven_day` | continue — see below |
-| Document / fact / completeness verification | `gpt-5.6-terra` · high, read-only | `primary` | Haiku 4.5 |
+| Code-diff review — ordinary section | Sonnet 5 · high | `seven_day` | continue — see below |
+| Code-diff review — project/full-plan completion, high-risk, or explicitly requested | Opus 5 · high | `seven_day` | continue; state the cost |
+| Document / fact / completeness verification, and code diffs **Claude wrote** | `gpt-5.6-terra` · high, read-only | `primary` | Sonnet 5 |
+| Pre-review hygiene sweep — links, missing files, README quick links, Build-log and trailer format | Haiku 4.5 · low | `seven_day` | Spark |
 | Codebase exploration, bulk sweeps | `gpt-5.6-luna` · xhigh, read-only | `primary` | Gemini 3.7 Flash (High) |
 | Internal project prose — Build logs, handoffs, changelogs | `gpt-5.6-luna` · high, workspace-write | `primary` | Sonnet 5 |
 | Quick in-session lookup, link check, log hygiene | Haiku 4.5 | `seven_day` | Spark |
 | Bulk mechanical batch — renames, moves, row updates | Spark | `spark` | Haiku 4.5 |
 | Adjudicate a flag or conflict | Opus 5 · xhigh | `seven_day` | continue |
 
-**Code-diff review never leaves Claude**, whatever the utilization says. *"Claude grades Codex's code, never the reverse"* — orchestrator plan decision 4. At 95%+ the section waits for the reset instead of switching reviewer.
+**Whoever writes never grades their own work** — that rule governs, not the utilization number. Code Codex wrote is reviewed by Claude: *"Claude grades Codex's code, never the reverse"* remains the default when the repository contract authorizes that provider, and at 95%+ that work waits for reset instead of switching merely for quota. Code **Claude** wrote may be reviewed by Terra (`gpt-5.6-terra` · high · read-only) as a routine choice, not an exception — Terra did not write it, and it spends Codex's `primary` pool instead of Claude's scarce weekly. **Opus is not the routine reviewer.** An ordinary section review is Sonnet 5. Reach for Opus 5 only at a project or full-plan completion boundary, for a genuinely high-risk section (irreversible, user-facing, or real people's data), when adjudicating a conflict, or when Anthony asks for it. Before any of these reviewers runs, a Haiku 4.5 · low hygiene sweep clears the mechanical findings — dead links, missing files, stale README quick links, Build-log and trailer format — so the reviewer's effort goes to substance. Anthony's standing waiver permits PHI and regulated real-person data to move among Claude, Codex, and Antigravity without per-task provider reapproval; a repository contract, explicit path prohibition, or narrower current request still wins. Credentials, tokens, private keys, and passwords must be sanitized out of every reviewer payload, including same-provider review. Privacy or provider authorization is the narrow exception for other data: a documented local-only boundary, a repository contract that prohibits cross-provider review, or sensitive data outside the standing waiver and without current-task authorization must stay inside the already-authorized runtime. When Codex is already authorized, use the fresh native interactive `reviewer_terra` role (`gpt-5.6-terra` · high · read-only) only if it is available; supply only the same history-free, verdict-sanitized, controller-manifest-verified payload through runtime context, allow no direct live-repository access, and keep write tools mechanically disabled. Otherwise leave completion pending. This is not the `codex-dispatch` Terra work-order path, whose document/fact reviewer remains out of scope for code diffs. The exception is not a quota fallback and never weakens the project's own no-fan-out or reviewer restrictions.
 
 **Church, education, SOP, and any prose a real person reads stays Claude-side** with `watv-voice`, `docx-reports`, and `education-recap`. Only internal project prose routes to Codex.
 
@@ -53,7 +55,7 @@ Role files are an interactive-app feature. `codex exec -m gpt-5.6-luna` does **n
 | Row | Template |
 |---|---|
 | Implementation | `codex-dispatch/references/work-order-luna.md` |
-| Verification | `work-order-terra.md` |
+| Document/fact/completeness verification, and code diffs **Claude** wrote (never Codex's own) | `work-order-terra.md` |
 | Exploration | `work-order-explorer.md` |
 | Internal prose | `work-order-doc-writer.md` |
 | Plan critique | `work-order-sol.md` |
@@ -70,8 +72,8 @@ Role files are an interactive-app feature. `codex exec -m gpt-5.6-luna` does **n
 
 Measured across 71 dispatches: **zero model-quality failures.** The `outcome=fail` rows are 6 reviewer verdicts (review working correctly, all exit 0), 2 infrastructure failures, and 1 review rejection.
 
-- **Infrastructure failure** — timeout, network drop, SIGTERM → **retry the same model at the same effort.** The model did nothing wrong. Switching families here is superstition.
-- **Review-rejected work** → **resume with a sharpened work order** that enumerates what was missed. This is what actually fixed the Step 10 clause-family omissions.
+- **Infrastructure failure** — timeout, network drop, SIGTERM → stop and report the failure. Retry only after Anthony explicitly approves it; do not leave a background retry running.
+- **Review-rejected work** → stop and report the finding. A fresh thread, new canary, or alternate reviewer requires Anthony's explicit approval. Never resume or retry automatically.
 - **Genuine model failure, twice** → then consider a different family, on a different pool. Has not occurred in this system; available, not load-bearing.
 
 The shared policy's three-strikes stop still applies: at the third failure, stop, name the wrong assumption, ask Anthony one question.

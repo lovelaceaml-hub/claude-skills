@@ -30,14 +30,17 @@ A **lane** is the runtime that owns implementation for one plan section. Every s
 - **One runtime at a time.** Do not implement the same project concurrently in multiple runtimes. A lane change happens only at a section boundary, requires Anthony's explicit choice, and is appended to the plan's Build log before the new lane starts.
 - **Shared memory:** the durable plan, its Build log, and committed design artifacts. Chat memory is never the handoff contract.
 
-A Codex-lane section may also execute from inside a Claude Code chat through the `codex-dispatch` skill (`/Users/anthony/.claude/skills/codex-dispatch/SKILL.md`): the coordinator compiles a work order, dispatches Codex's executor non-interactively (`codex exec`, background), reviews the diff against the baseline, and reports. That still counts as the Codex lane — no lane switch, nothing extra in the Build log beyond the normal section entry. In this dispatched flow the section's code review belongs to Claude (the orchestrator plan's locked decision 4: Claude grades Codex's code, never the reverse); the per-section Sol requirement is satisfied by Sol's read-only critiques of plans and artifacts in that flow, not by Sol grading the executor's diff. The one-runtime rule still holds: never run an interactive Codex session on the same project while a dispatch is in flight.
+A Codex-lane section may also execute from inside a Claude Code chat through the `codex-dispatch` skill (`/Users/anthony/.claude/skills/codex-dispatch/SKILL.md`): the coordinator compiles a work order, dispatches Codex's executor non-interactively (`codex exec`, background), reviews the diff against the baseline, and reports. That still counts as the Codex lane — no lane switch, nothing extra in the Build log beyond the normal section entry. In this dispatched flow the section's code review belongs to Claude (the orchestrator plan's locked decision 4: Claude grades Codex's code, never the reverse); the per-section Sol requirement is satisfied by Sol's read-only critiques of plans and artifacts in that flow, not by Sol grading the executor's diff. If a `codex-dispatch` section reaches a completion boundary, Claude is the active controller and performs the completion gate's complete-diff controller review; Sol remains the plan/artifact critic rather than grading the executor's diff. Do not use the Claude-dispatch path when the current request and repository contract do not authorize the cross-provider access it needs; leave that dispatch pending. The `reviewer_terra` *role's* code-diff exception — the privacy/provider-boundary one — belongs only to an already-authorized interactive Codex lane, never to `codex-dispatch`. That is separate from the ordinary route where a diff **Claude** wrote is reviewed by `gpt-5.6-terra`, which needs no exception because Terra did not write it. The one-runtime rule still holds: never run an interactive Codex session on the same project while a dispatch is in flight.
 
 ### Plan-review gate
 
 Claude normally drafts the plan. Before Claude finalizes any plan that has three or more sections, is irreversible, or touches real people's data, get a read-only adversarial critique from Sol:
 
 ```text
-codex exec --sandbox read-only -C "<absolute project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -
+codex exec --sandbox read-only --json --ignore-user-config --ignore-rules \
+  -c features.hooks=false -c web_search=disabled -c project_doc_max_bytes=0 \
+  -c allow_login_shell=false -c approval_policy=never --skip-git-repo-check \
+  -C "<absolute project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -
 ```
 
 Pass a brief on stdin that names the absolute plan path and says: argue against the plan; identify missing decisions, unsafe assumptions, untestable acceptance criteria, scope creep, rollback gaps, and sections too ambiguous for Luna. The critique is advice, not the canonical plan. Claude resolves it, writes the final plan, and records any deliberately rejected material concern. If the cross-runtime call fails, show Anthony the complete critique brief as a copy-paste block; never silently skip the gate.
@@ -72,7 +75,7 @@ After **every completed planning session**, including a one-section or otherwise
 
 This choice is mandatory even when the plan has only one section. The model, effort, lane, review, orchestration, rationale, and fallback guidance below applies in both modes.
 
-Every section carries a **setup line**: model, effort level, lane, review tier, and orchestration (solo, helper agents, or a full fan-out). Anthony gets that setup line with the handoff prompt, so starting the next chat is one paste plus one setting change.
+Every section carries a **setup line**: model, effort level, lane, review tier, and orchestration. Use solo by default; name helpers or a fan-out only when Anthony or the approved plan explicitly authorizes them. Anthony gets that setup line with the handoff prompt.
 
 All three runtimes load this same file. Work out which one you are in — Claude Code, Codex, or Antigravity (agy) — and use that runtime's card near the bottom. They do not offer the same model names or the same effort rungs.
 
@@ -86,17 +89,21 @@ All three runtimes load this same file. Work out which one you are in — Claude
 
    ```
    ### Section 4 — Wire the booking form to Firestore
-   Setup: frontier · high (fallback: balanced · high) · Lane: Codex · Review: Sol + Opus
+   Setup: frontier · high (fallback: balanced · high) · Lane: Codex · Review: controller + independent
      Claude: Opus 5 · high  (fallback: Sonnet 5 · high)
      Codex:  gpt-5.6-sol · high  (fallback: gpt-5.6-terra · high)
-     Antigravity: gemini-3.1-pro-high · high  (fallback: gemini-3.6-flash-high · high)
+     Antigravity: gemini-3.1-pro-high · high  (fallback: gemini-3.7-flash-high · high)
    Agents: none
+   Reviewers: controller=<exact runtime/model>; independent=<exact runtime/model or none>
+   Hygiene: Haiku 4.5 · low sweep before review
    ```
 
-   Use `Review: Sol` for ordinary internal work. Use `Review: Sol + Opus` for user-facing, irreversible, security/data-sensitive, or real-people-data work. Sol review is required for every section; Opus is the additional cross-system review tier.
+   **Review models are picked separately from implementation models, and they default lower.** The controller reviewer for an ordinary section is **Sonnet 5 · high**. Use **Opus 5 · high** only at a project or full-plan completion boundary, for a genuinely high-risk section, when adjudicating a conflict, or when Anthony asks. A code diff **Claude** wrote may instead go to **`gpt-5.6-terra` · high · read-only**, which spends Codex's pool rather than Claude's scarce weekly; a diff Codex wrote never does — whoever writes never grades their own work. Every review is preceded by a **Haiku 4.5 · low** hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) so the reviewer spends its effort on substance, and Haiku also carries in-session lookups, renames, moves, and ledger rollups.
+
+   Use `Review: controller` for ordinary internal sections. Use `Review: controller + independent` for user-facing, irreversible, or other high-risk sections. Existing durable plans that say `Review: Sol` or `Review: Sol + Opus` remain valid Codex aliases; do not silently drop their declared review. Fill the `Reviewers:` line with exact runtime/model choices; never leave the reader to infer them. The active runtime's controller owns the declared section review; if the plan requests an independent reviewer, keep it inside the authorized provider/runtime boundary. There is no automatic completion override: routine completions stay controller-only unless the plan or Anthony says otherwise.
 
    Do all sections up front, not just the next one — Anthony can see the whole road, and the sizing is a check on whether the sections were split correctly.
-4. Add a `## Build log` section to the plan file if missing.
+4. Add a `## Build log` section to the plan file if missing. Before section 1 changes anything, record the provisional completion-review baseline commit for every target repository; the Section 1 implementation chat must confirm or re-record it immediately before its first edit. If a target is already dirty, preserve an exact repository-authorized local-only dirty-work baseline—tracked paths and binary diff plus byte-for-byte snapshots, paths, and SHA-256s for non-sensitive untracked files. When the repository contract and current request authorize outside-repository local storage, keep it under `/Users/anthony/.claude/review-baselines/<SHA-256 of canonical repository root>/<plan-id>/` with owner-only permissions; otherwise use an explicitly project-authorized in-place local-only method or leave completion pending. Never stage, sync, or expose that artifact to a reviewer. Never copy a credential, PHI, client-confidential file, private image, or other sensitive untracked file into this cache. For every excluded sensitive or ignored path that could be touched, record only owner-local path, object type, mode, and SHA-256 evidence without copying contents; compare it again at completion. If the contract prohibits even that local fingerprint, keep the path unchanged and out of scope or fail closed before editing. Keep the opaque-ID-to-exact-path mapping in an owner-only sidecar beside the baseline (or in the project-authorized in-place local-only store); the sidecar never enters Git, backup, or any reviewer payload. The Build log records only the opaque baseline ID and whether the storage method is authorized external or in-place, never the path. Remove the exact local baseline and sidecar after final commit/push verification or when the plan is abandoned. If a plan is already underway, reconstruct the explicit section commit range from existing Build log and Git evidence; never guess or silently treat the current working tree as the whole plan.
 5. Complete the mandatory post-planning choice above. Do not implement here.
 
 ## Execution envelope
@@ -124,7 +131,7 @@ Every kickoff prompt and chip includes this compact contract. Fill it with facts
 ```
 ````
 
-This is what `codex-dispatch/scripts/compile-order.mjs` reads to build the executor's file allowlist. It **fails closed**: no fenced block, or any line that is not an absolute path, and it refuses to compile rather than guessing. Prose in `In scope` is for Anthony and the reviewer; the fenced block is the machine-readable contract, and the two must agree.
+This is what `codex-dispatch/scripts/compile-order.mjs` reads to build the section's machine-readable ownership boundary. Include every path any dispatched writer may own, including documentation paths assigned later through Doc-writer's narrower `Files you own` facts; Luna receives the implementation paths, while Doc-writer receives only the normalized intersection of its documentation-only ownership and this block. The compiler normalizes absolute paths before comparing them. It **fails closed**: no fenced block, an empty block, or any line that is not an absolute path, and it refuses to compile rather than guessing. Prose in `In scope` is for Anthony and the reviewer; the fenced block is the machine-readable contract, and the two must agree.
 
 The envelope carries the section's model, effort, fallback, agents, and review tier immediately above or below this block. For real-people data, name the privacy boundary and any no-print/no-copy rule explicitly.
 
@@ -141,7 +148,7 @@ If there are no material findings, say so and name what you actually checked.
 Do not report style nits.
 ```
 
-Give the reviewer the request, approved plan and Build log, execution envelope, complete diff, and verification evidence. Never tell the reviewer what verdict to reach. A required reviewer failure is not a pass: log it and print the full review brief as a copy-paste fallback.
+Give the reviewer the request, execution envelope, complete diff, verification evidence, and only facts-only, verdict-stripped excerpts from the approved plan and Build log. Remove all prior reviewer verdicts and conclusions from every independent-review payload before launch, including reruns. Never tell the reviewer what verdict to reach. A required reviewer failure is not a pass: log it and print the full review brief as a copy-paste fallback.
 
 ## Cross-runtime takeover
 
@@ -149,7 +156,7 @@ The active plan, its Build log, top-level `AGENTS.md`, and `docs/HANDOFF.md` are
 
 The receiving runtime must be able to distinguish verified state from assumptions and find: numbered remaining work with observable acceptance criteria; exact run/test/deploy commands; branch and deployment traps; authoritative references; credential locations by name only; privacy, local-only, schema, and external-action boundaries; and unresolved questions. Put those facts in the canonical project files above, not only in chat.
 
-Use the section's read-only reviewer contract to argue against takeover readiness. Fold every accepted answer into the canonical files and Build log. Stop after three unsuccessful review rounds or when only Anthony can answer; a failed reviewer call or an unconfirmed handoff remains pending.
+Use the section's read-only reviewer contract to argue against takeover readiness. Fold every accepted answer into the canonical files and Build log. Stop after one unsuccessful review round or when only Anthony can answer; ask Anthony before any retry. A failed reviewer call or an unconfirmed handoff remains pending.
 
 Legacy `docs/CODEX-HANDOFF.md` files remain historical evidence. Read one when the active plan points to it, migrate any still-open contract into `AGENTS.md`, `docs/HANDOFF.md`, and the active plan, and do not create a new runtime-specific handoff file.
 
@@ -180,6 +187,7 @@ Every model and every effort rung is available for the primary pick, the seconda
 
 - Unsure → **frontier · high**. Say it's the default and why the section didn't argue for anything else.
 - For anything irreversible, user-facing, or touching real people's data (church members, patients, finances), recommend the frontier tier. If you recommend lower, give the one-line reason in the same breath.
+- **This rubric sizes the implementation, not the review.** The review tier is chosen separately and defaults to balanced — Sonnet 5 for an ordinary section, Opus 5 only at a completion boundary, for a genuinely high-risk section, for adjudication, or on Anthony's request. A frontier implementation does not automatically earn a frontier review.
 - When a section is hard, raise the **effort** before changing the model.
 - State the cost in Anthony's time, concretely: "xhigh means a bit more thinking before the first edit — worth it here because a wrong schema costs an evening."
 
@@ -187,16 +195,18 @@ Every model and every effort rung is available for the primary pick, the seconda
 
 The `Agents:` line completes the setup. Most sections are solo; say `Agents: none` and move on.
 
-- **Helper agents** — a read-only search agent to map where something lives, or a bounded research agent. Use them when the section would otherwise flood the chat with file reading. These do not need Anthony's permission; they are ordinary delegation.
-- **Independent reviewer** — Sol reviews every section. Opus joins for anything user-facing, irreversible, security/data-sensitive, or involving real people's data. The reviewer is read-only and receives the reviewer contract above.
-- **Full fan-out** — many agents drafting and adversarially verifying in parallel. Worth it for a section that is genuinely wide: a migration across dozens of files, an audit, an exhaustive review, a research sweep. Not worth it for a normal three-file build section. For Claude and Antigravity it remains opt-in: recommend it and let Anthony choose. Codex is the explicit exception described in its runtime card: it automatically selects task-shaped fan-out within the approved section. Keep lanes bounded and say plainly what got left out if coverage is reduced.
+- **Helper agents** — use only when Anthony or the approved plan explicitly authorizes a bounded helper; otherwise keep the section solo.
+- **Independent reviewer** — use one only for a high-risk section or when the plan/Anthony explicitly requests it. Keep it within the project's authorized provider/runtime boundary and use the reviewer contract above. Sonnet 5 is the ordinary choice; `gpt-5.6-terra` · high · read-only is an equally routine choice for document/fact/completeness work and for code diffs **Claude** wrote (never for Codex's own diffs); Opus 5 is for completion boundaries, genuinely high-risk sections, and explicit requests.
+- **Hygiene sweep** — before any reviewer runs, a Haiku 4.5 · low pass clears the mechanical findings: dead links, missing files, stale README quick links, Build-log and trailer format. It is not a review and never substitutes for one; it just keeps the reviewer off janitorial work.
+- **Full fan-out** — opt-in only. Anthony must request `ultracode` or the approved plan must name the exact agents and files. Never start it merely because a section is wide; state the expected cost and wait if authorization is missing.
 - **Writer ownership**: concurrent writers need disjoint absolute-path ownership. Shared files, schemas, interfaces, indexes, and integration points keep one owner and run sequentially.
 
 ## During a section
 
 - Read the FULL plan plus its Build log before touching anything — earlier chats record their deviations there, and the plan outranks memory.
 - Confirm the section's declared lane matches the runtime actually running. If Anthony explicitly switches lanes at this boundary, update the Build log before implementation.
-- Do only this section's work. Out-of-scope discoveries go into the Build log or a background task — never fixed inline.
+- At the start of Section 1, before its first edit, confirm the provisional repository baseline still matches `HEAD` and the dirty-work evidence; if not, record a new authorized baseline and explain the change in the Build log.
+- Do only this section's work. Out-of-scope discoveries go into the Build log; do not create a background task automatically. Anthony may request a separate task explicitly.
 - Follow the execution envelope. If an unresolved design or product choice would materially change what Anthony receives, stop, ask Anthony one question, and log the answer.
 - The ADHD reply rules apply: progress line every working turn.
 - If the section turns out harder than its setup line assumed, say so, tell Anthony what to switch to, and log it.
@@ -204,6 +214,7 @@ The `Agents:` line completes the setup. Most sections are solo; say `Agents: non
 ## During a full project
 
 - Read the FULL plan plus its Build log before touching anything.
+- Immediately before the first Section 1 edit, confirm every provisional repository baseline still matches `HEAD`; if not, re-record the baseline and exclude intervening unrelated work.
 - Work through every unfinished section in order; do not omit or silently redesign a section.
 - Use each section's setup line. If the current model or effort does not match, state the mismatch before starting that section and follow Anthony's direction.
 - Record each completed section in the Build log, including deviations and setup-line accuracy.
@@ -211,18 +222,26 @@ The `Agents:` line completes the setup. Most sections are solo; say `Agents: non
 
 ## Finishing a section
 
-1. Verify the section's work (proportional — use `finish-and-verify` for anything user-facing).
-2. Run the section's declared review tier. Never claim a skipped or failed review passed.
-3. Append to the Build log: date, what shipped, any deviation from the plan, lane used or switched, review evidence, anything the next chat must know, and whether the section's setup line was right.
-4. Commit and push (Anthony-owned projects). Use a real description and this trailer:
+1. Verify the section's work (proportional — use `finish-and-verify` for every Anthony-owned project completion, every full-plan completion within one, and anything user-facing).
+2. Before any review, append the current section's Build log pre-review facts: date, what shipped, deviations, lane used or switched, planned review tier and evidence destination, anything the next chat must know, and whether the setup line was right. Do not mark the section complete or send a `section-done` notification yet.
+3. If this is the last section or otherwise completes an Anthony-owned project/full plan, update the affected final docs and links. Update the retro and survey record when this completes an Anthony-owned project or completes a full plan within an Anthony-owned project; never create those artifacts for an external repository or read-only review.
+4. Run the section's declared review tier once — preceded by a Haiku 4.5 · low hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) whose findings you fix before the reviewer starts. The controller reviewer is Sonnet 5 for an ordinary section and Opus 5 at a completion boundary, for a genuinely high-risk section, or on Anthony's request; a code diff Claude wrote may go to `gpt-5.6-terra` instead. At a completion boundary, do not add an independent reviewer unless the plan or Anthony explicitly requests it. In `codex-dispatch`, Claude is the controller and code-diff grader while Sol remains the plan/artifact critic. The completion payload is the cumulative diff from each recorded repository baseline through all prior section commits plus the final working-tree changes, minus the recorded pre-existing dirty-work baseline—not only the last section's uncommitted diff. If this section is named by an earlier `Reviewed-by: pending Section N` trailer, include every deferred diff bearing that exact marker in Section N's review payload and record its disposition before reviewing Section N's own work; otherwise the deferral remains unresolved. Never claim a skipped or failed review passed.
+5. Add the exact review result to the Build log. If an independent review was explicitly requested, use the history-free export and controller manifest described above. Resolve accepted findings, rerun affected checks once, and stop; ask Anthony before any second review round. Make no further content edits after the final validation and record the truthful review trailer.
+6. Commit and push (Anthony-owned projects). Use a real description and this trailer:
 
    ```text
-   Implemented-by: <runtime/model> · Reviewed-by: <Sol | Sol + Opus | pending Section N>
+   Implemented-by: <runtime/model> · Reviewed-by: <controller/model + independent reviewer/model> (clean final pass)
    ```
 
-5. Create the chip for the next section — see **The chip** below. Exactly one, never queued ahead.
-6. **STOP. Do not start the next section.** Print the closing block below, verbatim in shape.
-7. If that was the last section: keep the same block, but replace the next-chat setup and copy box with "the plan is complete," run the full wrap-up, and drop the next-section question.
+   For a reviewed interim section, use `Reviewed-by: <controller/model>` only when that controller personally performed the actual diff assessment. If the controller authored any changed line and a fresh read-only reviewer therefore performed the actual diff assessment, credit both with `Reviewed-by: <controller/model + actual reviewer/model>` even when the declared tier was controller-only. Use the same dual-credit form after both declared reviews. `Reviewed-by: pending Section N` is valid only for an interim section commit whose review is explicitly deferred to that named later section. No interim form is valid at either owned-project completion boundary.
+
+   A post-completion retro or survey response that arrives after the clean final pass is a new bounded follow-up, not an interim section or a second completion claim. After proportional verification and any risk-triggered review, use `Implemented-by: <runtime/model> · Reviewed-by: <controller/model or controller + actual reviewer/model> (bounded follow-up)`; never reuse `(clean final pass)` for that later payload.
+
+   At a completion boundary only, immediately after committing and before any push or local-only finalization, compare the cumulative repository change set from the recorded baseline through post-commit `HEAD` against the post-validation canonical-tree manifest and require exact equality: no extra or omitted path, no reintroduced deletion, no object-type or mode mismatch, and no content-hash mismatch. Do not compare only the final section's commit when the reviewed payload spans earlier section commits. If a hook, formatter, or staging change made the baseline-to-`HEAD` change set differ from the clean reviewed payload, do not push or finalize locally: rebuild the isolated payload and rerun both completion reviews. The invalid completion commit must remain local and be rewritten or recreated after the fresh clean pass so no false `(clean final pass)` trailer survives into later history. Interim commits follow their declared controller, independent, or deferred review tier and do not require a completion-only canonical manifest. After every required commit, push, and authorized backup verification succeeds, send `section-done`. A failed required finalization step leaves the section incomplete and sends `failure`, not `section-done`. For deliberately local-only or confidential projects with no authorized remote, verify the permitted local commit and documented local-only boundary instead; never create or use a prohibited remote merely to unlock the notification.
+
+7. Unless this was the last section, include the next section's copy-paste handoff in the closing block. Do not create a background-task chip automatically. Create exactly one only after Anthony explicitly asks to start that next section; at the last section, create no chip.
+8. **STOP. Do not start the next section.** Print the closing block below, verbatim in shape.
+9. If that was the last section, all wrap-up edits must already be included before step 4's final reviews. Only after step 6 finalization succeeds, replace the closing block's entire next-chat setup and copy box with "the plan is complete," create no chip, and drop the next-section question; otherwise report completion pending and the exact failed finalization step.
 
 ### The closing block
 
@@ -247,7 +266,8 @@ Every section chat ends with this, in this order. It is fixed — same shape eve
 * **Lane:** <Codex | Claude | Antigravity> — <exact app-opening instruction>
 * **Model:** <runtime model> (Effort: <level>)
 * **Agents:** no — <one line why>
-* **Review:** Sol + Opus — read-only, rubric: <what it checks>
+* **Review:** <controller/model | controller/model + independent reviewer/model> — read-only, rubric: <what it checks>
+* **Hygiene:** Haiku 4.5 · low sweep before the review
 
 <One line, his words not jargon: why THIS model and effort fit THIS section.
 One line: the alternative model and effort, and when to switch to it.>
@@ -269,7 +289,7 @@ Then the questions, as the last thing in the turn — clickable where the runtim
 - **Route** — only when the chat surfaced a real fork. Options are the actual routes, recommendation first.
 - **Your to-dos** — "Did you get to the items above?" → *Done* / *Not yet, hold the next section* / *Skip them, not blocking*.
 - **Model** — "Use the recommended `<model · effort>`, or the alternative `<model · effort>`?"
-- **Next unit** — "Start `<next unit label and ID>`?" → *Yes* / *Not yet*. On **Yes**: confirm the chip exists, point him at it, then archive this chat. Do not start the unit here — the fresh-chat rule stands.
+- **Next unit** — "Start `<next unit label and ID>`?" → *Yes* / *Not yet*. On **Yes**: provide the copy-paste handoff and, only when Anthony explicitly requests it in Claude Desktop, create exactly one chip; never start the unit here. On *Not yet*, create nothing.
 
 Rules that ride along:
 
@@ -278,7 +298,7 @@ Rules that ride along:
 - Build the status list from the plan's own Build log, never from memory or a recalled summary — memory goes stale and will show sections as pending that already shipped.
 - Name the next section's lane and the app Anthony should open. For Claude use “Claude desktop app (Applications → Claude)”; for Codex use “Codex desktop app (Applications → Codex)”; for Antigravity use “Antigravity (open its IDE chat panel).”
 - Never skip a part because "there's nothing to say." Write "Nothing — you're clear" under **What I need from you**; write the status list even when only one section is done.
-- **Session hygiene (standing habit, from the orchestrator plan Section 5):** a section chat self-titles per "Naming the chat" above (the kickoff line carries the name; a chat cannot rename itself) and self-archives after its report — concretely, on Anthony's *Yes* to the next unit (per the CLAUDE-ADAPTER chip rule) or his answer to the plan-complete survey, the chat calls `mcp__ccd_session_mgmt__archive_session` with `session_id: "self"` (this ends the conversation, so it is the very last call). If he never answers, the 14-day sweep catches it. Archive is never delete: archived chats stay searchable and reopenable from the desktop app's Archived list. Chats untouched 14+ days are archived by the sweep (`docs/WEEKLY-REPORT.md` § habit); anything ambiguous (worktree-backed, untitled, plan-titled and under 3 weeks) is listed for Anthony instead of archived.
+- **Session hygiene:** a section chat self-titles per "Naming the chat" above. Do not auto-archive, call session-management tools, or leave a task running after the report; Anthony can archive the chat himself when he is finished.
 
 ### Live usage advice
 
@@ -286,14 +306,14 @@ Routing is continuous, not a rescue at 80%. Read the pools at every section boun
 
 Read `/Users/anthony/Projects/ai-usage-dashboard/data/status.json` (and `config/config.json` when the config matters).
 
-**Trust the data first.** If top-level `generatedAt` is more than 10 minutes old, `ok` is false, `stale` is true, or every relevant window is `expired`/`suspect`, say the data is not trustworthy and link the dashboard; do not invent advice.
+**Trust the data first.** If top-level `generatedAt` is more than 10 minutes old, `providers.<vendor>.ok` is false, `providers.<vendor>.stale` is true, or every relevant window is `expired`, say the data is not trustworthy and link the dashboard; do not invent advice.
 
 **Read both windows** for the pool that gates the planned work — the 5-hour and the weekly. The 5-hour is what stops work mid-section; a weekly-only check walks into a wall. For Claude include the session, weekly, and applicable per-model windows; for Codex use `primary` unless the planned model is Spark, which has its own `spark` window; for Antigravity use the windows whose `models` include the planned model.
 
 **A missing, expired, or stale window is `unknown` — never `0`.** Window keys come and go: `codex.spark` was absent from `status.json` at 02:00 on 2026-08-21 and present at 05:20, and Antigravity's 5-hour buckets frequently report `expired: true`. Unknown capacity is not headroom. Say so and ask.
 
 - **Below 80%:** the routing row's primary.
-- **80–94%:** take the row's named alternate and say why in one line. Code-diff review is exempt — it never leaves Claude.
+- **80–94%:** take the row's named alternate and say why in one line. A code-diff review of **Codex-written** code that is currently authorized for Claude is exempt and stays there; the native interactive `reviewer_terra` role remains reserved for an authorized privacy or provider boundary that prohibits cross-provider review, never as a quota substitute. Routing a **Claude-written** diff to `gpt-5.6-terra` is not that exception — it is an ordinary row choice, allowed at any utilization.
 - **95–99%:** finish the current section, then recommend switching the next section to a healthy lane when the work fits there; otherwise wait for the named reset.
 - **100%:** do not start the next section on that provider. Give `resetsFriendly` and `resetsCountdown`; Anthony chooses another lane or waits.
 
@@ -305,7 +325,7 @@ Heads Up reset dialogs exist only when both `notifications.enabled` and `notific
 
 ### The chip
 
-In runtimes that have background-task chips (Claude Code desktop), create one for the next section before printing the block. It runs locally; set its working directory to the project folder. Its prompt must stand alone — the receiving session shares no context:
+Only after Anthony explicitly asks to start the next section may a runtime that has background-task chips (Claude Code desktop) create exactly one chip. Otherwise, do not create one. When authorized, it runs locally; set its working directory to the project folder. Its prompt must stand alone — the receiving session shares no context:
 
 - The kickoff line: `Implement <Project> — <next unit label and ID>: <title> — at <absolute plan path>`
 - **Three docs to read first**, absolute paths. The plan file *including its Build log* is always one. For the other two, name the best that actually exist — check, don't assume: a handoff or progress doc (`docs/HANDOFF.md`, `docs/PROGRESS.md`, `docs/CODEX-HANDOFF.md`), the project's governing skill, its `README.md`, or its user manual. Never name a file you haven't confirmed is there.
@@ -330,9 +350,11 @@ Check the section's setup line against what is actually running. If it doesn't m
 
 - **Where he changes it:** the model selector in the Claude Code app; `/model` in the terminal.
 - **Tiers:** frontier = **Opus 5** · balanced = **Sonnet 5** · fast = **Haiku 4.5**. Use the current picker as the availability source; do not maintain an exhaustive model catalog here.
+- **Reviews default to balanced.** Sonnet 5 grades an ordinary section; Opus 5 is reserved for completion boundaries, genuinely high-risk sections, adjudication, and explicit requests. Haiku 4.5 runs the pre-review hygiene sweep and the in-session mechanical work — lookups, link checks, renames, moves, ledger rollups.
 - **Efforts:** low, medium, high, xhigh, max — all five available.
 - **Agents:** use the runtime's current read-only explorer, general worker, and planning/review roles by capability. A helper's model may be overridden when the surface supports it; verify the current role and effort controls instead of relying on a catalog copied into this skill.
-- **Full fan-out:** Anthony types **`ultracode`** in his prompt to opt that turn into multi-agent orchestration. Recommend it by name when a section earns it, and give him the sentence to paste.
+- **Completion review:** at a project or full-plan completion boundary the controller review is Opus 5; interim sections stay on Sonnet 5. Run a *fresh* reviewer in addition only when the plan or Anthony explicitly requests independent review, or the work is genuinely high-risk. Use the same isolated, verdict-sanitized mechanism and delete its payload after the verdict. Never launch a review automatically for every completion or rerun a rejected review without Anthony's approval.
+- **Fan-out:** Claude stays solo by default. `ultracode` is the explicit opt-in for multi-agent orchestration; never treat an approved section alone as permission to spawn helpers.
 
 ## Runtime card — Codex
 
@@ -341,15 +363,26 @@ Check the section's setup line against what is actually running. If it doesn't m
 - **Efforts:** low, medium, high, and xhigh are normal section choices; tuned 5.6 roles may pin max. Confirm the current model's supported rungs before recommending anything outside the section's setup line.
 - **Build routing:** Sol is the sole root/controller. It stays solo for small or sequential work, delegates a few disjoint capsules directly to `/Users/anthony/.codex/agents/executor_luna.toml`, uses logical Terra supervision for different permission envelopes, or creates true `/Users/anthony/.codex/agents/coordinator_terra.toml` branches for self-contained workstreams. A coordinator normally supervises 8–12 Luna children and never edits, operates Git, integrates shared files, publishes, or claims completion.
 - **Sol review:** use Codex's native `/review` for every section, with the reviewer contract and complete diff. If native review cannot run, use a fresh read-only reviewer with the same brief and record the deviation.
-- **Opus review tier:** when the setup says `Review: Sol + Opus`, run a read-only Claude review from the trusted repository:
+- **Completion review tier (Opus):** when a Codex-lane setup says `Review: controller + independent` or the legacy alias `Review: Sol + Opus`, or when an Anthony-owned project/full plan reaches completion, use Opus whenever the current request, repository contract, and standing provider waiver authorize it. Ordinary interim sections do not reach this tier — they are reviewed by Sonnet 5, or by `gpt-5.6-terra` for a Claude-written diff, without this isolated-tree machinery. Everything below describes *how* an Opus completion review runs, unchanged; only *when* it runs has narrowed. Build an owner-only, history-free isolated review tree containing only the authorized review payload, remove prior reviewer verdicts and conclusions across the entire payload while retaining the exact acceptance criteria and facts-only evidence, and ensure the tree has no `.git`, remote, worktree link, or path back to the live repository. Create a controller-owned manifest that explicitly enumerates and hashes every expected isolated-tree artifact other than the manifest itself; require a non-empty manifest and verify every hash before launch so an empty or partial payload fails closed. Only after that manifest is final, generate one owner-only wrapper prompt outside the isolated tree that embeds the reviewer brief, manifest, and the complete authorized payload bytes (text directly; binary content as an explicit encoded block plus rendered or extracted verification evidence where judgment requires it). The wrapper is intentionally absent from the manifest to avoid a self-referential hash; hash it separately, record that controller-only hash before launch, and regenerate neither artifact afterward. The prompt must be self-contained: it may not instruct the reviewer to open any path. If the repository contract prohibits copying the payload into a scratch location, use a provider-native reviewer whose write tools are mechanically disabled; Plan mode alone in the live repository is insufficient. Set the process working directory to the isolated review root—never the live repository or a broad, inherited, sensitive, or unrelated directory—and feed that self-contained prompt through stdin with every model-visible tool and customization disabled:
 
-  ```text
-  claude -p --model opus --effort high --permission-mode plan --add-dir "<absolute repository path>" "<complete reviewer-contract brief with absolute plan path>"
+  ```bash
+  if ! cd "<absolute owner-only isolated review root>"; then
+    echo "Review stopped: isolated review root is unavailable." >&2
+    exit 1
+  fi
+  claude -p --safe-mode --strict-mcp-config --mcp-config '{"mcpServers":{}}' \
+    --disable-slash-commands --tools "" --no-session-persistence \
+    --model opus --effort high --permission-mode plan \
+    < "<absolute owner-only self-contained prompt file created without shell interpolation>"
   ```
 
-  Do not enable bypass permissions. If the command fails, print the complete brief as a copy-paste block for Anthony and log the missing review; never silently skip it or call the section fully reviewed.
-- **Automatic fan-out:** no keyword or separate opt-in is required. Codex chooses the smallest useful topology from the approved task shape and never spawns agents merely to fill the 100 ceiling. Every explicit child uses its named role with `fork_turns="none"`; concurrent writers have disjoint absolute-path ownership; shared integration stays sequential with Sol. On transient capacity rejection, retry unstarted IDs once and reduce `100 → 50 → 24 → 12` while preserving completed results and reporting reduced coverage.
-- **Sol critique from Claude's side:** `codex exec --sandbox read-only -C "<absolute project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -` with the adversarial planning brief on stdin.
+  `--safe-mode` suppresses user/project customizations, strict empty MCP removes connector tools, and `--tools ""` mechanically prevents model-driven file reads, shell commands, or writes. The isolated working directory is defense in depth, not the read boundary. Fail closed if the installed CLI cannot honor any isolation flag or if the reviewer asks for a file that was not embedded. Create the history-free review tree, manifest, and prompt file with safe file operations, keep them owner-only, and delete them after review. Never interpolate repository, plan, Build-log, or reviewer-brief text into a shell command or quoted argument. If the plan or Build log lives outside the target repository (for example under `/Users/anthony/.claude/plans/`), copy only its exact authorized, verdict-sanitized review contents into the isolated payload; an absolute path alone does not grant access. Do not authorize a broad plans directory merely to expose one plan.
+
+  When a completion payload spans repositories, build a separate isolated review root for each authorized repository and have the active controller synthesize the cross-repository consistency check. Never broaden one reviewer to an unrelated or differently authorized root; mixed provider boundaries keep each repository's review inside its own authorized runtime.
+
+  Do not enable bypass permissions. Anthony's standing waiver permits PHI and regulated real-person data to move among Claude, Codex, and Antigravity without per-task provider reapproval; it does not override a repository contract, explicit path prohibition, or narrower current request and does not authorize other services. Credentials never cross providers or enter reviewer payloads. Client-confidential data outside the waiver, private images, a documented local-only repository, or any repository whose contract prohibits cross-provider access may cross only when Anthony's current request explicitly authorizes Opus and the repository contract permits it. When that boundary prohibits cross-provider review, use `/Users/anthony/.codex/agents/reviewer_terra.toml` only in an already-authorized interactive Codex lane and only when the role is available—never in `codex-dispatch`; supply only the same history-free, verdict-sanitized, controller-manifest-verified payload through runtime context, allow no direct live-repository access, and keep write tools mechanically disabled. Otherwise leave completion pending. If an authorized required reviewer call fails, print the complete brief as a copy-paste block for Anthony and log the missing review; never silently skip it or call the completion fully reviewed.
+- **Fan-out:** Codex stays solo by default. Fan-out requires Anthony's explicit `ultracode` request or an approved plan line that names the exact agents and files. If authorized, every child uses its named role with `fork_turns="none"`, shared files remain sequential, and the bounded canary preflight must pass before launch. On transient capacity rejection, stop and report rather than retrying automatically.
+- **Sol critique from Claude's side:** use the same isolated read-only flag set as the plan-review gate: `codex exec --sandbox read-only --json --ignore-user-config --ignore-rules -c features.hooks=false -c web_search=disabled -c project_doc_max_bytes=0 -c allow_login_shell=false -c approval_policy=never --skip-git-repo-check -C "<absolute project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -` with the adversarial planning brief on stdin.
 
 ## Runtime card — Antigravity (agy)
 
@@ -358,4 +391,5 @@ Check the section's setup line against what is actually running. If it doesn't m
 - **Efforts:** low, medium, high — **no xhigh or max rung**. When a section's setup line calls for xhigh or max, translate it as: stay at high effort and step up to the frontier model instead of hunting for a higher effort setting.
 - **Planning phase:** native, nothing to invoke beyond the product itself — type `/plan` in the chat (replaces the old `/planning`) or press `Shift+Tab` to cycle modes; the CLI takes the same thing as `agy --mode plan`.
 - **Agents:** sub-agent spawning exists natively but there are no tuned, named roles the way Codex has Sol/Terra/Luna. Antigravity fan-out remains opt-in: recommend it by name when a section earns it and let Anthony choose.
-- **Full fan-out:** there is no keyword. Unlike Codex's automatic task-shaped routing, Antigravity requires Anthony's explicit choice before a large fan-out.
+- **Full fan-out:** there is no automatic routing. Antigravity requires Anthony's explicit choice before a large fan-out.
+- **Completion review:** the active Antigravity controller reviews the complete payload. Prefer a fresh read-only Claude/Opus reviewer in an owner-only, history-free isolated review tree containing only the authorized, verdict-sanitized payload and no `.git`, remote, worktree link, or path back to the live repository; verify its controller-generated expected-file manifest and SHA-256s before launch. Give that subprocess the same separately hashed, self-contained wrapper prompt and exact tool-free `--safe-mode --strict-mcp-config --mcp-config '{"mcpServers":{}}' --disable-slash-commands --tools "" --no-session-persistence` isolation defined in the Codex card. Use it only when the current request, repository contract, and standing provider waiver authorize it. Only when cross-provider review is prohibited may a fresh already-authorized Antigravity reviewer serve as the provider-boundary exception, never as a quota fallback; it must receive only the same history-free, verdict-sanitized, controller-manifest-verified payload through runtime context, have no direct live-repository access, and have all model-visible read, shell, write, MCP, and customization tools mechanically disabled. Plan mode alone in the live repository is insufficient. Delete every isolated review root and prompt after the final verdict or abandonment. If the runtime cannot provide a fresh authorized reviewer, completion remains pending.

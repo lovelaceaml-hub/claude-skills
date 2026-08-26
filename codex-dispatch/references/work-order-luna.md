@@ -72,6 +72,7 @@ Canary: <random token, e.g. 8 hex chars — generate fresh per attempt>
   review fail (see SKILL.md "Review loop + escalation ladder").
 - Acceptance criteria must be commands with checkable output — "looks right"
   or "works as expected" is not an acceptance criterion.
-- A retry after a failed review compiles a brand-new work order (new canary,
-  fresh thread) with the failure evidence folded into the Task section —
-  never `resume` a failed attempt.
+- A retry after a failed review is not automatic. Stop and report the finding;
+  only after Anthony explicitly approves may the coordinator compile a
+  brand-new work order (new canary, fresh thread) with the failure evidence
+  folded into the Task section. Never `resume` a failed attempt.

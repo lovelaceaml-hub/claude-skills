@@ -31,7 +31,10 @@
 #
 # Controlled vocabularies (empty is allowed for any column; these are the
 # values worth relying on for filtering/reporting):
-#   role    = executor | critic | independent-reviewer | stub | none
+#   role    = executor | critic | independent-reviewer | document-fact-reviewer |
+#             explorer | doc-writer | stub | none
+#   `independent-reviewer` remains valid for historical rows; new Terra
+#   document/fact reviews use `document-fact-reviewer`.
 #   outcome = pass | fail | blocked | expected-timeout | setup
 #   dispatch_id is unique per `codex exec` invocation. A resumed follow-up
 #     within the SAME attempt reuses the id with a `-r<N>` suffix (e.g.
@@ -40,12 +43,11 @@
 # Example:
 #   /Users/anthony/.claude/skills/codex-dispatch/scripts/ledger-append.sh \
 #     dispatch_id=abc123 attempt=1 project="Claude-Codex Orchestrator" \
-#     section="Section 1" role=luna model=gpt-5.6-luna effort=max \
+#     section="Section 1" role=executor model=gpt-5.6-luna effort=max \
 #     sandbox=workspace-write network=false timed_out=false canary_ok=true \
 #     allowlist_ok=true thread_id=thr_xyz exit_status=0 duration_s=42.3 \
 #     input_tokens=1200 cached_input_tokens=300 output_tokens=800 total_tokens=2000 \
-#     claude_5h_pct=12 codex_week_pct=34 quota_freshness=fresh \
-#     quota_source=/Users/anthony/Projects/ai-usage-dashboard/data/status.json \
+#     routed_model=gpt-5.6-luna \
 #     concurrency_note="one writer" outcome=pass notes="smoke test"
 
 set -euo pipefail
