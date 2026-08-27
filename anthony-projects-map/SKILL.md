@@ -15,7 +15,7 @@ Before deploying anything Firebase/npm-based, read the `anthony-mac-environment`
 
 <!-- BEGIN GENERATED INVENTORY -->
 
-*Generated from the projects themselves on 25 August 2026 — do not hand-edit this section; it is rewritten by `~/.claude/scripts/generate-projects-map.py`. Every folder in `~/Projects` appears here, so nothing can go missing.*
+*Generated from the projects themselves on 26 August 2026 — do not hand-edit this section; it is rewritten by `~/.claude/scripts/generate-projects-map.py`. Every folder in `~/Projects` appears here, so nothing can go missing.*
 
 **61 projects.** Each project's own README `## Quick links` block is the source of truth; this is a roll-up of it.
 
@@ -26,7 +26,7 @@ Before deploying anything Firebase/npm-based, read the `anthony-mac-environment`
 - **5. Other** · not a git repo
 - **Family budget** — Live — one setup step left for Anthony · https://family-budget-blond.vercel.app · last changed 2026-07-28
 - **Finances** — Not an app — records · last changed 2026-07-16
-- **NEW OPTIMUMEDICINE** — The curated OptimuMedicine work folder — the clean replacement for the old bloated project. It holds exactly the reference material, current manual reports, notes,… · last changed 2026-08-25
+- **NEW OPTIMUMEDICINE** — The curated OptimuMedicine work folder — the clean replacement for the old bloated project. It holds exactly the reference material, current manual reports, notes,… · last changed 2026-08-26
 - **Operations Meeting** — Not an app — a workflow · last changed 2026-07-16
 - **OptimuMedicine** — Company research + records + live reporting pipeline (mastersheet in work OneDrive) · last changed 2026-07-28
 - **WAPLE Project** · not a git repo
