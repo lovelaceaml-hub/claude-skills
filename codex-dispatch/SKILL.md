@@ -109,8 +109,9 @@ Sonnet 5 for an interim section, Opus 5 at the completion boundary. Add a
 *fresh* read-only Opus reviewer on top of that only when the plan or Anthony
 explicitly requests it or the work is genuinely high-risk. Use the existing owner-only,
 history-free, verdict-sanitized payload and provider-boundary rules when that
-review is requested. Do not launch it automatically, and do not rerun a
-rejected review without Anthony's approval; report the finding and stop.
+review is requested. Do not launch it automatically for routine work. When a
+required review does not pass, follow the shared five-consecutive-failure
+correction and retry rule.
 
 ## Pre-flight (every dispatch)
 
@@ -385,11 +386,11 @@ codex exec -s workspace-write --json --ignore-user-config --ignore-rules \
 
 Use resume for legitimate follow-ups **within one attempt** (e.g. answering
 a blocker the executor reported, asking it to address one concrete
-correction). A retry after a **failed review** is not automatic: stop, report
-the finding to Anthony, and wait for his explicit approval. If he approves,
-use a **fresh thread**—compile a brand-new work order with a new canary token
-and fold the failure evidence into the Task section. Never `resume` a failed
-attempt; that would let the compromised context bleed into the retry.
+correction). After a **failed review**, automatically compile a brand-new work
+order in a **fresh thread** with a new canary token and fold the failure
+evidence into the Task section. Never `resume` a failed attempt; that would let
+the compromised context bleed into the retry. Continue for up to five
+consecutive unsuccessful review results while meaningful progress continues.
 
 ## Review and escalation
 
@@ -429,12 +430,13 @@ If the executor's final message reports `blocked` on a question only Anthony
 can answer, the coordinator asks Anthony ONE question (per shared policy),
 records the answer in the plan's Build log, and delivers it via a `--resume`
 follow-up — this is the same attempt continuing, not a retry, so it does not
-consume one of the two attempts in the escalation ladder below.
+consume one of the five unsuccessful review results in the escalation ladder below.
 
-**Escalation ladder:** initial attempt → if it fails review, stop and report the
-finding to Anthony. A fresh retry, new canary, or Terra escalation requires his
-explicit approval. Never start a second live attempt automatically, and never
-run a review loop into a quota window.
+**Escalation ladder:** initial attempt, then fresh correction attempts with new
+canaries after failed reviews. Continue automatically while meaningful progress
+continues. Ask Anthony only after five consecutive unsuccessful review results,
+or earlier when only he can answer or new authority is required. Never run a
+review loop into a quota window.
 
 **Stop and report immediately on rate-limit or quota errors.** Never retry
 into a limit — that just burns the reset window for nothing.

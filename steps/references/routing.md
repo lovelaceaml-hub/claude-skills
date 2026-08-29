@@ -73,10 +73,10 @@ Role files are an interactive-app feature. `codex exec -m gpt-5.6-luna` does **n
 Measured across 71 dispatches: **zero model-quality failures.** The `outcome=fail` rows are 6 reviewer verdicts (review working correctly, all exit 0), 2 infrastructure failures, and 1 review rejection.
 
 - **Infrastructure failure** — timeout, network drop, SIGTERM → stop and report the failure. Retry only after Anthony explicitly approves it; do not leave a background retry running.
-- **Review-rejected work** → stop and report the finding. A fresh thread, new canary, or alternate reviewer requires Anthony's explicit approval. Never resume or retry automatically.
+- **Review-rejected work** -> correct in-scope findings, rerun verification, and retry in a fresh isolated context while meaningful progress continues. Ask Anthony only after five consecutive unsuccessful review results for the same gate, or earlier when only he can answer or new authority is required.
 - **Genuine model failure, twice** → then consider a different family, on a different pool. Has not occurred in this system; available, not load-bearing.
 
-The shared policy's three-strikes stop still applies: at the third failure, stop, name the wrong assumption, ask Anthony one question.
+The shared policy's three-strikes stop still applies to non-review repair attempts. Required review correction loops use the separate five-consecutive-failure rule.
 
 ## Parallelism
 
