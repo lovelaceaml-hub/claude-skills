@@ -23,6 +23,7 @@ models, runtimes, and new conversations without copying rules into several place
 | `project-lifecycle` | Start, document, back up, and hand off owned projects |
 | `the-room` | The Room multi-agent chat app — fresh-chat-per-phase rule, safety rules, operations |
 | `make-images` | Make AI images via Image Studio's `makeimg` — no new subscription or API key |
+| `quiz-doc` | Solve, verify, format, and save church education and LMS quizzes with transcript evidence and styled Word docs |
 
 **Portable Stitch core:** `stitch-code-to-design`, `stitch-extract-design-md`,
 `stitch-extract-static-html`, `stitch-generate-design`,
