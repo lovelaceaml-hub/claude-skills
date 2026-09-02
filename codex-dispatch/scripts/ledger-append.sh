@@ -135,6 +135,25 @@ if [ -z "$v_timestamp_utc" ]; then
   v_timestamp_utc="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 fi
 
+# --- Role vocabulary (enforced, not merely documented) ---------------------
+# Reviewed 2026-09-01: rows written between 2026-08-15 and 2026-08-21 carry a
+# MODEL nickname in the role column (luna/sol/terra) because the vocabulary
+# above was documentation only and nothing rejected a bad value. 69 of the
+# first 102 rows lost their role that way, and it is not recoverable after the
+# fact: the notes do not reliably separate "terra reviewed this" from "the
+# coordinator reviewed terra's output". Practice corrected itself after
+# 2026-08-21, so this check exists to stop a regression, not to fix history.
+case "$v_role" in
+  ""|executor|critic|independent-reviewer|document-fact-reviewer|explorer|doc-writer|stub|none)
+    ;;
+  *)
+    echo "ledger-append.sh: error: role='$v_role' is not in the controlled vocabulary." >&2
+    echo "  Valid: executor critic independent-reviewer document-fact-reviewer explorer doc-writer stub none" >&2
+    echo "  A model name is not a role. The model belongs in model=, the job in role=." >&2
+    exit 2
+    ;;
+esac
+
 # --- Routing compliance (derived, never asserted) --------------------------
 # Decision 13 (2026-08-21): the ledger must record whether a dispatch followed
 # the routing table, so drift becomes a number in the weekly report instead of
