@@ -15,7 +15,7 @@ Independent quotas. Spending one does not spend another — that is the whole ba
 | claude | `seven_day_fable` | Fable 5 only | Tue 11:00 PM |
 | codex | `primary` | Sol, Terra, Luna | Thu 3:50 PM |
 | codex | `spark` | Spark only | Fri ~4:20 AM |
-| antigravity | `gemini_bucket` / `gemini_weekly_bucket` | Gemini 3.7/3.6/3.5 Flash, 3.1 Pro | rolling 5h / Thu ~10:20 AM |
+| antigravity | `gemini_bucket` / `gemini_weekly_bucket` | Gemini 3.8/3.7/3.6 Flash, 3.1 Pro | rolling 5h / Thu ~10:20 AM |
 | antigravity | `claude_gpt_bucket` / `claude_gpt_weekly_bucket` | Claude Opus 4.6, Sonnet 4.6, GPT-OSS 120B | rolling 5h / Thu ~5:20 AM |
 
 **Window keys are not guaranteed to be present.** `codex.spark` was absent from `status.json` on 2026-08-21 at 02:00 and present at 05:20. Antigravity's two 5-hour buckets frequently report `expired: true`. Handle absence and expiry as `unknown` — see rule 3.
@@ -30,19 +30,32 @@ Antigravity's Claude & GPT pool runs Claude-family models without touching Antho
 |---|---|---|---|
 | Coordinate, compile work orders, read diffs, talk to Anthony | Fable 5 | `seven_day_fable` | continue — own pool |
 | Author a plan | Opus 5 · xhigh | `seven_day` | continue; state the cost |
-| Implementation | `gpt-5.6-luna` · max, workspace-write | `primary` | Gemini 3.1 Pro (High) |
-| Implementation — documents, explicit acceptance criteria | `gpt-5.6-luna` · xhigh, workspace-write | `primary` | Gemini 3.1 Pro (High) |
+| Implementation | Gemini 3.8 Flash (High), workspace-write | `gemini_bucket` | `gpt-5.6-luna` · max |
+| Implementation — documents, explicit acceptance criteria | Gemini 3.8 Flash (High), workspace-write | `gemini_bucket` | `gpt-5.6-luna` · xhigh |
 | Code-diff review — ordinary section | Sonnet 5 · high | `seven_day` | continue — see below |
 | Code-diff review — project/full-plan completion, high-risk, or explicitly requested | Opus 5 · high | `seven_day` | continue; state the cost |
 | Document / fact / completeness verification, and code diffs **Claude wrote** | `gpt-5.6-terra` · high, read-only | `primary` | Sonnet 5 |
-| Pre-review hygiene sweep — links, missing files, README quick links, Build-log and trailer format | Haiku 4.5 · low | `seven_day` | Spark |
-| Codebase exploration, bulk sweeps | `gpt-5.6-luna` · xhigh, read-only | `primary` | Gemini 3.7 Flash (High) |
-| Internal project prose — Build logs, handoffs, changelogs | `gpt-5.6-luna` · high, workspace-write | `primary` | Sonnet 5 |
-| Quick in-session lookup, link check, log hygiene | Haiku 4.5 | `seven_day` | Spark |
-| Bulk mechanical batch — renames, moves, row updates | Spark | `spark` | Haiku 4.5 |
+| Pre-review hygiene sweep — links, missing files, README quick links, Build-log and trailer format | Gemini 3.8 Flash (Low) | `gemini_bucket` | Haiku 4.5 · low |
+| Codebase exploration, bulk sweeps | Gemini 3.8 Flash (High), read-only | `gemini_bucket` | `gpt-5.6-luna` · xhigh, read-only |
+| Internal project prose — Build logs, handoffs, changelogs | Gemini 3.8 Flash (High), workspace-write | `gemini_bucket` | `gpt-5.6-luna` · high |
+| Quick in-session lookup, link check, log hygiene | Gemini 3.8 Flash (Low) | `gemini_bucket` | Haiku 4.5 |
+| Bulk mechanical batch — renames, moves, row updates | Gemini 3.8 Flash (Low) | `gemini_bucket` | Spark, then Haiku 4.5 |
 | Adjudicate a flag or conflict | Opus 5 · xhigh | `seven_day` | continue |
+| **Multi-agent fan-out: investigators, verifiers, synthesis** | Gemini 3.8 Flash (High), read-only | `gemini_bucket` | `gpt-5.6-luna` · max, read-only via `codex-dispatch` |
+| Mechanical step inside a fan-out | Gemini 3.8 Flash (Low) | `gemini_bucket` | Haiku 4.5 · low |
+
+**Gemini writes, Claude reviews. Anthony's instruction, 2026-09-03.** Implementation, exploration, internal prose, and every mechanical tier default to **Gemini 3.8 Flash** on Antigravity's `gemini_bucket`, which bills to neither the Claude nor the Codex subscription. Anthony confirmed 3.8 Flash is capable enough for implementation, not only exploration; it was released after this table last named 3.7 Flash. Claude keeps exactly four jobs: authoring a plan, reviewing a code diff, adjudicating a conflict, and coordinating. That split is deliberate rather than incidental, because it is also what the never-grade-your-own-work rule requires once Gemini is the writer. Use Gemini 3.1 Pro (High) instead of Flash when a section is genuinely architectural, and say why in the setup line.
+
+**Probe a pool before trusting a green number.** On 2026-09-03 the `codex.spark` window reported `utilization: 0`, `expired: false`, resetting in five hours, while an actual Spark call was refused with "You've hit your usage limit for GPT-5.3-Codex-Spark ... try again at Sep 8th, 2026 3:42 PM." A present, unexpired window reporting a confident zero was wrong in both the number and the reset. Rule 3 already treats a missing or expired window as `unknown`; treat a suspiciously idle one the same way and spend one throwaway call to confirm before routing a batch into it.
 
 **Whoever writes never grades their own work** — that rule governs, not the utilization number. Code Codex wrote is reviewed by Claude: *"Claude grades Codex's code, never the reverse"* remains the default when the repository contract authorizes that provider, and at 95%+ that work waits for reset instead of switching merely for quota. Code **Claude** wrote may be reviewed by Terra (`gpt-5.6-terra` · high · read-only) as a routine choice, not an exception — Terra did not write it, and it spends Codex's `primary` pool instead of Claude's scarce weekly. **Opus is not the routine reviewer.** An ordinary section review is Sonnet 5. Reach for Opus 5 only at a project or full-plan completion boundary, for a genuinely high-risk section (irreversible, user-facing, or real people's data), when adjudicating a conflict, or when Anthony asks for it. Before any of these reviewers runs, a Haiku 4.5 · low hygiene sweep clears the mechanical findings — dead links, missing files, stale README quick links, Build-log and trailer format — so the reviewer's effort goes to substance. Anthony's standing waiver permits PHI and regulated real-person data to move among Claude, Codex, and Antigravity without per-task provider reapproval; a repository contract, explicit path prohibition, or narrower current request still wins. Credentials, tokens, private keys, and passwords must be sanitized out of every reviewer payload, including same-provider review. Privacy or provider authorization is the narrow exception for other data: a documented local-only boundary, a repository contract that prohibits cross-provider review, or sensitive data outside the standing waiver and without current-task authorization must stay inside the already-authorized runtime. When Codex is already authorized, use the fresh native interactive `reviewer_terra` role (`gpt-5.6-terra` · high · read-only) only if it is available; supply only the same history-free, verdict-sanitized, controller-manifest-verified payload through runtime context, allow no direct live-repository access, and keep write tools mechanically disabled. Otherwise leave completion pending. This is not the `codex-dispatch` Terra work-order path, whose document/fact reviewer remains out of scope for code diffs. The exception is not a quota fallback and never weakens the project's own no-fan-out or reviewer restrictions.
+
+**Fan-out never runs on Claude. Anthony's instruction, 2026-08-29, after a 65 agent workflow ran on Opus and exhausted his session limit mid-task.** Since 2026-09-03 the fan-out default is Gemini 3.8 Flash (High) on `gemini_bucket`, with `gpt-5.6-luna` · max via `codex-dispatch` as the alternate. The original rule said Luna Max, never Opus; the binding half has always been *never Claude's weekly*, and both Gemini and Luna satisfy it. The trap is that Claude's `Workflow` and `Agent` tools spawn subagents that **inherit the session model by default**, so a fan-out launched from an Opus chat silently bills 60+ agents to the scarce `seven_day` pool. Authorizing a fan-out is never authorization to spend Claude's weekly on it.
+
+- Substantive fan-out work (investigation, verification, adversarial refutation, synthesis) goes to `gpt-5.6-luna` · max through `codex-dispatch`, read-only where the work is read-only. It spends `primary`.
+- Genuinely mechanical steps inside a fan-out may use Haiku 4.5 · low.
+- If a fan-out must run through Claude's `Workflow` tool, every `agent()` call sets `model` explicitly. Never leave it to inherit. There is no default worth trusting here.
+- This rule is about the pool, not the difficulty. A hard investigation still goes to Luna at max effort rather than to Opus.
 
 **Church, education, SOP, and any prose a real person reads stays Claude-side** with `watv-voice`, `docx-reports`, and `education-recap`. Only internal project prose routes to Codex.
 
