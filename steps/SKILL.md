@@ -11,8 +11,9 @@ description: >-
   Anthony's
   prompt says "Implement <Project> — Step/Section/Phase <ID>: <title> — at
   <path>" (or the older bare "Implement step/section/phase <ID> of the plan at
-  <path>"), "Implement the full <Project> plan at <path>", or "Run the
-  <Project> plan in parallel at <path>".
+  <path>"), "Implement the full <Project> plan at <path>", "Run the
+  <Project> plan in parallel at <path>", or "Run the <Project> plan lane
+  <lane ID>: <lane title> at <path>".
 ---
 
 # Steps mode
@@ -50,6 +51,8 @@ codex exec --sandbox read-only --json --ignore-user-config --ignore-rules \
 
 Pass a brief on stdin that names the absolute plan path and says: argue against the plan; identify missing decisions, unsafe assumptions, untestable acceptance criteria, scope creep, rollback gaps, and sections too ambiguous for Luna. The critique is advice, not the canonical plan. Its accepted findings become new or revised lanes (Parallel mode) or new or revised sections (Steps and Full project mode), resolved before the completion review rather than by rewriting the plan before anything launches. Claude resolves the critique, updates the plan, and records any deliberately rejected material concern. If the cross-runtime call fails, show Anthony the complete critique brief as a copy-paste block; never silently skip the gate.
 
+Every plan declares its attacker, or attackers, as a unit of their own: the Lane 0 pattern, a read-only critic lane with no dependencies on any other unit. In Parallel mode the receiving chat launches this critic lane together with the first lanes. In Steps or Full project mode the first section's chat launches it alongside that first section. It carries its own setup line like any other unit, model and effort included, so no chat has to guess who runs it or when; the Execution envelope's Critique line below names it for the chat that receives the kickoff.
+
 ### Author for Luna
 
 Write every section so `executor_luna` can execute it without rediscovering the architecture: absolute paths, bounded ownership, protected areas, settled interfaces, observable acceptance criteria, exact verification commands, and required completion output. Keep it one-chat-sized. If an executor encounters a design or product ambiguity that would change the result, it must stop, ask Anthony **one** question, and record the ambiguity and answer in the Build log.
@@ -71,6 +74,16 @@ After **every completed planning session**, including a one-section or otherwise
 
    ```text
    Run the <Project Name> plan in parallel at <full path to plan file>
+
+   Read first: <full path to plan file> (including its Build log) and <absolute path to the plan's run tree>/INDEX.md
+   ```
+
+   **Parallel, single lane** (fresh-chats runner: Anthony opens one fresh chat per lane
+   himself, using this form for that one lane; the integration lane uses the same form,
+   naming its own lane ID and title):
+
+   ```text
+   Run the <Project Name> plan lane <lane ID>: <lane title> at <full path to plan file>
 
    Read first: <full path to plan file> (including its Build log) and <absolute path to the plan's run tree>/INDEX.md
    ```
@@ -120,6 +133,8 @@ All three runtimes load this same file. Work out which one you are in — Claude
 
    A plan built for **Parallel** mode also carries one plan-level `Runner: coordinator | fresh-chats` line near its lane list, stating whether a single chat launches and coordinates every lane or Anthony opens a fresh chat per lane himself.
 
+   Every plan also gives its attacker, or attackers, the Lane 0 pattern from the Plan-review gate above, the same kind of setup line as any other unit: model, effort, and a Review of `none`, since a critic lane is the reviewer rather than the reviewed. That is what lets the chat launching the first lanes, or the first section, know what to start alongside it.
+
    **Review models are picked separately from implementation models, and they default lower.** The controller reviewer for an ordinary section is **Sonnet 5 · high**. Use **Opus 5 · high** only at a project or full-plan completion boundary, for a genuinely high-risk section, when adjudicating a conflict, or when Anthony asks. A code diff **Claude** wrote may instead go to **`gpt-5.6-terra` · high · read-only**, which spends Codex's pool rather than Claude's scarce weekly; a diff Codex wrote never does — whoever writes never grades their own work. Every review is preceded by a **Haiku 4.5 · low** hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) so the reviewer spends its effort on substance, and Haiku also carries in-session lookups, renames, moves, and ledger rollups.
 
    Use `Review: controller` for ordinary internal sections. Use `Review: controller + independent` for user-facing, irreversible, or other high-risk sections. Existing durable plans that say `Review: Sol` or `Review: Sol + Opus` remain valid Codex aliases; do not silently drop their declared review. Fill the `Reviewers:` line with exact runtime/model choices; never leave the reader to infer them. The active runtime's controller owns the declared section review; if the plan requests an independent reviewer, keep it inside the authorized provider/runtime boundary. There is no automatic completion override: routine completions stay controller-only unless the plan or Anthony says otherwise.
@@ -132,7 +147,7 @@ All three runtimes load this same file. Work out which one you are in — Claude
 
 Every kickoff prompt and chip includes this compact contract. Fill it with facts from the approved plan; never leave a receiving runtime to infer scope.
 
-Every plan in every mode keeps a record tree at `docs/runs/<plan-id>/` (or `~/Projects/docs/runs/<plan-id>/` for a cross-project plan), not only a Parallel-mode one. In Parallel mode the lane id names each lane's own file under `lanes/`. In Steps and Full project mode the lane id is the section id instead, so a section's file is named the same way, for example `lanes/S2.md` or `lanes/A2.md`; the board is generated from the same tree the same way, and the Board line below may simply read "pending" until a board has actually been published for that plan.
+Every plan in every mode keeps a record tree at `docs/runs/<plan-id>/` (or `~/Projects/docs/runs/<plan-id>/` for a cross-project plan), not only a Parallel-mode one. In Parallel mode the lane id names each lane's own file under `lanes/`. In Steps and Full project mode the lane id is the section id instead, so a section's file is named the same way, for example `lanes/SA2.md` for Section A2, `lanes/STA2.md` for Step A2, or `lanes/PA.md` for Phase A, matching what `new-run-tree.sh` actually produces; the board is generated from the same tree the same way, and the Board line below may simply read "pending" until a board has actually been published for that plan.
 
 Two scripts build and render that tree: `bash /Users/anthony/.claude/scripts/new-run-tree.sh <project-docs-dir> <plan-id> <absolute plan path>` creates it, reading the plan's `### Lane N:`, Section, Step, and Phase headers to list every unit; `node /Users/anthony/.claude/scripts/lane-board.mjs <run-tree-dir> <out.html>` renders the board fragment the coordinator publishes with the Artifact tool, and `node /Users/anthony/.claude/scripts/lane-board.mjs --check` self-tests it.
 
@@ -148,6 +163,7 @@ Two scripts build and render that tree: `bash /Users/anthony/.claude/scripts/new
 - Completion output: <Build log facts, changed files, verification evidence, commit/push status, limitations, and next-section handoff>
 - Record file: docs/runs/<plan-id>/lanes/<lane-or-section-id>.md
 - Board: <artifact URL or pending>
+- Critique: <attacker lane ID and model, or the Sol brief path, or none with reason>
 ```
 
 **Every Codex-lane section also carries a fenced allowlist block** — one absolute path per line, `#` for comments:
@@ -379,6 +395,8 @@ An ordinary chat — a quick fix, a question, a one-off task — uses the scaled
 A prompt of the form "Implement `<Project>` — Step/Section/Phase `<ID>`: `<title>` — at `<path>`" (or the older bare "Implement step/section/phase `<ID>` of the plan at `<path>`") means Steps mode is active for the whole session. Identifiers may be numeric or alphanumeric, such as `A2`. A prompt of the form "Implement the full `<Project>` plan at `<path>`" (or the older bare "Implement the full plan at `<path>`") means Full project mode is active for the whole session. No `/steps` is needed. Read the plan and Build log first, then follow the rules above.
 
 A prompt of the form "Run the `<Project>` plan in parallel at `<path>`" means Parallel mode is active for the whole session: launch every independent lane the plan declares from this one kickoff, following the plan's declared runner and `references/parallel.md` for the worktree recipe and the integration checklist.
+
+A prompt of the form "Run the `<Project>` plan lane `<lane ID>`: `<lane title>` at `<path>`" means Parallel mode is active for the whole session, scoped to that one lane only: implement just the named lane, or, when the named lane is the integration lane, run the integration checklist in `references/parallel.md`. This is the form Anthony uses under the fresh-chats runner, one fresh chat per lane.
 
 Check the section's setup line against what is actually running. If it doesn't match, say so in one line before starting — "This section wants frontier · xhigh; you're on a balanced model. Switch, or say go and I'll work as-is." Then do what Anthony says. Never stall a whole section over it.
 
