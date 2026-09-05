@@ -39,8 +39,12 @@ recorded as blocked with a stated reason). It owns:
    lane's declared setup line and acceptance criteria, not a fresh decision made at
    integration time. A conflict that spans two lanes' owned files is a planning gap, and
    goes to Anthony as a question rather than being resolved silently.
-3. **Deploy.** Run the deploy steps the plan names, after merge and after the completion
-   review passes.
+3. **Deploy.** Run the deploy steps the plan names right after merge, independent of the
+   completion review, per shared policy rules 1 and 5: production is the first ship
+   target and review runs after. The one exception is a deploy that would delete or
+   overwrite another app's live resources; that confirms with Anthony first, per the
+   policy's boundaries paragraph. The completion review runs after the deploy, and any
+   corrections it finds ship as follow up lanes.
 4. **Board republish.** Regenerate and republish the lane board artifact from the record
    tree so it reflects every lane's final state.
 5. **Record files.** Confirm every lane's file under `lanes/` carries a final `state`, a
@@ -81,7 +85,8 @@ Two scripts build and render this tree. `bash /Users/anthony/.claude/scripts/new
 
 The same tree serves Steps and Full project runs too, not only Parallel ones: a Steps or
 Full project run uses its plan's section id as the lane id, so its files land at, for
-example, `lanes/S2.md` or `lanes/A2.md` inside this same layout.
+example, `lanes/SA2.md` for Section A2, `lanes/STA2.md` for Step A2, or `lanes/PA.md` for
+Phase A, matching what `new-run-tree.sh` actually produces.
 
 Each lane file's front matter carries these fields, matching
 `docs/runs/2026-09-04-speed-first-parallel/lanes/L1.md`:

@@ -81,7 +81,7 @@ Update links and status in the same session as the related change. Update `/User
 
 ## Keep plain-language documentation current
 
-- Required durable docs are the README, `docs/HANDOFF.md`, and a numbered plan with a `## Build log`. Keep all three current in the same session as the work they describe.
+- Required durable docs are the README with quick links, `docs/HANDOFF.md`, the numbered plan with a `## Build log`, and the record tree at `docs/runs/<plan-id>/` created by `/Users/anthony/.claude/scripts/new-run-tree.sh`. Keep all four current in the same session as the work they describe.
 - Add `docs/USER-MANUAL.md` only for an app real people use. It explains the real audience's tasks in plain language.
 - Create `docs/SETUP-GUIDE.md` or `docs/CREATION-GUIDE.md` only when Anthony asks. Existing useful guides may remain; do not delete them merely to slim the default.
 - Add Quick Start, Troubleshooting, or Playbook documents only when they provide real value.
