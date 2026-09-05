@@ -77,6 +77,10 @@ docs/runs/<plan-id>/
 - `logs/`: one file per coordinator event.
 - `board/`: the rule diagram page and the generated lane board.
 
+The same tree serves Steps and Full project runs too, not only Parallel ones: a Steps or
+Full project run uses its plan's section id as the lane id, so its files land at, for
+example, `lanes/S2.md` or `lanes/A2.md` inside this same layout.
+
 Each lane file's front matter carries these fields, matching
 `docs/runs/2026-09-04-speed-first-parallel/lanes/L1.md`:
 
@@ -103,7 +107,8 @@ run at a glance, not a second source of truth. A value that contains spaces may 
 quoted (for example `review: "fable then opus-5 at L6"`).
 
 Ownership follows the same split: each lane owns only its own `lanes/<id>.md` file. Only
-the coordinator writes `INDEX.md` and the files under `logs/`. A lane that produces files
+the coordinator (in fresh-chats mode, the lane's own chat for its own block and entries)
+writes `INDEX.md` and the files under `logs/`. A lane that produces files
 elsewhere in the run tree, such as a rule diagram or a generated board, owns a named
 subfolder for that output (for example `board/`) rather than writing loose files at the
 tree's root.
@@ -175,6 +180,12 @@ Every Parallel-mode plan states one plan-level `Runner: coordinator | fresh-chat
 - **fresh-chats**: Anthony opens one fresh chat per lane himself, using each lane's own
   kickoff prompt, and a final fresh chat runs the integration lane once every other lane's
   record file shows `landed` or later.
+
+In fresh-chats mode there is no single coordinator chat, so each lane's own chat acts as
+coordinator for its own lane's events: it writes its own machine-readable comment block in
+`INDEX.md`, its own entries under `logs/`, and republishes the board when its own lane
+lands. The integration chat owns the final `INDEX.md` state and the final board republish
+once every dependency has landed.
 
 Both runners keep one writer per worktree and an integration lane that always runs last.
 
