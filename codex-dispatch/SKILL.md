@@ -367,10 +367,19 @@ turn, one dispatch per lane, each pointed at its own worktree.
    `concurrency_note="lane=L2 worktree=/Users/anthony/.claude/worktrees/2026-09-04-example/L2"`),
    so a later scan of the ledger can still tell which lane and worktree
    produced the row even without parsing `section`.
-5. **Results land in the record tree before review.** Each lane appends its
-   work order and its result to `docs/runs/<plan-id>/lanes/<lane-id>.md`
-   before the coordinator reads that lane's diff; the coordinator's review
-   reads that file plus the diff, never chat scrollback alone.
+5. **The coordinator writes each lane's record file before reviewing the
+   diff.** A Luna dispatch cannot write it itself: `compile-order.mjs`
+   refuses an allowlist that spans the worktree and a path outside it, and
+   the `workspace-write` sandbox confines the executor to `--cwd`, so the
+   executor never touches the run tree at all. Instead, once a dispatch
+   completes, the coordinator writes
+   `docs/runs/<plan-id>/lanes/<lane-id>.md` itself, filling it from the
+   dispatch result: the work order summary, the runner's one-line JSON
+   summary, the full `--last-message` text, and the diff-vs-allowlist
+   result, before it goes on to review the diff against that lane's
+   allowlist. A Claude helper subagent working the same lane (not a Luna
+   dispatch) has no such sandbox boundary and may still write its own
+   lane file directly.
 6. **The coordinator merges.** Reviewing and merging each lane's worktree
    branch back into the shared repository, and resolving any overlap
    between lanes, stays with the coordinator; it never happens inside a
@@ -458,7 +467,9 @@ node /Users/anthony/.claude/skills/codex-dispatch/scripts/dispatch.mjs \
   --last-message "$SCRATCH/L2-last-message.txt"
 ```
 
-Each lane writes its own result to the record tree before review:
+As each dispatch completes, the coordinator writes that lane's record
+file itself (the executor never touches the run tree), filling it from
+the dispatch result before reviewing the diff:
 ```
 /Users/anthony/Projects/example/docs/runs/2026-09-04-example/lanes/L1.md
 /Users/anthony/Projects/example/docs/runs/2026-09-04-example/lanes/L2.md
