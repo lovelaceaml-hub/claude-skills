@@ -77,6 +77,8 @@ docs/runs/<plan-id>/
 - `logs/`: one file per coordinator event.
 - `board/`: the rule diagram page and the generated lane board.
 
+Two scripts build and render this tree. `bash /Users/anthony/.claude/scripts/new-run-tree.sh <project-docs-dir> <plan-id> <absolute plan path>` creates the folders and the `INDEX.md` seed; it reads the plan file's `### Lane N:`, Section, Step, and Phase headers to list every unit. `node /Users/anthony/.claude/scripts/lane-board.mjs <run-tree-dir> <out.html>` renders the board fragment the coordinator publishes with the Artifact tool; `node /Users/anthony/.claude/scripts/lane-board.mjs --check` self-tests the generator against its fixture.
+
 The same tree serves Steps and Full project runs too, not only Parallel ones: a Steps or
 Full project run uses its plan's section id as the lane id, so its files land at, for
 example, `lanes/S2.md` or `lanes/A2.md` inside this same layout.
@@ -146,10 +148,13 @@ format does so with a fixed pattern, not free text parsing.
 
 ## Spill rule
 
-When a lane's pool reaches 100 percent mid-batch, it spills to Gemini 3.8 Flash first,
-then Sonnet 5. It never spills to Opus 5 or Fable, because those are reserved for plan
-authoring, review, and adjudication. Log the spill in the lane's own file and in
-`logs/`, and keep the batch moving rather than stalling on the reset.
+When a lane's pool reaches 100 percent mid-batch, it spills to Gemini 3.8 Flash first.
+If Gemini also refuses, it spills to Sonnet 5, run as a Claude helper subagent in the
+same worktree. Only if Sonnet 5 also refuses is the lane recorded `blocked`, with the
+reset time named in its own lane file. It never spills to Opus 5 or Fable at any step of
+this chain, because those are reserved for plan authoring, review, and adjudication. Log
+every step of the chain in the lane's own file and in `logs/`, and keep the rest of the
+batch moving rather than stalling on the reset.
 
 A plan may name a different writer for each lane (Anthony's decision C3); the spill order
 above applies whenever that lane's chosen pool refuses, whatever the lane's normal model
@@ -169,10 +174,11 @@ Two triggers cause a spill, and both are defined so a lane never guesses:
    names a usage limit, is a spill trigger for that one lane only. It never spills a lane
    that has not actually hit the limit just because another lane did.
 
-The coordinator decides the spill and records it in the lane's own file; a dispatched
-child never decides this for itself. When the alternate pool (Gemini) also refuses, the
-lane stops, is recorded `blocked`, and the closing block gives Anthony the reset time
-rather than guessing at a third fallback.
+The coordinator decides each spill and records it in the lane's own file; a dispatched
+child never decides this for itself. The full chain is Gemini 3.8 Flash, then Sonnet 5,
+then `blocked`, exactly as stated in the Spill rule above; the closing block gives
+Anthony the reset time once a lane actually reaches `blocked`, rather than guessing at a
+further fallback.
 
 ## Runner choice
 
