@@ -260,7 +260,7 @@ codex exec -s workspace-write --json --ignore-user-config --ignore-rules \
   -c allow_login_shell=false \
   -c approval_policy=never -c sandbox_workspace_write.network_access=false \
   -C "<git rev-parse --show-toplevel of the project>" \
-  -m gpt-5.6-luna -c model_reasoning_effort=max - < work-order.md
+  -m gpt-5.6-luna -c model_reasoning_effort=<effort from the routing table> - < work-order.md
 ```
 
 Never run this shape directly with Bash. Run it through the runner:
@@ -269,12 +269,27 @@ Never run this shape directly with Bash. Run it through the runner:
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/dispatch.mjs \
   --cwd "<project root, must be the git repo top level>" \
   --order "<absolute path to the compiled work-order file>" \
-  --model gpt-5.6-luna --effort max --sandbox workspace-write \
+  --model gpt-5.6-luna --effort <effort from the routing table> --sandbox workspace-write \
   --timeout-s 3600 --idle-timeout-s 420 \
   --events "<absolute path to a scratch .jsonl file>" \
   --last-message "<absolute path to a scratch file for the full final message>" \
   [--notify-label "<boundary-safe task alias>"]
 ```
+
+**One source of truth for effort: the routing table, never the runner's
+built-in default.** The effort passed to both commands above is whatever
+the routing table's row prescribes for this job, `high` for ordinary
+implementation, `xhigh` for documents with explicit acceptance criteria,
+`max` only when a plan's own setup line calls for it (for example, the
+routing table's multi-agent fan-out row). `dispatch.mjs`'s built-in
+default of `max` when `--effort` is omitted is a fallback the coordinator
+should never rely on; always pass `--effort` explicitly with the value the
+routing table names for this job. This is not pinned anywhere else:
+`audit-ai-system.sh` pins `model_reasoning_effort = "max"` only for the
+separate interactive-app role file `executor_luna.toml` (via
+`check_codex_role_contract`), which this dispatch path never loads (see
+"Role files do not load on this path," above), so it does not constrain
+the effort value used here.
 
 Launch it with Claude's Bash tool in the **background**
 (`run_in_background: true`) — never block the chat waiting on a build that
@@ -303,7 +318,7 @@ characters).
 | `--cwd` | Project root; must equal `git rev-parse --show-toplevel` (refused otherwise unless `--sandbox read-only`) |
 | `--order` | Absolute path to the compiled work-order file, piped to the child's stdin |
 | `--model` | Default `gpt-5.6-luna` |
-| `--effort` | Default `max` |
+| `--effort` | Default `max` if omitted, a fallback only; always pass the value the routing table's row prescribes for this job (`high` for implementation, `xhigh` for documents with explicit acceptance criteria, `max` only when a plan's setup line calls for it) |
 | `--sandbox` | `workspace-write` (default) or `read-only` |
 | `--resume` | A prior `thread_id` — see Resume rule below |
 | `--timeout-s` | Hard wall-clock ceiling, default `3600` |
@@ -458,14 +473,14 @@ scratch path under that same `$SCRATCH` directory:
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/dispatch.mjs \
   --cwd "/Users/anthony/.claude/worktrees/2026-09-04-example/L1" \
   --order "$SCRATCH/L1-work-order.md" \
-  --model gpt-5.6-luna --effort max --sandbox workspace-write \
+  --model gpt-5.6-luna --effort high --sandbox workspace-write \
   --timeout-s 3600 --idle-timeout-s 420 \
   --events "$SCRATCH/L1-events.jsonl" \
   --last-message "$SCRATCH/L1-last-message.txt"
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/dispatch.mjs \
   --cwd "/Users/anthony/.claude/worktrees/2026-09-04-example/L2" \
   --order "$SCRATCH/L2-work-order.md" \
-  --model gpt-5.6-luna --effort max --sandbox workspace-write \
+  --model gpt-5.6-luna --effort high --sandbox workspace-write \
   --timeout-s 3600 --idle-timeout-s 420 \
   --events "$SCRATCH/L2-events.jsonl" \
   --last-message "$SCRATCH/L2-last-message.txt"
@@ -648,9 +663,11 @@ codex exec -s workspace-write --json --ignore-user-config --ignore-rules \
   -c features.hooks=false -c web_search=disabled -c project_doc_max_bytes=0 \
   -c allow_login_shell=false \
   -c approval_policy=never -c sandbox_workspace_write.network_access=false \
-  -C "<project root>" -m gpt-5.6-luna -c model_reasoning_effort=max \
+  -C "<project root>" -m gpt-5.6-luna -c model_reasoning_effort=<effort from the routing table> \
   resume <thread_id> - < followup.md
 ```
+Same source-of-truth rule as "The dispatch command" above: pass the
+routing table's row value for this job, never the runner's `max` fallback.
 
 Use resume for legitimate follow-ups **within one attempt** (e.g. answering
 a blocker the executor reported, asking it to address one concrete
