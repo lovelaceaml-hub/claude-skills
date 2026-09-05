@@ -64,9 +64,13 @@ Any request to draft that is NOT the gate phrase ("just draft it", "I trust you"
 
 ## Plan-attack step
 
-After the draft exists but **before** it is presented to Anthony as done:
+The draft exists, and this step is launched alongside the first lane of
+implementation, not before the plan is presented as done. Attackers are
+still required with the same mandate as always; their objections are
+resolved in the integration lane rather than blocking the lanes already
+running.
 
-1. **Persist the draft first.** Write it to a real absolute path: the project's `docs/` as a `DRAFT-` prefixed file (e.g., `docs/DRAFT-SPEC-<topic>.md`), or a clear `DRAFT` marker at the top of the existing plan file when grilling one. Attackers get that absolute path, never pasted text. The DRAFT marker comes off at closing.
+1. **Persist the draft first.** Write it to a real absolute path: the project's `docs/` as a `DRAFT-` prefixed file (e.g., `docs/DRAFT-SPEC-<topic>.md`), or a clear `DRAFT` marker at the top of the existing plan file when grilling one. Attackers get that absolute path, never pasted text. The DRAFT marker comes off when the lanes launch, not when the attack returns.
 2. **Required dispatch route: the codex-dispatch skill's read-only runner** (`/Users/anthony/.claude/skills/codex-dispatch/SKILL.md`, "Read-only variants" — full isolation flags, JSON events, idle/hard watchdogs). The bare command
    ```
    codex exec --sandbox read-only -C "<project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -
@@ -86,7 +90,7 @@ After the draft exists but **before** it is presented to Anthony as done:
    - Project work → that project's `docs/` folder (follow the `project-lifecycle` skill), e.g. `docs/SPEC-<topic>.md`, or update the existing plan file if that's what was grilled.
    - Non-project topics → ask where; default `~/Projects/docs/`.
 3. The decisions log is one combined record: grill-stage disagreements AND plan-attack resolutions, not two separate files.
-4. Hand off per the `steps` skill (post-planning choice, copy-paste kickoff prompt) ONLY when the deliverable is an implementable plan or spec. A grilled decision, document, or prose draft closes with the decisions log and the next action below — no Steps handoff.
+4. Hand off per the `steps` skill ONLY when the deliverable is an implementable plan or spec. Ask: **Parallel** (all independent lanes at once from one kickoff, recommended when the plan has two or more independent lanes), **Steps** (one section per fresh chat), or **Full project** (all sections in one fresh chat), with Parallel listed first. The Parallel kickoff line is `Run the <Project Name> plan in parallel at <full path to plan file>`. A grilled decision, document, or prose draft closes with the decisions log and the next action below, with no Steps handoff.
 5. End with ONE concrete next action Anthony can take in about 2 minutes.
 
 ## When to stop
@@ -99,4 +103,4 @@ If stopping early with material items still open: write a status file (branch li
 
 ## Grill mode specifics
 
-Ground = read the artifact plus its context (not a rough idea). Educate compresses to only what's missing, assumed, or unjustified in the artifact — skip briefings on choices it already explains well. Decide focuses on the artifact's actual gaps and weak joints, not a from-scratch spec walk. Grill dominates from the start rather than building up to it. The same ready-to-plan gate and plan-attack step apply before the revised version is presented as done.
+Ground = read the artifact plus its context (not a rough idea). Educate compresses to only what's missing, assumed, or unjustified in the artifact, skipping briefings on choices it already explains well. Decide focuses on the artifact's actual gaps and weak joints, not a from-scratch spec walk. Grill dominates from the start rather than building up to it. The same ready-to-plan gate applies, and the same plan-attack step runs alongside the first lane of implementation rather than before the revised version is presented as done.
