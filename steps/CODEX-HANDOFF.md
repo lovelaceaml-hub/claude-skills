@@ -8,12 +8,15 @@ What this document is: the mandatory post-planning handoff contract, your half o
 
 After every completed planning session, the skill now requires Anthony to choose one implementation mode before any work starts:
 
+- **Parallel:** every independent lane the plan declares, launched together from one kickoff.
 - **Steps:** one section per fresh chat.
 - **Full project:** the entire approved plan in one fresh chat.
 
-The planning chat must stop after asking this question:
+The planning chat must stop after asking this question. `steps/SKILL.md` is the canonical wording; quoted here once, exactly:
 
-> Do you want to implement this as **Steps** (one section per fresh chat) or **Full project** (the entire plan in one fresh chat)?
+> Do you want to implement this as **Parallel** (all independent lanes at once from one kickoff), **Steps** (one section per fresh chat), or **Full project** (all sections in one fresh chat)?
+
+When Anthony picks Parallel, the kickoff prompt is `Run the <Project Name> plan in parallel at <full path to plan file>`.
 
 The skill now tells Anthony **which model, which effort level, and whether to use agents** for every section of a plan — not just the copy-paste prompt for the next chat.
 
@@ -22,7 +25,7 @@ The skill now tells Anthony **which model, which effort level, and whether to us
 - Every model and every effort rung is available for the primary pick, the secondary pick, and for agents. The rubric chooses; it fences nothing off. The one standing rule: for irreversible, user-facing, or real-people's-data work, recommend the frontier tier — and if you recommend lower, give the reason in the same breath.
 - Plan files carry a per-section setup line for **all three** runtimes, so a plan annotated in Claude or Antigravity still reads correctly when Codex picks it up.
 - The `## Cross-runtime takeover` section makes the active plan, Build log, `AGENTS.md`, and `docs/HANDOFF.md` canonical; runtime-specific handoff files are historical inputs, not new deliverables.
-- The model, effort, orchestration, rationale, and fallback guidance applies to both Steps and Full project. Full project uses all setup lines while completing the sections in one fresh chat.
+- The model, effort, orchestration, rationale, and fallback guidance applies to all three modes. Full project uses all setup lines while completing the sections in one fresh chat; Parallel uses each lane's own setup line at once, all in the same kickoff.
 - A one-section plan still gets the same mode question and fresh-chat handoff.
 
 ## Your runtime card
@@ -73,7 +76,7 @@ Read /Users/anthony/.agents/skills/steps/SKILL.md and /Users/anthony/.agents/ski
 
 Confirm four things in plain language, no more than six lines total:
 1. That the symlink resolves and you load the same skill file all three runtimes use.
-2. That every completed plan requires a Steps-or-Full-project choice and a fresh-chat handoff.
+2. That every completed plan requires a Parallel, Steps, or Full project choice and a fresh chat handoff.
 3. Your model and effort mapping for both modes, in your own words.
 4. Anything in the skill that is wrong or unworkable for Codex specifically.
 

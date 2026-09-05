@@ -101,17 +101,19 @@ updated: 2026-09-05T02:35Z
 ## Lane file authority
 
 The YAML front matter in `lanes/<id>.md` is the single source of truth for a lane's
-state. The machine-readable HTML comment blocks in `INDEX.md` are a mirror, written only
-by the coordinator from that front matter; the `INDEX.md` table is for humans reading the
-run at a glance, not a second source of truth. A value that contains spaces may be double
-quoted (for example `review: "fable then opus-5 at L6"`).
+state. The machine-readable HTML comment blocks in `INDEX.md` are a mirror, kept
+accurate only by whichever chat owns `INDEX.md` itself, not a second source of truth for
+humans reading the run at a glance. A value that contains spaces may be double quoted
+(for example `review: "fable then opus-5 at L6"`).
 
-Ownership follows the same split: each lane owns only its own `lanes/<id>.md` file. Only
-the coordinator (in fresh-chats mode, the lane's own chat for its own block and entries)
-writes `INDEX.md` and the files under `logs/`. A lane that produces files
-elsewhere in the run tree, such as a rule diagram or a generated board, owns a named
-subfolder for that output (for example `board/`) rather than writing loose files at the
-tree's root.
+`INDEX.md` is written only by the coordinator chat under the coordinator runner, or by
+the integration chat under the fresh-chats runner; no other chat edits it, so two chats
+never race on the same file. Ownership below `INDEX.md` follows the lane split: each lane
+owns only its own `lanes/<id>.md` file and its own entries under `logs/`, one new file
+per event named by timestamp and lane id, so no two chats ever write the same log file
+either. A lane that produces files elsewhere in the run tree, such as a rule diagram or a
+generated board, owns a named subfolder for that output (for example `board/`) rather
+than writing loose files at the tree's root.
 
 ## Lane state vocabulary
 
@@ -160,8 +162,9 @@ Two triggers cause a spill, and both are defined so a lane never guesses:
 
 1. **Preflight.** Immediately before launching each lane, the coordinator reads
    `/Users/anthony/Projects/ai-usage-dashboard/data/status.json` and routes that lane by
-   the continuous rule in `references/routing.md`. Unknown is not headroom; an unknown
-   window is treated the same as a full one.
+   the continuous rule in `references/routing.md`. Unknown is not headroom, and it is not
+   a spill trigger either: on `unknown`, the coordinator says so and asks Anthony before
+   launching that lane, rather than routing automatically.
 2. **Mid-run.** A dispatch that exits non zero, where its last message or its events file
    names a usage limit, is a spill trigger for that one lane only. It never spills a lane
    that has not actually hit the limit just because another lane did.
@@ -181,11 +184,13 @@ Every Parallel-mode plan states one plan-level `Runner: coordinator | fresh-chat
   kickoff prompt, and a final fresh chat runs the integration lane once every other lane's
   record file shows `landed` or later.
 
-In fresh-chats mode there is no single coordinator chat, so each lane's own chat acts as
-coordinator for its own lane's events: it writes its own machine-readable comment block in
-`INDEX.md`, its own entries under `logs/`, and republishes the board when its own lane
-lands. The integration chat owns the final `INDEX.md` state and the final board republish
-once every dependency has landed.
+In fresh-chats mode there is no single coordinator chat. Each lane's own chat still owns
+its own lane's events: it writes its own `lanes/<id>.md` file and its own entries under
+`logs/`, one new file per event named by timestamp and lane id, and it never edits
+`INDEX.md` itself. A board republish in fresh-chats mode is done either by the
+integration chat, or by a lane chat that generates the board straight from the record
+tree without touching `INDEX.md`. The integration chat alone owns the final `INDEX.md`
+state and the final board republish once every dependency has landed.
 
 Both runners keep one writer per worktree and an integration lane that always runs last.
 

@@ -39,7 +39,7 @@ A Codex-lane section may also execute from inside a Claude Code chat through the
 
 ### Plan-review gate
 
-Claude normally drafts the plan. Before Claude finalizes any plan that has three or more sections, is irreversible, or touches real people's data, get a read-only adversarial critique from Sol:
+Claude normally drafts the plan. For any plan that has three or more sections, is irreversible, or touches real people's data, get a read-only adversarial critique from Sol. In every mode this critique launches alongside the first implementation unit (in Parallel mode, alongside the first lanes; in Steps and Full project mode, alongside the first section's fresh chat), never gates finalizing the plan or launching that unit, and never blocks it from continuing:
 
 ```text
 codex exec --sandbox read-only --json --ignore-user-config --ignore-rules \
@@ -48,9 +48,7 @@ codex exec --sandbox read-only --json --ignore-user-config --ignore-rules \
   -C "<absolute project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -
 ```
 
-Pass a brief on stdin that names the absolute plan path and says: argue against the plan; identify missing decisions, unsafe assumptions, untestable acceptance criteria, scope creep, rollback gaps, and sections too ambiguous for Luna. The critique is advice, not the canonical plan. Claude resolves it, writes the final plan, and records any deliberately rejected material concern. If the cross-runtime call fails, show Anthony the complete critique brief as a copy-paste block; never silently skip the gate.
-
-In **Parallel** mode this gate launches alongside the first lanes instead of running before them: it starts in the same kickoff as Lane 1 and does not block any lane from starting or continuing. It is non-blocking throughout, and its accepted findings become new or revised lanes that the integration lane picks up, rather than requiring a rewritten plan before launch.
+Pass a brief on stdin that names the absolute plan path and says: argue against the plan; identify missing decisions, unsafe assumptions, untestable acceptance criteria, scope creep, rollback gaps, and sections too ambiguous for Luna. The critique is advice, not the canonical plan. Its accepted findings become new or revised lanes (Parallel mode) or new or revised sections (Steps and Full project mode), resolved before the completion review rather than by rewriting the plan before anything launches. Claude resolves the critique, updates the plan, and records any deliberately rejected material concern. If the cross-runtime call fails, show Anthony the complete critique brief as a copy-paste block; never silently skip the gate.
 
 ### Author for Luna
 
@@ -73,18 +71,24 @@ After **every completed planning session**, including a one-section or otherwise
 
    ```text
    Run the <Project Name> plan in parallel at <full path to plan file>
+
+   Read first: <full path to plan file> (including its Build log) and <absolute path to the plan's run tree>/INDEX.md
    ```
 
    **Steps**
 
    ```text
    Implement <Project Name> — <Step|Section|Phase> <ID>: <unit title> — at <full path to plan file>
+
+   Read first: <full path to plan file> (including its Build log) and <absolute path to the plan's run tree>/INDEX.md
    ```
 
    **Full project**
 
    ```text
    Implement the full <Project Name> plan at <full path to plan file>
+
+   Read first: <full path to plan file> (including its Build log) and <absolute path to the plan's run tree>/INDEX.md
    ```
 
 This choice is mandatory even when the plan has only one section. Parallel launches every independent lane named in the plan from a single kickoff and hands the merge, findings, and deploy to the integration lane; Steps hands off one section at a time; Full project runs every section in one chat. The model, effort, lane, review, orchestration, rationale, and fallback guidance below applies in all three modes.
@@ -356,7 +360,7 @@ Heads Up reset dialogs exist only when both `notifications.enabled` and `notific
 Only after Anthony explicitly asks to start the next section may a runtime that has background-task chips (Claude Code desktop) create exactly one chip. Otherwise, do not create one. When authorized, it runs locally; set its working directory to the project folder. Its prompt must stand alone — the receiving session shares no context:
 
 - The kickoff line: `Implement <Project> — <next unit label and ID>: <title> — at <absolute plan path>`
-- **Three docs to read first**, absolute paths. The plan file *including its Build log* is always one. For the other two, name the best that actually exist — check, don't assume: a handoff or progress doc (`docs/HANDOFF.md`, `docs/PROGRESS.md`, `docs/CODEX-HANDOFF.md`), the project's governing skill, its `README.md`, or its user manual. Never name a file you haven't confirmed is there.
+- **Three docs to read first**, absolute paths. The plan file *including its Build log* is always one, and `docs/runs/<plan-id>/INDEX.md` is always the second when the plan keeps a record tree. For the third, name the best that actually exists, checked rather than assumed: a handoff or progress doc (`docs/HANDOFF.md`, `docs/PROGRESS.md`, `docs/CODEX-HANDOFF.md`), the project's governing skill, its `README.md`, or its user manual. Never name a file you haven't confirmed is there.
 - The setup line verbatim: model · effort · fallback · lane · agents · review — inside the prompt, not only in the summary.
 - The complete execution envelope from this skill.
 - The safety facts that matter for that section: deploy commands, branch warnings, what not to touch, where credentials live, whether real people's data is in scope.
