@@ -64,13 +64,17 @@ Any request to draft that is NOT the gate phrase ("just draft it", "I trust you"
 
 ## Plan-attack step
 
-The draft exists, and this step is launched alongside the first lane of
-implementation, not before the plan is presented as done. Attackers are
-still required with the same mandate as always; their objections are
-resolved in the integration lane rather than blocking the lanes already
-running.
+The draft exists. In every mode this step is launched alongside the
+first implementation unit, never before the plan is presented as done:
+Parallel mode launches it alongside the first lanes, with objections
+resolved by the integration lane; Steps and Full project mode launch it
+alongside the first section's chat, with objections resolved before the
+completion review in the last section. Attackers are still required with
+the same mandate as always, and Anthony's decision D2 holds regardless of
+mode: the attack never runs before that first implementation unit
+launches.
 
-1. **Persist the draft first.** Write it to a real absolute path: the project's `docs/` as a `DRAFT-` prefixed file (e.g., `docs/DRAFT-SPEC-<topic>.md`), or a clear `DRAFT` marker at the top of the existing plan file when grilling one. Attackers get that absolute path, never pasted text. The DRAFT marker comes off when the lanes launch, not when the attack returns.
+1. **Persist the draft first.** Write it to a real absolute path: the project's `docs/` as a `DRAFT-` prefixed file (e.g., `docs/DRAFT-SPEC-<topic>.md`), or a clear `DRAFT` marker at the top of the existing plan file when grilling one. Attackers get that absolute path, never pasted text. The DRAFT marker comes off at handoff, when the first implementation unit launches, not when the attack returns.
 2. **Required dispatch route: the codex-dispatch skill's read-only runner** (`/Users/anthony/.claude/skills/codex-dispatch/SKILL.md`, "Read-only variants" — full isolation flags, JSON events, idle/hard watchdogs). The bare command
    ```
    codex exec --sandbox read-only -C "<project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -
@@ -79,18 +83,18 @@ running.
 3. **Attack mandate:** artifact + attack — ALL material objections, severity-ranked, with evidence required for each. Fewer than 5 objections is allowed only if it states plainly what it checked. **Approval ("looks good", "no issues") is not an allowed output.**
 4. **High-stakes second attacker.** For user-facing, irreversible, security/data-sensitive, or real-people's-data/money work (the `steps` skill's Sol+Opus tier), add the strongest independent read-only reviewer available in the current runtime with the same mandate: Claude chat → an Opus subagent; Codex chat → the read-only Claude review command from the `steps` skill's runtime card; Antigravity → the same pattern.
 5. **Response validation.** If an attacker's output violates the mandate (approval-only, missing evidence or severity ranking), re-dispatch ONCE naming the violation. Still nonconforming → treat as a failed attacker (step 7).
-6. **Resolve every objection on the record:** accepted → the plan changes; rejected → the reason is recorded (decisions log / plan file). If an objection surfaces a genuinely NEW material decision, it goes back through educate → decide — Anthony decides; the coordinator never resolves those unilaterally. The test: if resolving it needs a choice Anthony's recorded decisions don't already cover (new scope, data, cost, or risk), it's his; otherwise the coordinator resolves it.
+6. **Resolve every objection on the record:** accepted → the plan changes; rejected → the reason is recorded (decisions log / plan file). Who resolves it tracks the mode: the integration lane resolves it in Parallel mode; the last section's chat resolves it, before its own completion review, in Steps or Full project mode. If an objection surfaces a genuinely NEW material decision, it goes back through educate → decide, Anthony decides; the coordinator never resolves those unilaterally. The test: if resolving it needs a choice Anthony's recorded decisions don't already cover (new scope, data, cost, or risk), it's his; otherwise the resolving unit resolves it.
 7. **Failure is complete, not partial.** A failed required attacker — either one, any failure mode (auth, network, timeout, or a mandate violation surviving step 5) — means the plan is NOT attacked: show Anthony the complete brief as a copy-paste block and say so plainly. Never present the plan as attacked with one attacker missing.
 8. **Precedence:** once this step has run for a plan, the `steps` skill's plan-review Sol gate is already satisfied — never run the same Sol critique twice for one plan.
 
 ## Closing
 
 1. Post a **"Decisions locked"** summary — every decision, one line each; pushback disagreements and attack resolutions both noted.
-2. Write the deliverable (removing any DRAFT marker):
+2. Write the deliverable. A grilled decision, document, or prose draft with no Steps handoff has its DRAFT marker removed now. An implementable plan or spec keeps its DRAFT marker through Closing; per the Plan-attack step, it comes off at handoff, when the first implementation unit (the first lane in Parallel, the first section's chat in Steps, or the single chat in Full project) actually launches.
    - Project work → that project's `docs/` folder (follow the `project-lifecycle` skill), e.g. `docs/SPEC-<topic>.md`, or update the existing plan file if that's what was grilled.
    - Non-project topics → ask where; default `~/Projects/docs/`.
-3. The decisions log is one combined record: grill-stage disagreements AND plan-attack resolutions, not two separate files.
-4. Hand off per the `steps` skill ONLY when the deliverable is an implementable plan or spec. Ask: **Parallel** (all independent lanes at once from one kickoff, recommended when the plan has two or more independent lanes), **Steps** (one section per fresh chat), or **Full project** (all sections in one fresh chat), with Parallel listed first. The Parallel kickoff line is `Run the <Project Name> plan in parallel at <full path to plan file>`. A grilled decision, document, or prose draft closes with the decisions log and the next action below, with no Steps handoff.
+3. The decisions log is one combined record: grill-stage disagreements AND plan-attack resolutions, not two separate files. Since the attack resolves after handoff, the resolving unit, the integration lane in Parallel or the last section's chat in Steps or Full project, appends its resolutions to that same log when they land, rather than the interview waiting for them before closing.
+4. Hand off per the `steps` skill ONLY when the deliverable is an implementable plan or spec. Ask, in the `steps` skill's own canonical wording, which this skill only decides when to invoke, never restates differently: "Do you want to implement this as **Parallel** (all independent lanes at once from one kickoff), **Steps** (one section per fresh chat), or **Full project** (all sections in one fresh chat)?" with Parallel listed first and recommended when the plan has two or more independent lanes. The Parallel kickoff line is `Run the <Project Name> plan in parallel at <full path to plan file>`. A grilled decision, document, or prose draft closes with the decisions log and the next action below, with no Steps handoff.
 5. End with ONE concrete next action Anthony can take in about 2 minutes.
 
 ## When to stop
@@ -103,4 +107,4 @@ If stopping early with material items still open: write a status file (branch li
 
 ## Grill mode specifics
 
-Ground = read the artifact plus its context (not a rough idea). Educate compresses to only what's missing, assumed, or unjustified in the artifact, skipping briefings on choices it already explains well. Decide focuses on the artifact's actual gaps and weak joints, not a from-scratch spec walk. Grill dominates from the start rather than building up to it. The same ready-to-plan gate applies, and the same plan-attack step runs alongside the first lane of implementation rather than before the revised version is presented as done.
+Ground = read the artifact plus its context (not a rough idea). Educate compresses to only what's missing, assumed, or unjustified in the artifact, skipping briefings on choices it already explains well. Decide focuses on the artifact's actual gaps and weak joints, not a from-scratch spec walk. Grill dominates from the start rather than building up to it. The same ready-to-plan gate applies, and the same plan-attack step runs alongside the first implementation unit for whichever mode is chosen, rather than before the revised version is presented as done.

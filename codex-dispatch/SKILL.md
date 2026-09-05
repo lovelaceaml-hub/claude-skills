@@ -384,6 +384,17 @@ Plan file: `/Users/anthony/Projects/example/docs/PLAN-example.md`. Lanes
 itself stays in the project's normal `docs/` folder; only the paths each
 lane's section is allowed to EDIT need to live inside that lane's worktree.
 
+Define the scratch directory once, as the coordinator session's own
+scratchpad, not a repo path and not `/private/tmp`, and create it:
+```
+SCRATCH="$HOME/Library/Application Support/Claude/scratch-workspaces/<session-id>/2026-09-04-example"
+mkdir -p "$SCRATCH"
+```
+`<session-id>` is whatever this coordinator session's own scratchpad path
+already is (see the session's own instructions for the exact directory);
+the point is a real, concrete, session-owned path, never the placeholder
+text itself.
+
 Create the worktrees first, so the plan's allowlists can be written
 against real, existing worktree paths:
 ```
@@ -405,37 +416,46 @@ names shared-repository paths, the coordinator rewrites each lane's
 allowlist prefix to that lane's worktree path before compiling, and
 records the rewrite in that lane's file in the record tree.
 
+**`--section` must name a whole-word phrase from the plan's own heading
+text, not the short lane id.** The plan's mandated heading form is
+`### Lane 1: Title`, and `compile-order.mjs` matches `--section` as a
+whole word or phrase inside that heading text, not as a fuzzy or
+substring match; `L1` never appears as a phrase inside "Lane 1: Shared
+policy and adapters" at all (the letters aren't even adjacent), so
+`--section "L1"` fails to find the section. Pass the phrase that actually
+appears in the heading, here `--section "Lane 1"`.
+
 Compile one work order per lane, with the compiled order itself written to
-the coordinator's own session scratchpad, never into the worktree:
+the scratch directory defined above, never into the worktree:
 ```
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/compile-order.mjs \
-  --plan "/Users/anthony/Projects/example/docs/PLAN-example.md" --section "L1" --role luna \
-  --out "<session scratchpad>/2026-09-04-example/L1-work-order.md"
+  --plan "/Users/anthony/Projects/example/docs/PLAN-example.md" --section "Lane 1" --role luna \
+  --out "$SCRATCH/L1-work-order.md"
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/compile-order.mjs \
-  --plan "/Users/anthony/Projects/example/docs/PLAN-example.md" --section "L2" --role luna \
-  --out "<session scratchpad>/2026-09-04-example/L2-work-order.md"
+  --plan "/Users/anthony/Projects/example/docs/PLAN-example.md" --section "Lane 2" --role luna \
+  --out "$SCRATCH/L2-work-order.md"
 ```
 `--project-root` is omitted here because each section's allowlist paths
 already resolve their own git root to that lane's worktree; pass
 `--project-root` only when it equals that same worktree path exactly.
 
 Launch both dispatches in the background, in the same turn, with every
-scratch path under the same session scratchpad:
+scratch path under that same `$SCRATCH` directory:
 ```
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/dispatch.mjs \
   --cwd "/Users/anthony/.claude/worktrees/2026-09-04-example/L1" \
-  --order "<session scratchpad>/2026-09-04-example/L1-work-order.md" \
+  --order "$SCRATCH/L1-work-order.md" \
   --model gpt-5.6-luna --effort max --sandbox workspace-write \
   --timeout-s 3600 --idle-timeout-s 420 \
-  --events "<session scratchpad>/2026-09-04-example/L1-events.jsonl" \
-  --last-message "<session scratchpad>/2026-09-04-example/L1-last-message.txt"
+  --events "$SCRATCH/L1-events.jsonl" \
+  --last-message "$SCRATCH/L1-last-message.txt"
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/dispatch.mjs \
   --cwd "/Users/anthony/.claude/worktrees/2026-09-04-example/L2" \
-  --order "<session scratchpad>/2026-09-04-example/L2-work-order.md" \
+  --order "$SCRATCH/L2-work-order.md" \
   --model gpt-5.6-luna --effort max --sandbox workspace-write \
   --timeout-s 3600 --idle-timeout-s 420 \
-  --events "<session scratchpad>/2026-09-04-example/L2-events.jsonl" \
-  --last-message "<session scratchpad>/2026-09-04-example/L2-last-message.txt"
+  --events "$SCRATCH/L2-events.jsonl" \
+  --last-message "$SCRATCH/L2-last-message.txt"
 ```
 
 Each lane writes its own result to the record tree before review:
