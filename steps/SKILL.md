@@ -1,20 +1,25 @@
 ---
 name: steps
 description: >-
-  After every completed planning session, ask Anthony whether to use Steps or
-  Full project, then begin implementation only in a fresh chat. Steps
-  implements one plan unit per chat; Full project implements the entire
-  approved plan in one chat. Always annotate every plan unit with model,
-  effort, lane, review, and agent recommendations. Runs in Claude Code, Codex,
-  and Antigravity (agy). Also active for the whole session when Anthony's
+  After every completed planning session, ask Anthony whether to use
+  Parallel, Steps, or Full project, then begin implementation only in a
+  fresh chat. Parallel launches every independent lane in the plan from one
+  kickoff; Steps implements one plan unit per chat; Full project implements
+  the entire approved plan in one chat. Always annotate every plan unit with
+  model, effort, lane, review, and agent recommendations. Runs in Claude
+  Code, Codex, and Antigravity (agy). Also active for the whole session when
+  Anthony's
   prompt says "Implement <Project> — Step/Section/Phase <ID>: <title> — at
   <path>" (or the older bare "Implement step/section/phase <ID> of the plan at
-  <path>") or "Implement the full <Project> plan at <path>".
+  <path>"), "Implement the full <Project> plan at <path>", or "Run the
+  <Project> plan in parallel at <path>".
 ---
 
 # Steps mode
 
-This skill has two implementation modes. In both modes, planning ends with a choice and implementation starts in a fresh chat. The plan file is the shared memory between chats.
+This skill has three implementation modes. In all modes, planning ends with a choice and implementation starts in a fresh chat. The plan file is the shared memory between chats.
+
+**Parallel:** one kickoff launches every independent lane the plan declares, all at once. The plan states its runner, coordinator or fresh chats, and marks the few lanes that must wait on another; an integration lane always runs last to merge, resolve findings, and deploy. See `references/parallel.md` for the worktree recipe, the integration checklist, and the lane state vocabulary.
 
 **Steps:** one section per fresh chat. The current chat implements only the selected section, logs it, and hands off the next section.
 
@@ -27,10 +32,10 @@ A **lane** is the runtime that owns implementation for one plan section. Every s
 - **Default lane: Codex.** Sol leads the section and delegates bounded production implementation to the tuned `executor_luna` role.
 - **Claude lane: by exception.** Use it when Anthony assigns Claude or the work specifically benefits from Claude's runtime.
 - **Antigravity lane: backup.** Use it only when the plan or Anthony assigns it.
-- **One runtime at a time.** Do not implement the same project concurrently in multiple runtimes. A lane change happens only at a section boundary, requires Anthony's explicit choice, and is appended to the plan's Build log before the new lane starts.
+- **One writer per worktree.** Concurrent lanes each get their own worktree, or their own repository, so no two writers touch the same files at once; shared files, schemas, and integration points keep one owner and run sequentially. A lane change happens only at a section boundary, requires Anthony's explicit choice, and is appended to the plan's Build log before the new lane starts; these lane change rules apply per lane, not to the whole project.
 - **Shared memory:** the durable plan, its Build log, and committed design artifacts. Chat memory is never the handoff contract.
 
-A Codex-lane section may also execute from inside a Claude Code chat through the `codex-dispatch` skill (`/Users/anthony/.claude/skills/codex-dispatch/SKILL.md`): the coordinator compiles a work order, dispatches Codex's executor non-interactively (`codex exec`, background), reviews the diff against the baseline, and reports. That still counts as the Codex lane — no lane switch, nothing extra in the Build log beyond the normal section entry. In this dispatched flow the section's code review belongs to Claude (the orchestrator plan's locked decision 4: Claude grades Codex's code, never the reverse); the per-section Sol requirement is satisfied by Sol's read-only critiques of plans and artifacts in that flow, not by Sol grading the executor's diff. If a `codex-dispatch` section reaches a completion boundary, Claude is the active controller and performs the completion gate's complete-diff controller review; Sol remains the plan/artifact critic rather than grading the executor's diff. Do not use the Claude-dispatch path when the current request and repository contract do not authorize the cross-provider access it needs; leave that dispatch pending. The `reviewer_terra` *role's* code-diff exception — the privacy/provider-boundary one — belongs only to an already-authorized interactive Codex lane, never to `codex-dispatch`. That is separate from the ordinary route where a diff **Claude** wrote is reviewed by `gpt-5.6-terra`, which needs no exception because Terra did not write it. The one-runtime rule still holds: never run an interactive Codex session on the same project while a dispatch is in flight.
+A Codex-lane section may also execute from inside a Claude Code chat through the `codex-dispatch` skill (`/Users/anthony/.claude/skills/codex-dispatch/SKILL.md`): the coordinator compiles a work order, dispatches Codex's executor non-interactively (`codex exec`, background), reviews the diff against the baseline, and reports. That still counts as the Codex lane: no lane switch, nothing extra in the Build log beyond the normal section entry. In this dispatched flow the section's code review belongs to Claude (the orchestrator plan's locked decision 4: Claude grades Codex's code, never the reverse); the per-section Sol requirement is satisfied by Sol's read-only critiques of plans and artifacts in that flow, not by Sol grading the executor's diff. If a `codex-dispatch` section reaches a completion boundary, Claude is the active controller and performs the completion gate's complete-diff controller review; Sol remains the plan/artifact critic rather than grading the executor's diff. Do not use the Claude-dispatch path when the current request and repository contract do not authorize the cross-provider access it needs; leave that dispatch pending. The `reviewer_terra` *role's* code-diff exception, the privacy/provider-boundary one, belongs only to an already-authorized interactive Codex lane, never to `codex-dispatch`. That is separate from the ordinary route where a diff **Claude** wrote is reviewed by `gpt-5.6-terra`, which needs no exception because Terra did not write it. Never run an interactive Codex session in the same worktree while a dispatch is in flight there.
 
 ### Plan-review gate
 
@@ -45,6 +50,8 @@ codex exec --sandbox read-only --json --ignore-user-config --ignore-rules \
 
 Pass a brief on stdin that names the absolute plan path and says: argue against the plan; identify missing decisions, unsafe assumptions, untestable acceptance criteria, scope creep, rollback gaps, and sections too ambiguous for Luna. The critique is advice, not the canonical plan. Claude resolves it, writes the final plan, and records any deliberately rejected material concern. If the cross-runtime call fails, show Anthony the complete critique brief as a copy-paste block; never silently skip the gate.
 
+In **Parallel** mode this gate launches alongside the first lanes instead of running before them: it starts in the same kickoff as Lane 1 and does not block any lane from starting or continuing. It is non-blocking throughout, and its accepted findings become new or revised lanes that the integration lane picks up, rather than requiring a rewritten plan before launch.
+
 ### Author for Luna
 
 Write every section so `executor_luna` can execute it without rediscovering the architecture: absolute paths, bounded ownership, protected areas, settled interfaces, observable acceptance criteria, exact verification commands, and required completion output. Keep it one-chat-sized. If an executor encounters a design or product ambiguity that would change the result, it must stop, ask Anthony **one** question, and record the ambiguity and answer in the Build log.
@@ -53,13 +60,20 @@ Write every section so `executor_luna` can execute it without rediscovering the 
 
 After **every completed planning session**, including a one-section or otherwise small plan:
 
-1. Make the plan durable if needed, number its sections, annotate **every** section with the setup line below, and add a `## Build log` section.
+1. Make the plan durable if needed, number its sections, annotate **every** section with the setup line below, and add a `## Build log` section. If the plan declares two or more independent lanes, also add one plan-level `Runner: coordinator | fresh-chats` line near the lane list.
 2. Ask Anthony exactly:
 
-   > Do you want to implement this as **Steps** (one section per fresh chat) or **Full project** (the entire plan in one fresh chat)?
+   > Do you want to implement this as **Parallel** (all independent lanes at once from one kickoff), **Steps** (one section per fresh chat), or **Full project** (all sections in one fresh chat)?
 
+   Recommend **Parallel** first, and lead with it, whenever the plan has two or more independent lanes; otherwise Steps stays the ordinary default. This skill's question text above is the canonical wording; the shared policy's rule 8 describes this choice but does not restate it.
 3. Do not begin implementation in the planning chat. Wait for Anthony's choice.
 4. Once he chooses, give him the appropriate copy-paste prompt and begin only when that prompt is used in a new chat. Every prompt names the project and, for Steps, the plan unit's own label, identifier, and title — pulled straight from the plan's H1 and that unit's header (see the "Naming the chat" box below) — so the fresh chat's session title is never just "Step A2 implementation" or "Section 2 implementation":
+
+   **Parallel**
+
+   ```text
+   Run the <Project Name> plan in parallel at <full path to plan file>
+   ```
 
    **Steps**
 
@@ -73,7 +87,7 @@ After **every completed planning session**, including a one-section or otherwise
    Implement the full <Project Name> plan at <full path to plan file>
    ```
 
-This choice is mandatory even when the plan has only one section. The model, effort, lane, review, orchestration, rationale, and fallback guidance below applies in both modes.
+This choice is mandatory even when the plan has only one section. Parallel launches every independent lane named in the plan from a single kickoff and hands the merge, findings, and deploy to the integration lane; Steps hands off one section at a time; Full project runs every section in one chat. The model, effort, lane, review, orchestration, rationale, and fallback guidance below applies in all three modes.
 
 Every section carries a **setup line**: model, effort level, lane, review tier, and orchestration. Use solo by default; name helpers or a fan-out only when Anthony or the approved plan explicitly authorizes them. Anthony gets that setup line with the handoff prompt.
 
@@ -93,10 +107,14 @@ All three runtimes load this same file. Work out which one you are in — Claude
      Claude: Opus 5 · high  (fallback: Sonnet 5 · high)
      Codex:  gpt-5.6-sol · high  (fallback: gpt-5.6-terra · high)
      Antigravity: gemini-3.1-pro-high · high  (fallback: gemini-3.7-flash-high · high)
+   Worktree: <absolute path or "shared, single writer">
+   Depends on: <lane IDs or none>
    Agents: none
    Reviewers: controller=<exact runtime/model>; independent=<exact runtime/model or none>
    Hygiene: Haiku 4.5 · low sweep before review
    ```
+
+   A plan built for **Parallel** mode also carries one plan-level `Runner: coordinator | fresh-chats` line near its lane list, stating whether a single chat launches and coordinates every lane or Anthony opens a fresh chat per lane himself.
 
    **Review models are picked separately from implementation models, and they default lower.** The controller reviewer for an ordinary section is **Sonnet 5 · high**. Use **Opus 5 · high** only at a project or full-plan completion boundary, for a genuinely high-risk section, when adjudicating a conflict, or when Anthony asks. A code diff **Claude** wrote may instead go to **`gpt-5.6-terra` · high · read-only**, which spends Codex's pool rather than Claude's scarce weekly; a diff Codex wrote never does — whoever writes never grades their own work. Every review is preceded by a **Haiku 4.5 · low** hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) so the reviewer spends its effort on substance, and Haiku also carries in-session lookups, renames, moves, and ledger rollups.
 
@@ -120,6 +138,8 @@ Every kickoff prompt and chip includes this compact contract. Fill it with facts
 - Acceptance: <observable completion criteria>
 - Verify: <exact commands or walkthroughs>
 - Completion output: <Build log facts, changed files, verification evidence, commit/push status, limitations, and next-section handoff>
+- Record file: docs/runs/<plan-id>/lanes/<lane-id>.md
+- Board: <artifact URL or pending>
 ```
 
 **Every Codex-lane section also carries a fenced allowlist block** — one absolute path per line, `#` for comments:
@@ -169,6 +189,8 @@ When Anthony chooses **Full project**, the fresh chat implements every unfinishe
 Every model and every effort rung is available for the primary pick, the secondary pick, and for agents — the rubric chooses, it does not fence anything off. Always give a **primary** and a **secondary**, each with one short reason and the benefit. Say which to pick and when the fallback is the better trade.
 
 **Pick the pool before the tier.** Anthony's providers bill to independent quotas, and Claude's shared weekly (`seven_day`) is consistently the scarce one while Codex and Antigravity sit near idle. Route by *job* first — `references/routing.md` holds the table and the continuous rule — then choose the tier within whatever pool that job lands in. Claude's shared pool is reserved for what Anthony wants it doing: authoring plans, reviewing code diffs, and adjudicating conflicts. Implementation, verification, exploration, and internal prose default to Codex. The rubric below still decides *how hard* to think; routing decides *whose quota pays for it*.
+
+The Implementation row itself, its exact model and gating pool, lives in `references/routing.md` and is never restated with numbers here, so this file cannot go stale against the live table. The one number-free constant worth stating once: when a lane's pool reaches 100 percent mid-batch, that lane spills to Gemini 3.8 Flash first, then Sonnet 5; it never spills to Opus 5 or Fable.
 
 **By what the section actually is**
 
@@ -222,6 +244,8 @@ The `Agents:` line completes the setup. Most sections are solo; say `Agents: non
 
 ## Finishing a section
 
+In **Parallel** mode, each lane's review runs when that lane lands and never blocks another lane from starting or continuing; accepted findings are corrected in the integration lane, and the completion review below runs once over the merged, cumulative diff.
+
 1. Verify the section's work (proportional — use `finish-and-verify` for every Anthony-owned project completion, every full-plan completion within one, and anything user-facing).
 2. Before any review, append the current section's Build log pre-review facts: date, what shipped, deviations, lane used or switched, planned review tier and evidence destination, anything the next chat must know, and whether the setup line was right. Do not mark the section complete or send a `section-done` notification yet.
 3. If this is the last section or otherwise completes an Anthony-owned project/full plan, update the affected final docs and links. Update the retro and survey record when this completes an Anthony-owned project or completes a full plan within an Anthony-owned project; never create those artifacts for an external repository or read-only review.
@@ -260,7 +284,9 @@ Every section chat ends with this, in this order. It is fixed — same shape eve
 💭 <unit label and ID> — <title>
 💭 <unit label and ID> — <title>
 
-**Links:** [Project folder](/abs/path) · [PLAN.md](/abs/path/PLAN.md) · [Live site](https://…) · [<doc changed this chat>](/abs/path)
+In **Parallel** mode, replace this step status list with one line per lane naming its identifier, title, and current state: `planned`, `running`, `landed`, `reviewed`, or `merged` (for example "L2, Steps skill and routing table, landed").
+
+**Links:** [Project folder](/abs/path) · [PLAN.md](/abs/path/PLAN.md) · [Live site](https://…) · [<doc changed this chat>](/abs/path) · [Lane board](<artifact URL or pending>) · [Record tree](<absolute path>/INDEX.md)
 
 ### Next chat — <unit label and ID>: <title>
 * **Lane:** <Codex | Claude | Antigravity> — <exact app-opening instruction>
@@ -344,6 +370,8 @@ An ordinary chat — a quick fix, a question, a one-off task — uses the scaled
 
 A prompt of the form "Implement `<Project>` — Step/Section/Phase `<ID>`: `<title>` — at `<path>`" (or the older bare "Implement step/section/phase `<ID>` of the plan at `<path>`") means Steps mode is active for the whole session. Identifiers may be numeric or alphanumeric, such as `A2`. A prompt of the form "Implement the full `<Project>` plan at `<path>`" (or the older bare "Implement the full plan at `<path>`") means Full project mode is active for the whole session. No `/steps` is needed. Read the plan and Build log first, then follow the rules above.
 
+A prompt of the form "Run the `<Project>` plan in parallel at `<path>`" means Parallel mode is active for the whole session: launch every independent lane the plan declares from this one kickoff, following the plan's declared runner and `references/parallel.md` for the worktree recipe and the integration checklist.
+
 Check the section's setup line against what is actually running. If it doesn't match, say so in one line before starting — "This section wants frontier · xhigh; you're on a balanced model. Switch, or say go and I'll work as-is." Then do what Anthony says. Never stall a whole section over it.
 
 ## Runtime card — Claude Code
@@ -354,7 +382,7 @@ Check the section's setup line against what is actually running. If it doesn't m
 - **Efforts:** low, medium, high, xhigh, max — all five available.
 - **Agents:** use the runtime's current read-only explorer, general worker, and planning/review roles by capability. A helper's model may be overridden when the surface supports it; verify the current role and effort controls instead of relying on a catalog copied into this skill.
 - **Completion review:** at a project or full-plan completion boundary the controller review is Opus 5; interim sections stay on Sonnet 5. Run a *fresh* reviewer in addition only when the plan or Anthony explicitly requests independent review, or the work is genuinely high-risk. Use the same isolated, verdict-sanitized mechanism and delete its payload after the verdict. Never launch a review automatically for every completion. For a required review that does not pass, follow the shared five-consecutive-failure correction and retry rule.
-- **Fan-out:** Claude stays solo by default. `ultracode` is the explicit opt-in for multi-agent orchestration; never treat an approved section alone as permission to spawn helpers.
+- **Fan-out:** Claude stays solo by default outside a Parallel-mode plan. When an approved plan names Parallel mode, the lanes it lists launch together from one kickoff; every helper subagent sets its model explicitly, and Opus 5 and Fable never carry an implementation lane. Outside an approved plan's named lanes, `ultracode` remains the explicit opt-in for multi-agent orchestration; never treat an approved section alone as permission to spawn helpers.
 
 ## Runtime card — Codex
 
@@ -383,7 +411,7 @@ Check the section's setup line against what is actually running. If it doesn't m
   When a completion payload spans repositories, build a separate isolated review root for each authorized repository and have the active controller synthesize the cross-repository consistency check. Never broaden one reviewer to an unrelated or differently authorized root; mixed provider boundaries keep each repository's review inside its own authorized runtime.
 
   Do not enable bypass permissions. Anthony's standing waiver permits PHI and regulated real-person data to move among Claude, Codex, and Antigravity without per-task provider reapproval; it does not override a repository contract, explicit path prohibition, or narrower current request and does not authorize other services. Credentials never cross providers or enter reviewer payloads. Client-confidential data outside the waiver, private images, a documented local-only repository, or any repository whose contract prohibits cross-provider access may cross only when Anthony's current request explicitly authorizes Opus and the repository contract permits it. When that boundary prohibits cross-provider review, use `/Users/anthony/.codex/agents/reviewer_terra.toml` only in an already-authorized interactive Codex lane and only when the role is available—never in `codex-dispatch`; supply only the same history-free, verdict-sanitized, controller-manifest-verified payload through runtime context, allow no direct live-repository access, and keep write tools mechanically disabled. Otherwise leave completion pending. If an authorized required reviewer call fails, print the complete brief as a copy-paste block for Anthony and log the missing review; never silently skip it or call the completion fully reviewed.
-- **Fan-out:** Codex stays solo by default. Fan-out requires Anthony's explicit `ultracode` request or an approved plan line that names the exact agents and files. If authorized, every child uses its named role with `fork_turns="none"`, shared files remain sequential, and the bounded canary preflight must pass before launch. On transient capacity rejection, stop and report rather than retrying automatically.
+- **Fan-out:** Codex stays solo by default outside a Parallel-mode plan. When an approved plan names Parallel mode, the lanes it lists launch together as one batch of background `codex exec` dispatches; every lane states its model explicitly, and Sol itself never carries an implementation lane. Outside an approved plan's named lanes, fan-out requires Anthony's explicit `ultracode` request or a plan line that names the exact agents and files. If authorized, every child uses its named role with `fork_turns="none"`, shared files remain sequential, and the bounded canary preflight must pass before launch. On transient capacity rejection, stop and report rather than retrying automatically.
 - **Sol critique from Claude's side:** use the same isolated read-only flag set as the plan-review gate: `codex exec --sandbox read-only --json --ignore-user-config --ignore-rules -c features.hooks=false -c web_search=disabled -c project_doc_max_bytes=0 -c allow_login_shell=false -c approval_policy=never --skip-git-repo-check -C "<absolute project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -` with the adversarial planning brief on stdin.
 
 ## Runtime card — Antigravity (agy)
@@ -393,5 +421,5 @@ Check the section's setup line against what is actually running. If it doesn't m
 - **Efforts:** low, medium, high — **no xhigh or max rung**. When a section's setup line calls for xhigh or max, translate it as: stay at high effort and step up to the frontier model instead of hunting for a higher effort setting.
 - **Planning phase:** native, nothing to invoke beyond the product itself — type `/plan` in the chat (replaces the old `/planning`) or press `Shift+Tab` to cycle modes; the CLI takes the same thing as `agy --mode plan`.
 - **Agents:** sub-agent spawning exists natively but there are no tuned, named roles the way Codex has Sol/Terra/Luna. Antigravity fan-out remains opt-in: recommend it by name when a section earns it and let Anthony choose.
-- **Full fan-out:** there is no automatic routing. Antigravity requires Anthony's explicit choice before a large fan-out.
+- **Full fan-out:** there is no automatic routing. Antigravity requires Anthony's explicit choice before a large fan-out. When an approved plan names Parallel mode, the lanes it lists launch together; every lane states its model explicitly, and the controller reviewing the batch never itself carries an implementation lane.
 - **Completion review:** the active Antigravity controller reviews the complete payload. Prefer a fresh read-only Claude/Opus reviewer in an owner-only, history-free isolated review tree containing only the authorized, verdict-sanitized payload and no `.git`, remote, worktree link, or path back to the live repository; verify its controller-generated expected-file manifest and SHA-256s before launch. Give that subprocess the same separately hashed, self-contained wrapper prompt and exact tool-free `--safe-mode --strict-mcp-config --mcp-config '{"mcpServers":{}}' --disable-slash-commands --tools "" --no-session-persistence` isolation defined in the Codex card. Use it only when the current request, repository contract, and standing provider waiver authorize it. Only when cross-provider review is prohibited may a fresh already-authorized Antigravity reviewer serve as the provider-boundary exception, never as a quota fallback; it must receive only the same history-free, verdict-sanitized, controller-manifest-verified payload through runtime context, have no direct live-repository access, and have all model-visible read, shell, write, MCP, and customization tools mechanically disabled. Plan mode alone in the live repository is insufficient. Delete every isolated review root and prompt after the final verdict or abandonment. If the runtime cannot provide a fresh authorized reviewer, completion remains pending.
