@@ -134,6 +134,8 @@ Every kickoff prompt and chip includes this compact contract. Fill it with facts
 
 Every plan in every mode keeps a record tree at `docs/runs/<plan-id>/` (or `~/Projects/docs/runs/<plan-id>/` for a cross-project plan), not only a Parallel-mode one. In Parallel mode the lane id names each lane's own file under `lanes/`. In Steps and Full project mode the lane id is the section id instead, so a section's file is named the same way, for example `lanes/S2.md` or `lanes/A2.md`; the board is generated from the same tree the same way, and the Board line below may simply read "pending" until a board has actually been published for that plan.
 
+Two scripts build and render that tree: `bash /Users/anthony/.claude/scripts/new-run-tree.sh <project-docs-dir> <plan-id> <absolute plan path>` creates it, reading the plan's `### Lane N:`, Section, Step, and Phase headers to list every unit; `node /Users/anthony/.claude/scripts/lane-board.mjs <run-tree-dir> <out.html>` renders the board fragment the coordinator publishes with the Artifact tool, and `node /Users/anthony/.claude/scripts/lane-board.mjs --check` self-tests it.
+
 ```markdown
 ## Execution envelope
 - Project / unit: <plan H1> — <unit label, ID, and title>
