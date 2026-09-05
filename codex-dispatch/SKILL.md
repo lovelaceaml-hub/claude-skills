@@ -377,9 +377,13 @@ turn, one dispatch per lane, each pointed at its own worktree.
    dispatch result: the work order summary, the runner's one-line JSON
    summary, the full `--last-message` text, and the diff-vs-allowlist
    result, before it goes on to review the diff against that lane's
-   allowlist. A Claude helper subagent working the same lane (not a Luna
-   dispatch) has no such sandbox boundary and may still write its own
-   lane file directly.
+   allowlist. Before writing any of that dispatch output into the record
+   tree, the coordinator strips credentials, tokens, private keys, ntfy
+   topics, and any content the repository contract keeps out of Git, the
+   same sanitization duty that already applies to reviewer payloads. A
+   Claude helper subagent working the same lane (not a Luna dispatch) has
+   no such sandbox boundary and may still write its own lane file
+   directly.
 6. **The coordinator merges.** Reviewing and merging each lane's worktree
    branch back into the shared repository, and resolving any overlap
    between lanes, stays with the coordinator; it never happens inside a
@@ -481,12 +485,16 @@ When Codex's `primary` window is at 100 percent (read `providers.codex`
 in `/Users/anthony/Projects/ai-usage-dashboard/data/status.json` and find
 the entry inside its `windows` array keyed `primary`; a `utilization` of
 100 there means that pool is full), a lane whose dispatch cannot start, or
-stalls mid-batch, is re-issued to Gemini 3.8 Flash through Antigravity's
-CLI, `agy`, run non-interactively in that same lane's worktree. If Gemini
-also fails or is unavailable, fall back to a Sonnet 5 helper subagent
-working in that same worktree instead of waiting on Codex. Record the
-spill (which pool was full, which alternate ran, and the result) in that
-lane's file in the record tree.
+stalls mid-batch, spills through one fixed chain, stated once here and
+nowhere else in this skill: first to Gemini 3.8 Flash through
+Antigravity's CLI, `agy`, run non-interactively in that same lane's
+worktree; if Gemini also refuses or is unavailable, to a Sonnet 5 helper
+subagent working in that same worktree instead of waiting on Codex; only
+once Sonnet 5 also refuses is the lane recorded `blocked`, with the reset
+time read from `status.json` given to Anthony instead of a guess. Never
+Opus 5 or Fable at any rung of this chain. Record the spill, which pool
+was full, which alternate ran or that both refused, and the result, in
+that lane's file in the record tree.
 
 **Spill trigger, defined:** the coordinator decides a spill, never the
 child process.
@@ -498,10 +506,11 @@ child process.
    file or `--events` JSONL carries a usage limit or quota message is a
    spill trigger for that one lane only, not the whole batch; the other
    lanes already running are left alone.
-When Gemini also refuses (auth failure, its own quota, or a repeated
-error), the lane is recorded `blocked`, not silently dropped, and Anthony
-is told the reset time read from `status.json` rather than being asked to
-guess.
+Either trigger runs the same fixed chain stated above: Gemini first, then
+Sonnet 5 if Gemini refuses (auth failure, its own quota, or a repeated
+error), and the lane is recorded `blocked` only once Sonnet 5 also
+refuses, never silently dropped and never skipped straight to `blocked`
+after Gemini alone.
 
 **agy carries none of the `codex exec` isolation flag set.** There is no
 equivalent of `--ignore-user-config`, `--ignore-rules`,
