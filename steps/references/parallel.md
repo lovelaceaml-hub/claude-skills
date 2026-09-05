@@ -1,0 +1,187 @@
+# Parallel mode reference
+
+The worktree recipe, the integration lane checklist, the record tree layout, and the lane
+vocabulary that `steps/SKILL.md` points to whenever a plan runs in Parallel mode.
+
+## The worktree recipe
+
+Every concurrent writer gets its own worktree so no two lanes touch the same files at once.
+
+For a bare project (no Claude session working directory inside the target repo), the
+coordinator creates the worktree with git directly:
+
+```bash
+git worktree add /Users/anthony/.claude/worktrees/<plan-id>/<lane-id> \
+  -b lane/<plan-id>/<lane-id> <baseline commit>
+```
+
+This is exactly what this run used: baselines `eeeb9170d8801a55c42c5de6240f7bbb5bc576fe`
+(claude-config) and `e1a33ad204189f10cbda4f3465a63a7cc528a5e7` (claude-skills), with worktrees
+created under `/Users/anthony/.claude/worktrees/2026-09-04-speed-first-parallel/` for lanes
+L1 through L4.
+
+For Claude helpers, the Agent tool's `isolation: "worktree"` option does the same thing
+automatically, but only when the launching session's own working directory is inside the
+target repository. When it is not (for example, a coordinator session with no project
+folder set), fall back to the git recipe above and pass the resulting absolute worktree
+path to the helper as its working directory.
+
+## Integration lane checklist
+
+The integration lane runs last, after every other lane in the batch has landed (or is
+recorded as blocked with a stated reason). It owns:
+
+1. **Merge order.** Merge each lane worktree back to the target branch one at a time, in
+   an order that respects `depends_on`. Because lanes own disjoint absolute paths, expect
+   no conflicts; if one appears anyway, the owning lane's rules from its own work order win,
+   never the integration lane's own judgment.
+2. **Conflict ownership.** A conflict inside a lane's owned files is resolved using that
+   lane's declared setup line and acceptance criteria, not a fresh decision made at
+   integration time. A conflict that spans two lanes' owned files is a planning gap, and
+   goes to Anthony as a question rather than being resolved silently.
+3. **Deploy.** Run the deploy steps the plan names, after merge and after the completion
+   review passes.
+4. **Board republish.** Regenerate and republish the lane board artifact from the record
+   tree so it reflects every lane's final state.
+5. **Record files.** Confirm every lane's file under `lanes/` carries a final `state`, a
+   filled `## Result` section, and an `updated` timestamp; append the integration lane's own
+   ruling on any Lane 0 (or other read-only attacker) findings into `decisions/`.
+6. **Cleanup.** Remove each merged lane's worktree (`git worktree remove <path>`) and its
+   branch once the merge and push are confirmed, unless Anthony asked to keep one for
+   further inspection.
+
+## Record tree layout
+
+Every plan run keeps a record tree at `docs/runs/<plan-id>/` (or
+`~/Projects/docs/runs/<plan-id>/` for a cross-project plan):
+
+```
+docs/runs/<plan-id>/
+  INDEX.md
+  lanes/
+    L0.md
+    L1.md
+    ...
+  research/
+  decisions/
+  logs/
+  board/
+```
+
+- `INDEX.md`: the plan file link, the baseline table, the lane table, and the artifact
+  links (rule diagram, lane board).
+- `lanes/`: one file per lane, front matter plus a work order, a result, and a review
+  section.
+- `research/`: attacker output and critique briefs.
+- `decisions/`: the decisions log and integration rulings.
+- `logs/`: one file per coordinator event.
+- `board/`: the rule diagram page and the generated lane board.
+
+Each lane file's front matter carries these fields, matching
+`docs/runs/2026-09-04-speed-first-parallel/lanes/L1.md`:
+
+```yaml
+---
+lane: L2
+title: Steps skill and routing table
+state: running
+model: sonnet-5
+runner: coordinator
+worktree: /Users/anthony/.claude/worktrees/2026-09-04-speed-first-parallel/L2
+review: fable then opus-5 at L6
+depends_on: none
+updated: 2026-09-05T02:35Z
+---
+```
+
+## Lane file authority
+
+The YAML front matter in `lanes/<id>.md` is the single source of truth for a lane's
+state. The machine-readable HTML comment blocks in `INDEX.md` are a mirror, written only
+by the coordinator from that front matter; the `INDEX.md` table is for humans reading the
+run at a glance, not a second source of truth. A value that contains spaces may be double
+quoted (for example `review: "fable then opus-5 at L6"`).
+
+Ownership follows the same split: each lane owns only its own `lanes/<id>.md` file. Only
+the coordinator writes `INDEX.md` and the files under `logs/`. A lane that produces files
+elsewhere in the run tree, such as a rule diagram or a generated board, owns a named
+subfolder for that output (for example `board/`) rather than writing loose files at the
+tree's root.
+
+## Lane state vocabulary
+
+A lane's `state` field is always one of:
+
+`planned`, `running`, `landed`, `reviewed`, `merged`, `deployed`, `blocked`.
+
+`blocked` names a lane waiting on a dependency or on an answer from Anthony; record the
+reason in the lane file so the board can show it.
+
+### The blocked state
+
+A blocked lane records both the blocker and the open question in its own lane file. A
+blocked lane does not stop any independent lane, that is, one that does not depend on it,
+from continuing. It is listed under "What I need from you" in the closing block so
+Anthony sees it without hunting for it. The integration lane never runs while any lane it
+depends on is still blocked.
+
+## The machine-readable lane block
+
+Every `INDEX.md` also carries one HTML comment per lane, in exactly this shape, so a
+generator can parse lane state without reading every front matter block:
+
+```
+<!-- lane: L2 state: reviewed model: sonnet-5 worktree: /abs/path review: opus-5 updated: 2026-09-04T18:20Z -->
+```
+
+Keep the field order and spacing identical across lanes; a generator that reads this
+format does so with a fixed pattern, not free text parsing.
+
+## Spill rule
+
+When a lane's pool reaches 100 percent mid-batch, it spills to Gemini 3.8 Flash first,
+then Sonnet 5. It never spills to Opus 5 or Fable, because those are reserved for plan
+authoring, review, and adjudication. Log the spill in the lane's own file and in
+`logs/`, and keep the batch moving rather than stalling on the reset.
+
+A plan may name a different writer for each lane (Anthony's decision C3); the spill order
+above applies whenever that lane's chosen pool refuses, whatever the lane's normal model
+was. This run used Sonnet 5 helpers for every writing lane, by Anthony's decision F, while
+Codex `primary` sat at 100 percent, so no lane in it needed to spill.
+
+### Spill triggers
+
+Two triggers cause a spill, and both are defined so a lane never guesses:
+
+1. **Preflight.** Immediately before launching each lane, the coordinator reads
+   `/Users/anthony/Projects/ai-usage-dashboard/data/status.json` and routes that lane by
+   the continuous rule in `references/routing.md`. Unknown is not headroom; an unknown
+   window is treated the same as a full one.
+2. **Mid-run.** A dispatch that exits non zero, where its last message or its events file
+   names a usage limit, is a spill trigger for that one lane only. It never spills a lane
+   that has not actually hit the limit just because another lane did.
+
+The coordinator decides the spill and records it in the lane's own file; a dispatched
+child never decides this for itself. When the alternate pool (Gemini) also refuses, the
+lane stops, is recorded `blocked`, and the closing block gives Anthony the reset time
+rather than guessing at a third fallback.
+
+## Runner choice
+
+Every Parallel-mode plan states one plan-level `Runner: coordinator | fresh-chats` line:
+
+- **coordinator**: one chat launches every lane in the background, reads each lane's
+  result when it lands, and runs the integration lane itself at the end.
+- **fresh-chats**: Anthony opens one fresh chat per lane himself, using each lane's own
+  kickoff prompt, and a final fresh chat runs the integration lane once every other lane's
+  record file shows `landed` or later.
+
+Both runners keep one writer per worktree and an integration lane that always runs last.
+
+## Bootstrap fallback
+
+A chat that receives the Parallel trigger phrase before this file, or the rest of this
+skill's Parallel mode text, has propagated to it yet should not stall. Read the plan's
+Lanes section directly and treat the run as Full project mode with its independent
+lanes executed concurrently: launch every lane that has no unmet dependency, keep one
+writer per worktree, and still run the integration lane last.
