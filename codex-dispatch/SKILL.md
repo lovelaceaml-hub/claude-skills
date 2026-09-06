@@ -565,19 +565,25 @@ Verified against real CLI output on 2026-09-04, `agy --help` and
 
 **agy headless permission gate.** `agy --print` (headless mode) auto-denies any
 tool call that needs a permission it cannot prompt for, so an unprepared spill
-attempt fails in seconds rather than doing the work. Before launching any agy
-lane, check whether Anthony has answered the plan's agy-permissions decision
-and whether `~/.gemini/settings.json` already carries the needed
-`permissions.allow` rules. If either check comes back no, do not attempt agy
-at all: go straight to the Sonnet 5 spill and record that the gate was unmet,
-not that agy failed.
+attempt fails in seconds rather than doing the work. The rules that make a
+lane run live in the global file `~/.gemini/antigravity-cli/settings.json`
+under `permissions.allow` (project-level settings files are not honored):
+read and write scoped to `/Users/anthony/.claude/worktrees/**` plus a short
+command list. Anthony chose that scoped form on 2026-09-06; the exact proven
+entries are recorded in the wave 2 Lane 5 record file under
+`/Users/anthony/Projects/docs/runs/2026-09-06-lane-planner-wave2/`. Before
+launching any agy lane, confirm those entries are still present. If they are
+not, do not attempt agy at all: go straight to the Sonnet 5 spill and record
+that the gate was unmet, not that agy failed. Reads outside the worktree are
+not covered by glob rules in practice, so every compiled work order must point
+each read at the worktree copy and forbid reading elsewhere.
 
 Run from inside the lane's own worktree:
 ```
 cd "<worktree path, e.g. /Users/anthony/.claude/worktrees/<plan-id>/<lane-id>>" && agy \
   --print "$(cat "<absolute path to this lane's compiled work order>.md")" \
+  --add-dir "<that same worktree path>" \
   --mode accept-edits \
-  --sandbox \
   --model gemini-3.8-flash-high \
   --effort high \
   --print-timeout 45m \
@@ -585,9 +591,12 @@ cd "<worktree path, e.g. /Users/anthony/.claude/worktrees/<plan-id>/<lane-id>>" 
   --output-format text
 ```
 
-`--sandbox` turns on the CLI's own terminal restrictions; it does not
-replace worktree isolation, so still confirm the work order's file
-allowlist stays inside that worktree. Never point `--print` or `--prompt`
+`--add-dir` is what makes agy treat the worktree as its workspace; without
+it the run writes into agy's own scratch folder. `--sandbox` is not used: it
+demands a separate "unsandboxed" permission that has never been researched,
+and the bypass-all-permissions flag is never used either. The run is bounded
+by the scoped allow-rules plus the coordinator's diff review, so still confirm
+the work order's file allowlist stays inside that worktree. Never point `--print` or `--prompt`
 at anything other than the lane's own compiled work order, and never run
 `agy` with a real prompt for any purpose other than carrying out a spilled
 lane's actual work order.

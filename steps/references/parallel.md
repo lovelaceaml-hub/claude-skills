@@ -85,6 +85,8 @@ Two scripts build and render this tree. `bash /Users/anthony/.claude/scripts/new
 
 Two more scripts carry out the coordinator's ongoing duties over that same tree. `node /Users/anthony/.claude/scripts/lane-record.mjs <run-tree> set <lane-id> key=value [key=value ...]` rewrites a lane's named front matter keys, bumps `updated`, and mirrors the same keys into the `INDEX.md` table row and comment line; `... log <lane-id> "<title>" [--body-file <path>]` appends a `logs/<UTC stamp>-<lane-id>-<slug>.md` entry; `... board [<out.html>]` runs `lane-board.mjs` and prints the output path. `node /Users/anthony/.claude/scripts/compile-lane-orders.mjs <plan-path> <run-tree>` splits the plan by its heading structure and writes each lane's `orders/L<N>.md` work order. Both scripts have `--check` self-tests against fixtures under `/Users/anthony/.claude/scripts/fixtures/`.
 
+The hard rules and completion output shape that every work order restates live in one place, `references/helper-preamble.md`, rather than being copied by hand into each order. `compile-lane-orders.mjs` reads and embeds that file's text into the preamble of every `orders/L<N>.md` it writes whenever the file exists, a wave 2 change; the Lane Planner generator is a browser module and cannot read files at all, so it carries the same text as an exported constant instead, kept in sync with this file by hand.
+
 The same tree serves Steps and Full project runs too, not only Parallel ones: a Steps or
 Full project run uses its plan's section id as the lane id, so its files land at, for
 example, `lanes/SA2.md` for Section A2, `lanes/STA2.md` for Step A2, or `lanes/PA.md` for
