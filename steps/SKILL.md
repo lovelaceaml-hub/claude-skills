@@ -192,6 +192,10 @@ If there are no material findings, say so and name what you actually checked.
 Do not report style nits.
 ```
 
+**Material**, for "no material findings" above and for every completion review: a defect that would corrupt or lose a file, expose data, mislead the user into a wrong write, break a documented journey, or fail an accessibility or contrast requirement on a journey the user takes. List a non-material note; do not count it as a finding.
+
+**Behavior tests, not source-text regexes.** Every helper writes behavior tests for anything it changes: render the module, call the function, drive the DOM in plain Node without jsdom where possible, or assert on server responses. A regex over the source text is not a test. Existing regex tests may stay.
+
 Give the reviewer the request, execution envelope, complete diff, verification evidence, and only facts-only, verdict-stripped excerpts from the approved plan and Build log. Remove all prior reviewer verdicts and conclusions from every independent-review payload before launch, including reruns. Never tell the reviewer what verdict to reach. A required reviewer failure is not a pass: log it and print the full review brief as a copy-paste fallback.
 
 ## Cross-runtime takeover
@@ -268,7 +272,7 @@ The `Agents:` line completes the setup. Most sections are solo; say `Agents: non
 
 ## Finishing a section
 
-In **Parallel** mode, each lane's review runs when that lane lands and never blocks another lane from starting or continuing; accepted findings are corrected in the integration lane, and the completion review below runs once over the merged, cumulative diff.
+In **Parallel** mode, each lane gets a Sonnet 5 · high read-only review with the full reviewer rubric above on landing, not only the coordinator's own read. That review runs when the lane lands and never blocks another lane from starting or continuing; accepted findings are corrected in that lane's own worktree before merge, and the completion review below runs once over the merged, cumulative diff.
 
 1. Verify the section's work (proportional — use `finish-and-verify` for every Anthony-owned project completion, every full-plan completion within one, and anything user-facing).
 2. Before any review, append the current section's Build log pre-review facts: date, what shipped, deviations, lane used or switched, planned review tier and evidence destination, anything the next chat must know, and whether the setup line was right. Do not mark the section complete or send a `section-done` notification yet.

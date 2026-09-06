@@ -563,6 +563,15 @@ Verified against real CLI output on 2026-09-04, `agy --help` and
   prompt, so the command below uses the prompt-argument form instead and
   says so here.
 
+**agy headless permission gate.** `agy --print` (headless mode) auto-denies any
+tool call that needs a permission it cannot prompt for, so an unprepared spill
+attempt fails in seconds rather than doing the work. Before launching any agy
+lane, check whether Anthony has answered the plan's agy-permissions decision
+and whether `~/.gemini/settings.json` already carries the needed
+`permissions.allow` rules. If either check comes back no, do not attempt agy
+at all: go straight to the Sonnet 5 spill and record that the gate was unmet,
+not that agy failed.
+
 Run from inside the lane's own worktree:
 ```
 cd "<worktree path, e.g. /Users/anthony/.claude/worktrees/<plan-id>/<lane-id>>" && agy \
@@ -582,6 +591,10 @@ allowlist stays inside that worktree. Never point `--print` or `--prompt`
 at anything other than the lane's own compiled work order, and never run
 `agy` with a real prompt for any purpose other than carrying out a spilled
 lane's actual work order.
+
+This command runs outside `dispatch.mjs`, so its detached-spawn handling does
+not apply here. To background it, the coordinator detaches it itself with
+plain `nohup agy ... &`; macOS has no `setsid`, so never reach for that.
 
 **Kept from single-lane dispatch, unchanged:** irreversible actions
 (deploys, git pushes, deletions, anything outside the repo) never get

@@ -83,6 +83,8 @@ docs/runs/<plan-id>/
 
 Two scripts build and render this tree. `bash /Users/anthony/.claude/scripts/new-run-tree.sh <project-docs-dir> <plan-id> <absolute plan path>` creates the folders and the `INDEX.md` seed; it reads the plan file's `### Lane N:`, Section, Step, and Phase headers to list every unit. `node /Users/anthony/.claude/scripts/lane-board.mjs <run-tree-dir> <out.html>` renders the board fragment the coordinator publishes with the Artifact tool; `node /Users/anthony/.claude/scripts/lane-board.mjs --check` self-tests the generator against its fixture.
 
+Two more scripts carry out the coordinator's ongoing duties over that same tree. `node /Users/anthony/.claude/scripts/lane-record.mjs <run-tree> set <lane-id> key=value [key=value ...]` rewrites a lane's named front matter keys, bumps `updated`, and mirrors the same keys into the `INDEX.md` table row and comment line; `... log <lane-id> "<title>" [--body-file <path>]` appends a `logs/<UTC stamp>-<lane-id>-<slug>.md` entry; `... board [<out.html>]` runs `lane-board.mjs` and prints the output path. `node /Users/anthony/.claude/scripts/compile-lane-orders.mjs <plan-path> <run-tree>` splits the plan by its heading structure and writes each lane's `orders/L<N>.md` work order. Both scripts have `--check` self-tests against fixtures under `/Users/anthony/.claude/scripts/fixtures/`.
+
 The same tree serves Steps and Full project runs too, not only Parallel ones: a Steps or
 Full project run uses its plan's section id as the lane id, so its files land at, for
 example, `lanes/SA2.md` for Section A2, `lanes/STA2.md` for Step A2, or `lanes/PA.md` for
