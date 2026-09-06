@@ -571,8 +571,16 @@ under `permissions.allow` (project-level settings files are not honored):
 read and write scoped to `/Users/anthony/.claude/worktrees/**` plus a short
 command list. Anthony chose that scoped form on 2026-09-06; the exact proven
 entries are recorded in the wave 2 Lane 5 record file under
-`/Users/anthony/Projects/docs/runs/2026-09-06-lane-planner-wave2/`. Before
-launching any agy lane, confirm those entries are still present. If they are
+`/Users/anthony/Projects/docs/runs/2026-09-06-lane-planner-wave2/research/L5/`.
+As proven there, `permissions.allow` holds exactly these entries:
+`read_file(/Users/anthony/.claude/worktrees/**)`,
+`write_file(/Users/anthony/.claude/worktrees/**)`, `command(ls)`,
+`command(cat)`, `command(pwd)`, `command(find)`, `command(grep)`,
+`command(node)`, `command(npm)`, `command(git status)`, and
+`command(git diff)`. Command rules match the whole command string exactly, so
+`command(git diff)` does not cover `git diff main` and `command(node)` does
+not cover `node --test <file>`. Before launching any agy lane, confirm those
+entries are still present. If they are
 not, do not attempt agy at all: go straight to the Sonnet 5 spill and record
 that the gate was unmet, not that agy failed. Reads outside the worktree are
 not covered by glob rules in practice, so every compiled work order must point
