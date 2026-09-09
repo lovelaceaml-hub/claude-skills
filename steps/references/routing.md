@@ -104,6 +104,8 @@ Independent units can run concurrently across pools. Parallelism costs the **sam
 - **One writer per worktree, always.** Use a worktree, staging repo, fresh clone, or scratch repo per concurrent writer.
 - **No concurrency cap.** A plan launches every independent lane it declares in one batch; the few lanes that must wait on another say so in the plan and start only once their dependency lands.
 - **Spill order:** when a lane's pool reaches 100 percent mid-batch, it spills to Gemini 3.8 Flash first, then Sonnet 5, never to Opus 5 or Fable.
+- **Writer escalation, separate from spill (Anthony, 2026-09-08):** a full pool spills; a failing model escalates. Three unsuccessful attempts at the same unit on `gpt-5.6-luna` move that unit to `gpt-5.6-terra`, two more move it to `gpt-5.6-sol`, and only a Sol failure goes to Anthony. Terra and Sol are read-only reviewers by default, so a writing dispatch runs them `-s workspace-write` with a Luna-shaped work order; Claude still reviews the diff and no model grades what it wrote.
+- **Review budget (Anthony, 2026-09-08):** review only where it changes the outcome. A gate gets the review plus one confirmation round after corrections. After that it stays open only for data loss or corruption, a security or privacy defect, a regression against the baseline, or a broken documented user journey; every other finding becomes a named follow-up lane and the plan closes. Deferring to a follow-up lane is allowed; dropping a finding silently is not.
 - **Reviews are non-blocking.** Each lane's review runs when that lane lands and never holds up another lane; findings are corrected in the integration lane before the completion review.
 
 ## Timing

@@ -754,10 +754,30 @@ follow-up — this is the same attempt continuing, not a retry, so it does not
 consume one of the five unsuccessful review results in the escalation ladder below.
 
 **Escalation ladder:** initial attempt, then fresh correction attempts with new
-canaries after failed reviews. Continue automatically while meaningful progress
-continues. Ask Anthony only after five consecutive unsuccessful review results,
-or earlier when only he can answer or new authority is required. Never run a
-review loop into a quota window.
+canaries after failed reviews. Two ladders run at once and they are separate.
+
+*The writer ladder, for repeated failure at the same unit.* Three unsuccessful
+attempts on Luna move that unit to `gpt-5.6-terra`; two more unsuccessful
+attempts there move it to `gpt-5.6-sol`; only if Sol also fails does it go to
+Anthony. An attempt counts as unsuccessful when it fails its review, misses its
+canary, writes outside the allowlist, mutates git state, times out, or reports
+`blocked` on something that is not an Anthony-only decision. A `blocked` the
+coordinator can answer through `--resume` is the same attempt continuing and
+counts once, not twice. Reset the count when the unit lands clean. Terra and Sol
+are read-only reviewers by default, so when either one writes it is dispatched
+`-s workspace-write` with a Luna-shaped work order, and the review-direction
+rule holds unchanged: Claude reviews the diff, and the model that wrote the code
+never grades it. This ladder is about a model failing, not about a full pool;
+the quota spill chain (Gemini, then Sonnet 5) is a different mechanism and is
+unaffected.
+
+*The review ladder, for how many rounds a gate gets.* A gate gets the review and
+one confirmation round after its corrections land. After that the gate stays
+open only for a finding that is data loss or corruption, a security or privacy
+defect, a regression against the baseline, or a broken documented user journey;
+every other finding becomes a named follow-up lane and the plan closes. Deferring
+to a follow-up lane is not waiving a review; dropping a finding silently is, and
+that is never allowed. Never run a review loop into a quota window.
 
 **Stop and report immediately on rate-limit or quota errors.** Never retry
 into a limit — that just burns the reset window for nothing.
