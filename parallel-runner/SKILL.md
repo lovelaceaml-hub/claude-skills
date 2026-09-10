@@ -181,7 +181,8 @@ format does so with a fixed pattern, not free text parsing.
 ## Spill rule
 
 When a lane's pool reaches 100 percent mid-batch, it spills to Gemini 3.8 Flash first.
-If Gemini also refuses, it spills to Sonnet 5, run as a Claude helper subagent in the
+If Gemini also refuses, a mechanical job (the four Haiku rows in `steps/references/routing.md`)
+spills to Haiku 4.5 · low; anything else spills to Sonnet 5, run as a Claude helper subagent in the
 same worktree. Only if Sonnet 5 also refuses is the lane recorded `blocked`, with the
 reset time named in its own lane file. It never spills to Opus 5 or Fable at any step of
 this chain, because those are reserved for plan authoring, review, and adjudication. Log

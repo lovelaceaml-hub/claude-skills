@@ -35,14 +35,14 @@ Antigravity's Claude & GPT pool runs Claude-family models without touching Antho
 | Code-diff review, ordinary section | Sonnet 5 · high | `seven_day` | continue, see below |
 | Code-diff review, project/full-plan completion, high-risk, or explicitly requested | Opus 5 · high | `seven_day` | continue; state the cost |
 | Document / fact / completeness verification, and code diffs **Claude wrote** | `gpt-5.6-terra` · high, read-only | `primary` | Sonnet 5 |
-| Pre-review hygiene sweep, links, missing files, README quick links, Build-log and trailer format | Gemini 3.8 Flash (Low) | `gemini_bucket` | Haiku 4.5 · low |
+| Pre-review hygiene sweep, links, missing files, README quick links, Build-log and trailer format | Haiku 4.5 · low | `seven_day` | Gemini 3.8 Flash (Low) |
 | Codebase exploration, bulk sweeps | Gemini 3.8 Flash (High), read-only | `gemini_bucket` | `gpt-5.6-luna` · xhigh, read-only |
 | Internal project prose, Build logs, handoffs, changelogs | Gemini 3.8 Flash (High), workspace-write | `gemini_bucket` | `gpt-5.6-luna` · high |
-| Quick in-session lookup, link check, log hygiene | Gemini 3.8 Flash (Low) | `gemini_bucket` | Haiku 4.5 |
-| Bulk mechanical batch, renames, moves, row updates | Gemini 3.8 Flash (Low) | `gemini_bucket` | Spark, then Haiku 4.5 |
+| Quick in-session lookup, link check, log hygiene | Haiku 4.5 · low | `seven_day` | Gemini 3.8 Flash (Low) |
+| Bulk mechanical batch, renames, moves, row updates | Haiku 4.5 · low | `seven_day` | Gemini 3.8 Flash (Low), then Spark |
 | Adjudicate a flag or conflict | Opus 5 · xhigh | `seven_day` | continue |
 | **Multi-agent fan-out: investigators, verifiers, synthesis** | Gemini 3.8 Flash (High), read-only | `gemini_bucket` | `gpt-5.6-luna` · max, read-only via `codex-dispatch` |
-| Mechanical step inside a fan-out | Gemini 3.8 Flash (Low) | `gemini_bucket` | Haiku 4.5 · low |
+| Mechanical step inside a fan-out | Haiku 4.5 · low | `seven_day` | Gemini 3.8 Flash (Low) |
 
 **Gemini writes, Claude reviews. Anthony's instruction, 2026-09-03.** Exploration, internal prose, and every mechanical tier default to **Gemini 3.8 Flash** on Antigravity's `gemini_bucket`, which bills to neither the Claude nor the Codex subscription. Anthony confirmed 3.8 Flash is capable enough for implementation, not only exploration; it was released after this table last named 3.7 Flash. Claude keeps exactly four jobs: authoring a plan, reviewing a code diff, adjudicating a conflict, and coordinating. That split is deliberate rather than incidental, because it is also what the never-grade-your-own-work rule requires once Gemini is the writer. Use Gemini 3.1 Pro (High) instead of Flash when a section is genuinely architectural, and say why in the setup line.
 
@@ -103,7 +103,8 @@ Independent units can run concurrently across pools. Parallelism costs the **sam
 - **Prose people read stays single-family** to protect one voice, parallelized only across multiple writers of the same model with separate staging repos.
 - **One writer per worktree, always.** Use a worktree, staging repo, fresh clone, or scratch repo per concurrent writer.
 - **No concurrency cap.** A plan launches every independent lane it declares in one batch; the few lanes that must wait on another say so in the plan and start only once their dependency lands.
-- **Spill order:** when a lane's pool reaches 100 percent mid-batch, it spills to Gemini 3.8 Flash first, then Sonnet 5, never to Opus 5 or Fable.
+- **Spill order:** when a lane's pool reaches 100 percent mid-batch, it spills to Gemini 3.8 Flash first, then Haiku 4.5 · low if the job is one of the four mechanical rows above, then Sonnet 5, never to Opus 5 or Fable.
+- **Mechanical work is Haiku's by default. Anthony's instruction, 2026-09-10,** after the September ledger showed 2 Haiku rows against 74 Sonnet 5 rows while Antigravity was refusing calls: the four mechanical rows run on Haiku 4.5 · low first, Gemini 3.8 Flash (Low) is their alternate. Haiku never reviews code, never authors prose a person reads, never adjudicates. Record: /Users/anthony/Projects/docs/runs/2026-09-10-workflow-prune-2/decisions/2026-09-10T15-35Z-anthony-haiku-underused.md.
 - **Writer escalation, separate from spill (Anthony, 2026-09-08):** a full pool spills; a failing model escalates. Three unsuccessful attempts at the same unit on `gpt-5.6-luna` move that unit to `gpt-5.6-terra`, two more move it to `gpt-5.6-sol`, and only a Sol failure goes to Anthony. Terra and Sol are read-only reviewers by default, so a writing dispatch runs them `-s workspace-write` with a Luna-shaped work order; Claude still reviews the diff and no model grades what it wrote.
 - **Review budget (Anthony, 2026-09-08):** review only where it changes the outcome. A gate gets the review plus one confirmation round after corrections. After that it stays open only for data loss or corruption, a security or privacy defect, a regression against the baseline, or a broken documented user journey; every other finding becomes a named follow-up lane and the plan closes. Deferring to a follow-up lane is allowed; dropping a finding silently is not.
 - **Reviews are non-blocking.** Each lane's review runs when that lane lands and never holds up another lane; findings are corrected in the integration lane before the completion review.
