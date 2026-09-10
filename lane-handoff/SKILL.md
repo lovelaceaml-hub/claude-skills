@@ -1,0 +1,398 @@
+---
+name: lane-handoff
+description: >-
+  Compose the kickoff prompt and execution envelope for one lane or section,
+  and take over a lane from another runtime. Use when a plan unit is being
+  handed to a fresh chat, another runtime, or a subagent.
+---
+
+# Lane handoff
+
+The companion to `steps`: once a plan is locked and Anthony has chosen
+Parallel, Steps, or Full project, this skill builds the actual kickoff
+prompt, the execution envelope that bounds what the receiving chat may
+touch, and the rules for taking a lane over from another runtime. See
+`steps/SKILL.md` for the planning gate and the model/effort rubric that
+feed the setup line this skill packages, and `parallel-runner/SKILL.md` for
+the worktree recipe and integration checklist a Parallel-mode kickoff points
+at.
+
+## Kickoff prompts
+
+Once Anthony has answered the mandatory post-planning choice (`steps/SKILL.md`),
+give him the matching copy-paste prompt below and begin only when that
+prompt is used in a new chat. Every prompt names the project and, for Steps,
+the plan unit's own label, identifier, and title, pulled straight from the
+plan's H1 and that unit's header (see "Naming the chat" below), so the
+fresh chat's session title is never just "Step A2 implementation" or
+"Section 2 implementation":
+
+**Parallel**
+
+```text
+Run the <Project Name> plan in parallel at <full path to plan file>
+
+Read first: <full path to plan file> (including its Build log) and <absolute path to the plan's run tree>/INDEX.md
+```
+
+**Parallel, single lane** (fresh-chats runner: Anthony opens one fresh chat per lane
+himself, using this form for that one lane; the integration lane uses the same form,
+naming its own lane ID and title):
+
+```text
+Run the <Project Name> plan lane <lane ID>: <lane title> at <full path to plan file>
+
+Read first: <full path to plan file> (including its Build log) and <absolute path to the plan's run tree>/INDEX.md
+```
+
+**Steps**
+
+```text
+Implement <Project Name>, <Step|Section|Phase> <ID>: <unit title>, at <full path to plan file>
+
+Read first: <full path to plan file> (including its Build log) and <absolute path to the plan's run tree>/INDEX.md
+```
+
+**Full project**
+
+```text
+Implement the full <Project Name> plan at <full path to plan file>
+
+Read first: <full path to plan file> (including its Build log) and <absolute path to the plan's run tree>/INDEX.md
+```
+
+**Naming the chat.** Every fresh-chat kickoff and handoff prompt states the
+project and plan unit by name, never just a bare identifier, because the
+very first line of that prompt is what any session-naming feature has to
+work with. Preserve the label and identifier used by the plan: `Step A2`
+stays `Step A2`, `Section 4` stays `Section 4`, and `Phase 3` stays
+`Phase 3`. Take `<Project Name>` from the plan file's own H1 (drop any
+subtitle after a colon or dash) and the unit title from that unit's header
+(e.g. `## Step A2: Nothing lands on a blank page` becomes `Step A2: Nothing
+lands on a blank page`), both already exist in every plan, so this only
+means carrying text that's already there into the prompt. If the runtime
+you're in exposes a way to rename the current chat directly, use that same
+`<Project>, <unit label and ID>: <unit title>` phrasing; otherwise trust the
+kickoff sentence to carry the name through on its own.
+
+## Execution envelope
+
+Every kickoff prompt and chip includes this compact contract. Fill it with
+facts from the approved plan; never leave a receiving runtime to infer
+scope.
+
+Every plan in every mode keeps a record tree at `docs/runs/<plan-id>/` (or
+`~/Projects/docs/runs/<plan-id>/` for a cross-project plan), not only a
+Parallel-mode one. In Parallel mode the lane id names each lane's own file
+under `lanes/`. In Steps and Full project mode the lane id is the section id
+instead, so a section's file is named the same way, for example
+`lanes/SA2.md` for Section A2, `lanes/STA2.md` for Step A2, or `lanes/PA.md`
+for Phase A, matching what `new-run-tree.sh` actually produces; the board is
+generated from the same tree the same way, and the Board line below may
+simply read "pending" until a board has actually been published for that
+plan.
+
+Two scripts build and render that tree: `bash /Users/anthony/.claude/scripts/new-run-tree.sh <project-docs-dir> <plan-id> <absolute plan path>` creates it, reading the plan's `### Lane N:`, Section, Step, and Phase headers to list every unit; `node /Users/anthony/.claude/scripts/lane-board.mjs <run-tree-dir> <out.html>` renders the board fragment the coordinator publishes with the Artifact tool, and `node /Users/anthony/.claude/scripts/lane-board.mjs --check` self-tests it.
+
+```markdown
+## Execution envelope
+- Project / unit: <plan H1>, <unit label, ID, and title>
+- Lane: <Codex | Claude | Antigravity>
+- Read first: <three confirmed absolute file paths; the plan including Build log is always first>
+- In scope: <bounded deliverables and owned files>
+- Protected / out of scope: <files, systems, data, and later sections not to touch>
+- Acceptance: <observable completion criteria>
+- Verify: <exact commands or walkthroughs>
+- Completion output: <Build log facts, changed files, verification evidence, commit/push status, limitations, and next-section handoff>
+- Record file: docs/runs/<plan-id>/lanes/<lane-or-section-id>.md
+- Board: <artifact URL or pending>
+- Critique: <attacker lane ID and model, or the Sol brief path, or none with reason>
+```
+
+**Every Codex-lane section also carries a fenced allowlist block**, one
+absolute path per line, `#` for comments:
+
+````markdown
+```allowlist
+/Users/anthony/Projects/example/src/form.ts
+/Users/anthony/Projects/example/src/api.ts
+```
+````
+
+This is what `codex-dispatch/scripts/compile-order.mjs` reads to build the
+section's machine-readable ownership boundary. Include every path any
+dispatched writer may own, including documentation paths assigned later
+through Doc-writer's narrower `Files you own` facts; Luna receives the
+implementation paths, while Doc-writer receives only the normalized
+intersection of its documentation-only ownership and this block. The
+compiler normalizes absolute paths before comparing them. It **fails
+closed**: no fenced block, an empty block, or any line that is not an
+absolute path, and it refuses to compile rather than guessing. Prose in
+`In scope` is for Anthony and the reviewer; the fenced block is the
+machine-readable contract, and the two must agree.
+
+The envelope carries the section's model, effort, fallback, agents, and
+review tier immediately above or below this block. For real-people data,
+name the privacy boundary and any no-print/no-copy rule explicitly.
+
+## Cross-runtime takeover
+
+The active plan, its Build log, top-level `AGENTS.md`, and `docs/HANDOFF.md`
+are the runtime-neutral handoff. Before a lane takeover, ground from the
+real project in this order: project handoff/progress/plan docs; README and
+deploy configuration; recent Git history and status; then governing skills.
+Never guess remaining work.
+
+The receiving runtime must be able to distinguish verified state from
+assumptions and find: numbered remaining work with observable acceptance
+criteria; exact run/test/deploy commands; branch and deployment traps;
+authoritative references; credential locations by name only; privacy,
+local-only, schema, and external-action boundaries; and unresolved
+questions. Put those facts in the canonical project files above, not only
+in chat.
+
+Use the reviewer contract in `parallel-runner/SKILL.md` to argue against
+takeover readiness. Fold every accepted answer into the canonical files and
+Build log. When a required review does not pass, correct in-scope findings
+and retry while meaningful progress continues. Ask Anthony only after five
+consecutive unsuccessful results for the same gate, or earlier when only
+Anthony can answer or new authority is required. A failed reviewer call or
+an unconfirmed handoff remains pending until the correction loop passes or
+reaches that stop condition.
+
+Legacy `docs/CODEX-HANDOFF.md` files remain historical evidence. Read one
+when the active plan points to it, migrate any still-open contract into
+`AGENTS.md`, `docs/HANDOFF.md`, and the active plan, and do not create a new
+runtime-specific handoff file. Codex's own copy of this skill's earlier
+handoff note lives at `CODEX-HANDOFF.md` in this directory.
+
+When Anthony chooses **Steps**, the fresh chat implements ONLY the first
+unfinished section (or the section Anthony named).
+
+When Anthony chooses **Full project**, the fresh chat implements every
+unfinished section in order, using the setup line for each section and
+recording progress in the Build log.
+
+## During a section
+
+- Read the FULL plan plus its Build log before touching anything, earlier chats record their deviations there, and the plan outranks memory.
+- Confirm the section's declared lane matches the runtime actually running. If Anthony explicitly switches lanes at this boundary, update the Build log before implementation.
+- At the start of Section 1, before its first edit, confirm the provisional repository baseline still matches `HEAD` and the dirty-work evidence; if not, record a new authorized baseline and explain the change in the Build log.
+- Do only this section's work. Out-of-scope discoveries go into the Build log; do not create a background task automatically. Anthony may request a separate task explicitly.
+- Follow the execution envelope. If an unresolved design or product choice would materially change what Anthony receives, stop, ask Anthony one question, and log the answer.
+- The ADHD reply rules apply: progress line every working turn.
+- If the section turns out harder than its setup line assumed, say so, tell Anthony what to switch to, and log it.
+
+## During a full project
+
+- Read the FULL plan plus its Build log before touching anything.
+- Immediately before the first Section 1 edit, confirm every provisional repository baseline still matches `HEAD`; if not, re-record the baseline and exclude intervening unrelated work.
+- Work through every unfinished section in order; do not omit or silently redesign a section.
+- Use each section's setup line. If the current model or effort does not match, state the mismatch before starting that section and follow Anthony's direction.
+- Record each completed section in the Build log, including deviations and setup-line accuracy.
+- Run the full verification and wrap-up only after all sections are complete.
+
+## Finishing a section
+
+In **Parallel** mode, each lane gets a Sonnet 5 · high read-only review with
+the full reviewer rubric in `parallel-runner/SKILL.md` on landing, not only
+the coordinator's own read. That review runs when the lane lands and never
+blocks another lane from starting or continuing; accepted findings are
+corrected in that lane's own worktree before merge, and the completion
+review below runs once over the merged, cumulative diff.
+
+1. Verify the section's work (proportional, use `finish-and-verify` for every Anthony-owned project completion, every full-plan completion within one, and anything user-facing).
+2. Before any review, append the current section's Build log pre-review facts: date, what shipped, deviations, lane used or switched, planned review tier and evidence destination, anything the next chat must know, and whether the setup line was right. Do not mark the section complete or send a `section-done` notification yet.
+3. If this is the last section or otherwise completes an Anthony-owned project/full plan, update the affected final docs and links. Update the retro and survey record when this completes an Anthony-owned project or completes a full plan within an Anthony-owned project; never create those artifacts for an external repository or read-only review.
+4. Run the section's declared review tier once, preceded by a Haiku 4.5 · low hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) whose findings you fix before the reviewer starts. The controller reviewer is Sonnet 5 for an ordinary section and Opus 5 at a completion boundary, for a genuinely high-risk section, or on Anthony's request; a code diff Claude wrote may go to `gpt-5.6-terra` instead. At a completion boundary, do not add an independent reviewer unless the plan or Anthony explicitly requests it. In `codex-dispatch`, Claude is the controller and code-diff grader while Sol remains the plan/artifact critic. The completion payload is the cumulative diff from each recorded repository baseline through all prior section commits plus the final working-tree changes, minus the recorded pre-existing dirty-work baseline, not only the last section's uncommitted diff. If this section is named by an earlier `Reviewed-by: pending Section N` trailer, include every deferred diff bearing that exact marker in Section N's review payload and record its disposition before reviewing Section N's own work; otherwise the deferral remains unresolved. Never claim a skipped or failed review passed.
+5. Add every review result to the Build log. If an independent review was explicitly requested, use a fresh history-free export and controller manifest for each round. Resolve accepted findings, rerun affected checks, rebuild the verdict-neutral payload, and retry without asking while meaningful progress continues. Ask Anthony only after five consecutive unsuccessful results for the same gate, or earlier when only Anthony can answer or new authority is required. Make no further content edits after the clean final validation and record the truthful review trailer.
+6. Commit and push (Anthony-owned projects). Use a real description and this trailer:
+
+   ```text
+   Implemented-by: <runtime/model> · Reviewed-by: <controller/model + independent reviewer/model> (clean final pass)
+   ```
+
+   For a reviewed interim section, use `Reviewed-by: <controller/model>` only when that controller personally performed the actual diff assessment. If the controller authored any changed line and a fresh read-only reviewer therefore performed the actual diff assessment, credit both with `Reviewed-by: <controller/model + actual reviewer/model>` even when the declared tier was controller-only. Use the same dual-credit form after both declared reviews. `Reviewed-by: pending Section N` is valid only for an interim section commit whose review is explicitly deferred to that named later section. No interim form is valid at either owned-project completion boundary.
+
+   A post-completion retro or survey response that arrives after the clean final pass is a new bounded follow-up, not an interim section or a second completion claim. After proportional verification and any risk-triggered review, use `Implemented-by: <runtime/model> · Reviewed-by: <controller/model or controller + actual reviewer/model> (bounded follow-up)`; never reuse `(clean final pass)` for that later payload.
+
+   At a completion boundary only, immediately after committing and before any push or local-only finalization, compare the cumulative repository change set from the recorded baseline through post-commit `HEAD` against the post-validation canonical-tree manifest and require exact equality: no extra or omitted path, no reintroduced deletion, no object-type or mode mismatch, and no content-hash mismatch. Do not compare only the final section's commit when the reviewed payload spans earlier section commits. If a hook, formatter, or staging change made the baseline-to-`HEAD` change set differ from the clean reviewed payload, do not push or finalize locally: rebuild the isolated payload and rerun both completion reviews. The invalid completion commit must remain local and be rewritten or recreated after the fresh clean pass so no false `(clean final pass)` trailer survives into later history. Interim commits follow their declared controller, independent, or deferred review tier and do not require a completion-only canonical manifest. After every required commit, push, and authorized backup verification succeeds, send `section-done`. A failed required finalization step leaves the section incomplete and sends `failure`, not `section-done`. For deliberately local-only or confidential projects with no authorized remote, verify the permitted local commit and documented local-only boundary instead; never create or use a prohibited remote merely to unlock the notification.
+
+7. Unless this was the last section, include the next section's copy-paste handoff in the closing block. Do not create a background-task chip automatically. Create exactly one only after Anthony explicitly asks to start that next section; at the last section, create no chip.
+8. **STOP. Do not start the next section.** Print the closing block below, verbatim in shape.
+9. If that was the last section, all wrap-up edits must already be included before step 4's final reviews. Only after step 6 finalization succeeds, replace the closing block's entire next-chat setup and copy box with "the plan is complete," create no chip, and drop the next-section question; otherwise report completion pending and the exact failed finalization step.
+
+### The closing block
+
+Use the plan's own unit label and identifier throughout this block. Never
+translate `Step A2` into `Section 2`, renumber an alphanumeric step, or
+collapse grouped steps.
+
+Every section chat ends with this, in this order. It is fixed, same shape
+every time, so Anthony never hunts for the next action. The narrative part
+stays ~6 lines: what shipped, proof it works, and where the full detail
+lives (links, Build log), never re-narrating what those files already say.
+The structural elements below (status list, links, next-chat setup, copy
+box, usage advice, what-I-need-from-you, questions) stay fixed.
+
+```
+<narrative, ≤6 lines: what shipped, proof it works, where the detail lives, links, not re-narration>
+
+### Steps status
+✅ <unit label and ID>, <title>
+✅ <unit label and ID>, <title>
+▶️ <unit label and ID>, <title>   ← just finished: <one line of what now works>
+💭 <unit label and ID>, <title>
+💭 <unit label and ID>, <title>
+
+In **Parallel** mode, replace this step status list with one line per lane naming its identifier, title, and current state: `planned`, `running`, `landed`, `reviewed`, or `merged` (for example "L2, Steps skill and routing table, landed").
+
+**Links:** [Project folder](/abs/path) · [PLAN.md](/abs/path/PLAN.md) · [Live site](https://…) · [<doc changed this chat>](/abs/path) · [Lane board](<artifact URL or pending>) · [Record tree](<absolute path>/INDEX.md)
+
+### Next chat, <unit label and ID>: <title>
+* **Lane:** <Codex | Claude | Antigravity>, <exact app-opening instruction>
+* **Model:** <runtime model> (Effort: <level>)
+* **Agents:** no, <one line why>
+* **Review:** <controller/model | controller/model + independent reviewer/model>, read-only, rubric: <what it checks>
+* **Hygiene:** Haiku 4.5 · low sweep before the review
+
+<One line, his words not jargon: why THIS model and effort fit THIS section.
+One line: the alternative model and effort, and when to switch to it.>
+
+<copy box: the fenced kickoff prompt, all paths absolute>
+
+### Usage advice
+**Source:** [AI Usage Dashboard status](/Users/anthony/Projects/ai-usage-dashboard/data/status.json) · [Dashboard](http://127.0.0.1:8990)
+**Advice:** <continue as planned | downshift next section | switch lane next section | wait for reset>, <one sentence using the live utilization and reset time>
+
+### What I need from you
+1. ‼️ <blocking item, his time in concrete units, with the clickable link>
+2. <decision he owes>
+3. <thing only he can do>
+```
+
+Then the questions, as the last thing in the turn, clickable where the
+runtime has buttons, a numbered list to type a reply to where it doesn't.
+Ask only what applies:
+
+- **Route**, only when the chat surfaced a real fork. Options are the actual routes, recommendation first.
+- **Your to-dos**, "Did you get to the items above?" → *Done* / *Not yet, hold the next section* / *Skip them, not blocking*.
+- **Model**, "Use the recommended `<model · effort>`, or the alternative `<model · effort>`?"
+- **Next unit**, "Start `<next unit label and ID>`?" → *Yes* / *Not yet*. On **Yes**: provide the copy-paste handoff and, only when Anthony explicitly requests it in Claude Desktop, create exactly one chip; never start the unit here. On *Not yet*, create nothing.
+
+Rules that ride along:
+
+- Every destination named anywhere in the block carries its link inline, project folder, plan file, live URL, any doc created or changed this chat, dashboards, repos, consoles. Local paths as clickable absolute links.
+- The copy box sits after the reason paragraph and before the to-do list. Every path inside it is absolute.
+- Build the status list from the plan's own Build log, never from memory or a recalled summary, memory goes stale and will show sections as pending that already shipped.
+- Name the next section's lane and the app Anthony should open. For Claude use "Claude desktop app (Applications → Claude)"; for Codex use "Codex desktop app (Applications → Codex)"; for Antigravity use "Antigravity (open its IDE chat panel)."
+- Never skip a part because "there's nothing to say." Write "Nothing, you're clear" under **What I need from you**; write the status list even when only one section is done.
+- **Session hygiene:** a section chat self-titles per "Naming the chat" above. Do not auto-archive, call session-management tools, or leave a task running after the report; Anthony can archive the chat himself when he is finished.
+
+### Live usage advice
+
+Routing is continuous, not a rescue at 80%. Read the pools at every section
+boundary and route by job, `steps/references/routing.md` is the table and
+the authority.
+
+Read `/Users/anthony/Projects/ai-usage-dashboard/data/status.json` (and `config/config.json` when the config matters).
+
+**Trust the data first.** If top-level `generatedAt` is more than 10 minutes
+old, `providers.<vendor>.ok` is false, `providers.<vendor>.stale` is true, or
+every relevant window is `expired`, say the data is not trustworthy and link
+the dashboard; do not invent advice.
+
+**Read both windows** for the pool that gates the planned work, the 5-hour
+and the weekly. The 5-hour is what stops work mid-section; a weekly-only
+check walks into a wall. For Claude include the session, weekly, and
+applicable per-model windows; for Codex use `primary` unless the planned
+model is Spark, which has its own `spark` window; for Antigravity use the
+windows whose `models` include the planned model.
+
+**A missing, expired, or stale window is `unknown`, never `0`.** Window keys
+come and go: `codex.spark` was absent from `status.json` at 02:00 on
+2026-08-21 and present at 05:20, and Antigravity's 5-hour buckets frequently
+report `expired: true`. Unknown capacity is not headroom. Say so and ask.
+
+- **Below 80%:** the routing row's primary.
+- **80-94%:** take the row's named alternate and say why in one line. A code-diff review of **Codex-written** code that is currently authorized for Claude is exempt and stays there; the native interactive `reviewer_terra` role remains reserved for an authorized privacy or provider boundary that prohibits cross-provider review, never as a quota substitute. Routing a **Claude-written** diff to `gpt-5.6-terra` is not that exception, it is an ordinary row choice, allowed at any utilization.
+- **95-99%:** finish the current section, then recommend switching the next section to a healthy lane when the work fits there; otherwise wait for the named reset.
+- **100%:** do not start the next section on that provider. Give `resetsFriendly` and `resetsCountdown`; Anthony chooses another lane or waits.
+
+**What is automatic and what is not.** Substituting a routing row's named
+alternate at 80% is automatic, that is the table doing its job, and it gets
+one line of explanation. Changing a *section's declared Lane* between
+runtimes is not: that is Anthony's call at the boundary, and it goes in the
+Build log before the new lane starts. Anthony's explicit override of any row
+wins immediately and without argument; log it and never re-litigate it.
+
+**Timing is advisory.** Pools refill on a weekly rhythm
+(`steps/references/routing.md` § Timing). When the planned pool is above
+60%, name the reset that would give the work the most headroom. Anthony
+decides when anything starts.
+
+Heads Up reset dialogs exist only when both `notifications.enabled` and
+`notifications.notifyOnReset` are true. If either is false, say no automatic
+reset ping is promised and give the exact reset time in the closing block.
+
+### The chip
+
+Only after Anthony explicitly asks to start the next section may a runtime
+that has background-task chips (Claude Code desktop) create exactly one
+chip. Otherwise, do not create one. When authorized, it runs locally; set
+its working directory to the project folder. Its prompt must stand alone,
+the receiving session shares no context:
+
+- The kickoff line: `Implement <Project>, <next unit label and ID>: <title>, at <absolute plan path>`
+- **Three docs to read first**, absolute paths. The plan file *including its Build log* is always one, and `docs/runs/<plan-id>/INDEX.md` is always the second when the plan keeps a record tree. For the third, name the best that actually exists, checked rather than assumed: a handoff or progress doc (`docs/HANDOFF.md`, `docs/PROGRESS.md`, `docs/CODEX-HANDOFF.md`), the project's governing skill, its `README.md`, or its user manual. Never name a file you haven't confirmed is there.
+- The setup line verbatim: model · effort · fallback · lane · agents · review, inside the prompt, not only in the summary.
+- The complete execution envelope from this skill.
+- The safety facts that matter for that section: deploy commands, branch warnings, what not to touch, where credentials live, whether real people's data is in scope.
+- A gate: confirm the Build log shows the preceding unit complete; if it doesn't, stop and report rather than working.
+
+The chip's one-line summary carries `Model: X, effort: Y` so Anthony can set
+the picker before clicking. Chips complement the copy box, never replace it,
+they don't survive an app restart. Dismiss a chip that gets superseded.
+
+### Chats that aren't a Steps section
+
+An ordinary chat, a quick fix, a question, a one-off task, uses the
+scaled-down version: links for every destination named, the **What I need
+from you** list, and the questions when a real decision is open. No status
+list, no chip, no copy box, since there is no next section to hand off.
+
+## Fresh-chat entry
+
+A prompt of the form "Implement `<Project>`, Step/Section/Phase `<ID>`:
+`<title>`, at `<path>`" (or the older bare "Implement step/section/phase
+`<ID>` of the plan at `<path>`") means Steps mode is active for the whole
+session. Identifiers may be numeric or alphanumeric, such as `A2`. A prompt
+of the form "Implement the full `<Project>` plan at `<path>`" (or the older
+bare "Implement the full plan at `<path>`") means Full project mode is
+active for the whole session. No `/steps` is needed. Read the plan and
+Build log first, then follow the rules in `steps/SKILL.md` and this skill.
+
+A prompt of the form "Run the `<Project>` plan in parallel at `<path>`"
+means Parallel mode is active for the whole session: launch every
+independent lane the plan declares from this one kickoff, following the
+plan's declared runner and `parallel-runner/SKILL.md` for the worktree
+recipe and the integration checklist.
+
+A prompt of the form "Run the `<Project>` plan lane `<lane ID>`: `<lane
+title>` at `<path>`" means Parallel mode is active for the whole session,
+scoped to that one lane only: implement just the named lane, or, when the
+named lane is the integration lane, run the integration checklist in
+`parallel-runner/SKILL.md`. This is the form Anthony uses under the
+fresh-chats runner, one fresh chat per lane.
+
+Check the section's setup line against what is actually running. If it
+doesn't match, say so in one line before starting, "This section wants
+frontier · xhigh; you're on a balanced model. Switch, or say go and I'll
+work as-is." Then do what Anthony says. Never stall a whole section over it.
+
+## Codex's copy of this handoff
+
+`CODEX-HANDOFF.md` in this directory is Codex's own walkthrough of the same
+contract: what changed, its runtime card, and a wiring self-check. It is
+historical framing, not a second source of truth; `steps/SKILL.md` and this
+file are canonical for all three runtimes.

@@ -1,14 +1,28 @@
+---
+name: parallel-runner
+description: >-
+  Run a multi-lane plan: worktree per writer, record tree, lane states,
+  landing and completion reviews, integration and cleanup. Use when a plan
+  declares two or more lanes or when coordinating subagents.
+---
+
 # Parallel mode reference
 
-The worktree recipe, the integration lane checklist, the record tree layout, and the lane
-vocabulary that `steps/SKILL.md` points to whenever a plan runs in Parallel mode.
+The worktree recipe, the integration lane checklist, the record tree layout,
+the reviewer contract, and the lane vocabulary that `steps/SKILL.md` and
+`lane-handoff/SKILL.md` point to whenever a plan runs in Parallel mode. This
+file's body is what used to live at `steps/references/parallel.md` (moved
+here whole, workflow prune, Lane 3, 2026-09-10). See `steps/SKILL.md` for
+the planning gate and model/effort rubric, and `lane-handoff/SKILL.md` for
+the kickoff prompts and execution envelope this skill's worktrees and
+record tree hold.
 
 ## The worktree recipe
 
 Every concurrent writer gets its own worktree so no two lanes touch the same files at once.
 
-For a bare project (no Claude session working directory inside the target repo), the
-coordinator creates the worktree with git directly:
+For a bare project (no Claude session working directory inside the target
+repo), the coordinator creates the worktree with git directly:
 
 ```bash
 git worktree add /Users/anthony/.claude/worktrees/<plan-id>/<lane-id> \
@@ -94,7 +108,7 @@ Two scripts build and render this tree. `bash /Users/anthony/.claude/scripts/new
 
 Two more scripts carry out the coordinator's ongoing duties over that same tree. `node /Users/anthony/.claude/scripts/lane-record.mjs <run-tree> set <lane-id> key=value [key=value ...]` rewrites a lane's named front matter keys, bumps `updated`, and mirrors the same keys into the `INDEX.md` table row and comment line; `... log <lane-id> "<title>" [--body-file <path>]` appends a `logs/<UTC stamp>-<lane-id>-<slug>.md` entry; `... board [<out.html>]` runs `lane-board.mjs` and prints the output path. `node /Users/anthony/.claude/scripts/compile-lane-orders.mjs <plan-path> <run-tree>` splits the plan by its heading structure and writes each lane's `orders/L<N>.md` work order. An order is refreshed only while its own literal first line is still the generator's marker line; once that line is gone (a hand edit removed it on purpose, to protect the file), the order is left completely untouched on the next compile, and `--force` overwrites it regardless. Both scripts have `--check` self-tests against fixtures under `/Users/anthony/.claude/scripts/fixtures/`.
 
-The hard rules and completion output shape that every work order restates live in one place, `references/helper-preamble.md`, rather than being copied by hand into each order. `compile-lane-orders.mjs` reads and embeds that file's text into the preamble of every `orders/L<N>.md` it writes whenever the file exists, a wave 2 change; the Lane Planner generator is a browser module and cannot read files at all, so it carries the same text as an exported constant instead, kept in sync with this file by hand.
+The hard rules and completion output shape that every work order restates live in one place, `references/helper-preamble.md`, rather than being copied by hand into each order. Its canonical, full-text home is now `/Users/anthony/.claude/skills/parallel-runner/references/helper-preamble.md`; `compile-lane-orders.mjs` reads and embeds that file's text into the preamble of every `orders/L<N>.md` it writes whenever the file exists, a wave 2 change. The script's own hardcoded path is still the old `steps/references/helper-preamble.md`, out of this lane's scope to change, so that old path now holds a one-line pointer to the new location rather than the full text, until integration updates the script to read the new path directly. The Lane Planner generator is a browser module and cannot read files at all, so it carries the same text as an exported constant instead, kept in sync with this file by hand.
 
 The same tree serves Steps and Full project runs too, not only Parallel ones: a Steps or
 Full project run uses its plan's section id as the lane id, so its files land at, for
@@ -185,7 +199,7 @@ Two triggers cause a spill, and both are defined so a lane never guesses:
 
 1. **Preflight.** Immediately before launching each lane, the coordinator reads
    `/Users/anthony/Projects/ai-usage-dashboard/data/status.json` and routes that lane by
-   the continuous rule in `references/routing.md`. Unknown is not headroom, and it is not
+   the continuous rule in `steps/references/routing.md`. Unknown is not headroom, and it is not
    a spill trigger either: on `unknown`, the coordinator says so and asks Anthony before
    launching that lane, rather than routing automatically.
 2. **Mid-run.** A dispatch that exits non zero, where its last message or its events file
@@ -225,3 +239,22 @@ skill's Parallel mode text, has propagated to it yet should not stall. Read the 
 Lanes section directly and treat the run as Full project mode with its independent
 lanes executed concurrently: launch every lane that has no unmet dependency, keep one
 writer per worktree, and still run the integration lane last.
+
+## Reviewer contract
+
+Every review brief uses this shape:
+
+```markdown
+You are a read-only reviewer. Do not edit files or Git state.
+Review in this order: correctness → security/privacy → compatibility/regressions → tests/evidence → operability/handoff.
+Passing tests are evidence, not proof. Check the diff and the observable contract.
+Return only actionable findings, highest severity first, with file/line or reproducible evidence.
+If there are no material findings, say so and name what you actually checked.
+Do not report style nits.
+```
+
+**Material**, for "no material findings" above and for every completion review: a defect that would corrupt or lose a file, expose data, mislead the user into a wrong write, break a documented journey, or fail an accessibility or contrast requirement on a journey the user takes. List a non-material note; do not count it as a finding.
+
+**Behavior tests, not source-text regexes.** Every helper writes behavior tests for anything it changes: render the module, call the function, drive the DOM in plain Node without jsdom where possible, or assert on server responses. A regex over the source text is not a test. Existing regex tests may stay.
+
+Give the reviewer the request, execution envelope, complete diff, verification evidence, and only facts-only, verdict-stripped excerpts from the approved plan and Build log. Remove all prior reviewer verdicts and conclusions from every independent-review payload before launch, including reruns. Never tell the reviewer what verdict to reach. A required reviewer failure is not a pass: log it and print the full review brief as a copy-paste fallback.

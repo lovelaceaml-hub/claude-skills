@@ -8,9 +8,13 @@ import { fileURLToPath } from 'node:url';
 import { spawn } from 'node:child_process';
 
 const SCRIPT_PATH = fileURLToPath(import.meta.url);
-const SKILLS_ROOT = '/Users/anthony/.claude/skills';
-const DISPATCH_ROOT = join(SKILLS_ROOT, 'codex-dispatch');
+// codex-dispatch/references/ is always the sibling of this script's own
+// codex-dispatch/scripts/ directory, in the live skill and in any worktree
+// copy alike, so resolve it from the script's own location rather than a
+// hardcoded absolute path.
+const DISPATCH_ROOT = resolve(dirname(SCRIPT_PATH), '..');
 const EXECUTOR_CONTRACT_PATH = join(DISPATCH_ROOT, 'references', 'executor-contract.md');
+const WORK_ORDER_PATH = join(DISPATCH_ROOT, 'references', 'work-order.md');
 
 const ROLES = ['luna', 'terra', 'sol', 'explorer', 'doc-writer'];
 const ROLE_MODES = {
@@ -20,17 +24,20 @@ const ROLE_MODES = {
   explorer: 'read-only investigation',
   'doc-writer': 'workspace-write, documentation only',
 };
-const TEMPLATE_PATHS = Object.fromEntries(
-  ROLES.filter((role) => role !== 'luna').map((role) => [
-    role,
-    join(DISPATCH_ROOT, 'references', `work-order-${role}.md`),
-  ]),
-);
+// Every non-Luna role's contract now lives as one "## <Role> (...)" section
+// inside the single merged work-order.md, keyed by the heading's leading
+// word (matched case-insensitively).
+const ROLE_SECTION_WORDS = {
+  terra: 'reviewer',
+  sol: 'critic',
+  explorer: 'explorer',
+  'doc-writer': 'doc-writer',
+};
 const ROLE_CONTRACT_SECTIONS = {
   terra: ['Independence', 'Required output shape', 'Boundaries'],
   sol: ['Mandate', 'Required output shape', 'Boundaries'],
   explorer: ['Required output shape', 'Boundaries'],
-  'doc-writer': ['Facts-only source rule', 'Protected — do not touch', 'Style', 'Required output shape', 'Boundaries'],
+  'doc-writer': ['Facts-only source rule', 'Protected - do not touch', 'Style', 'Required output shape', 'Boundaries'],
 };
 const ROLE_FACT_LABELS = {
   sol: ['Artifact(s) under review'],
@@ -222,6 +229,68 @@ function findSection(planText, planPath, sectionId) {
     headingText: heading.text,
     bodyLines: lines.slice(startIndex + 1, endIndex),
   };
+}
+
+function headingLeadingWord(text) {
+  const match = text.match(/^([A-Za-z][A-Za-z-]*)/);
+  return match ? match[1].toLowerCase() : undefined;
+}
+
+function findRoleSection(workOrderText, workOrderPath, role) {
+  const sectionWord = ROLE_SECTION_WORDS[role];
+  const lines = workOrderText.split(/\r?\n/);
+
+  let startIndex = -1;
+  let heading;
+  let activeFence;
+  for (let index = 0; index < lines.length; index += 1) {
+    if (activeFence) {
+      if (isFenceClosing(lines[index], activeFence)) {
+        activeFence = undefined;
+      }
+      continue;
+    }
+    const opening = parseFenceOpening(lines[index]);
+    if (opening) {
+      activeFence = opening;
+      continue;
+    }
+    const candidate = parseMarkdownHeading(lines[index]);
+    if (candidate && candidate.level === 2 && headingLeadingWord(candidate.text) === sectionWord) {
+      startIndex = index;
+      heading = candidate;
+      break;
+    }
+  }
+
+  if (startIndex === -1) {
+    throw new CompileError(
+      `No "## ${sectionWord}" role section was found for role "${role}" in "${workOrderPath}".`,
+    );
+  }
+
+  let endIndex = lines.length;
+  activeFence = undefined;
+  for (let index = startIndex + 1; index < lines.length; index += 1) {
+    if (activeFence) {
+      if (isFenceClosing(lines[index], activeFence)) {
+        activeFence = undefined;
+      }
+      continue;
+    }
+    const opening = parseFenceOpening(lines[index]);
+    if (opening) {
+      activeFence = opening;
+      continue;
+    }
+    const candidate = parseMarkdownHeading(lines[index]);
+    if (candidate && candidate.level <= heading.level) {
+      endIndex = index;
+      break;
+    }
+  }
+
+  return lines.slice(startIndex + 1, endIndex).join('\n');
 }
 
 function extractEnvelope(bodyLines) {
@@ -659,19 +728,28 @@ async function readRoleMaterial(role) {
     }
   }
 
-  const templatePath = TEMPLATE_PATHS[role];
+  let workOrderText;
   try {
+    workOrderText = await readFile(WORK_ORDER_PATH, 'utf8');
+  } catch (error) {
+    throw new CompileError(
+      `Unable to read the work-order reference at "${WORK_ORDER_PATH}": ${error.message}`,
+    );
+  }
+
+  try {
+    const sectionText = findRoleSection(workOrderText, WORK_ORDER_PATH, role);
     return {
       kind: 'template',
-      path: templatePath,
-      content: extractDispatchFacingContract(await readFile(templatePath, 'utf8'), role),
+      path: WORK_ORDER_PATH,
+      content: extractDispatchFacingContract(sectionText, role),
     };
   } catch (error) {
     if (error instanceof CompileError) {
       throw error;
     }
     throw new CompileError(
-      `Unable to read the ${role} work-order template at "${templatePath}": ${error.message}`,
+      `Unable to build the ${role} work-order template from "${WORK_ORDER_PATH}": ${error.message}`,
     );
   }
 }
@@ -1276,7 +1354,7 @@ ${allowedPathOne}
         const writeScope = result.stdout.split('## Documentation write allowlist')[1]?.split('## Canary echo')[0] ?? '';
         assert(writeScope.includes(`- ${docOwnedPath}`), 'doc-writer documentation ownership is missing');
         assert(!writeScope.includes(allowedPathOne), 'doc-writer write scope includes a source file');
-        assert(result.stdout.includes('## Protected — do not touch'), 'doc-writer output has no protected-path or git-state contract');
+        assert(result.stdout.includes('## Protected - do not touch'), 'doc-writer output has no protected-path or git-state contract');
         assert(result.stdout.includes('## Style'), 'doc-writer output has no style contract');
         assert(result.stdout.includes('Your final message must begin with the literal line `CANARY '), 'doc-writer output has no canary-echo contract');
         assert(result.stdout.includes('## Boundaries'), 'doc-writer output has no boundaries');
@@ -1394,6 +1472,90 @@ ${allowedPathOne}
         assert(result.stdout.includes(`- ${allowedPathOne}`), 'first allowlist path missing from output');
         assert(result.stdout.includes(`- ${allowedPathTwo}`), 'second allowlist path missing from output');
         assert(!result.stdout.includes('Wrong section'), 'section body crossed the next same-level heading');
+      },
+    },
+    {
+      name: 'Sol contract comes from the Critic section of the real work-order.md',
+      run: async () => {
+        const result = await runCli(
+          ['--plan', validPlanPath, '--section', '4', '--role', 'sol', '--facts', solFactsPath],
+          fixtureRoot,
+        );
+        assert(result.code === 0, `Sol compile exited ${result.code}: ${result.stderr}`);
+        assert(
+          result.stdout.includes('Argue against this artifact.'),
+          'Sol output is missing a phrase unique to the Critic section of work-order.md',
+        );
+      },
+    },
+    {
+      name: 'Terra contract comes from the Reviewer section of the real work-order.md',
+      run: async () => {
+        const result = await runCli(
+          ['--plan', validPlanPath, '--section', '4', '--role', 'terra', '--facts', terraFactsPath],
+          fixtureRoot,
+        );
+        assert(result.code === 0, `Terra compile exited ${result.code}: ${result.stderr}`);
+        assert(
+          result.stdout.includes('Do NOT receive and do NOT ask for:'),
+          'Terra output is missing a phrase unique to the Reviewer section of work-order.md',
+        );
+      },
+    },
+    {
+      name: 'doc-writer contract comes from the Doc-writer section of the real work-order.md',
+      run: async () => {
+        const result = await runCli(
+          ['--plan', validPlanPath, '--section', '4', '--role', 'doc-writer', '--facts', docWriterFactsPath],
+          fixtureRoot,
+        );
+        assert(result.code === 0, `doc-writer compile exited ${result.code}: ${result.stderr}`);
+        assert(
+          result.stdout.includes('Plan sections other than the Build log entry assigned here'),
+          'doc-writer output is missing a phrase unique to the Doc-writer section of work-order.md',
+        );
+      },
+    },
+    {
+      name: 'Explorer contract comes from the Explorer section of the real work-order.md',
+      run: async () => {
+        const result = await runCli(
+          ['--plan', validPlanPath, '--section', '4', '--role', 'explorer', '--facts', explorerFactsPath],
+          fixtureRoot,
+        );
+        assert(result.code === 0, `Explorer compile exited ${result.code}: ${result.stderr}`);
+        assert(
+          result.stdout.includes('quote it in Surprises and carry on'),
+          'Explorer output is missing a phrase unique to the Explorer section of work-order.md',
+        );
+      },
+    },
+    {
+      name: 'a role section absent from work-order.md fails closed naming the role and file',
+      run: async () => {
+        const fabricatedWorkOrderPath = join(fixtureRoot, 'fabricated-work-order.md');
+        const fabricatedWorkOrderText = [
+          '# Work order reference',
+          '',
+          '## Reviewer (Terra, read-only document/fact review)',
+          '',
+          '```markdown',
+          '## Independence',
+          '',
+          'placeholder',
+          '```',
+          '',
+        ].join('\n');
+        // Deliberately omits the "## Critic" section that role "sol" needs.
+        let caught;
+        try {
+          findRoleSection(fabricatedWorkOrderText, fabricatedWorkOrderPath, 'sol');
+        } catch (error) {
+          caught = error;
+        }
+        assert(caught instanceof CompileError, 'missing role section did not raise a CompileError');
+        assert(caught.message.includes('sol'), 'missing role-section error omitted the role');
+        assert(caught.message.includes(fabricatedWorkOrderPath), 'missing role-section error omitted the file');
       },
     },
     {
