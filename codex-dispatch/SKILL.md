@@ -806,6 +806,12 @@ critique target may not be a repo at all — e.g. a standalone plan file).
 
 After **every** dispatch — success or failure — append one row:
 
+**Agent-tool subagents and Antigravity lanes get a row too.** For a Sonnet or Opus
+subagent, run `scripts/ledger-from-transcript.py --latest project=... section=... role=...
+outcome=...` after it finishes; it fills model, tokens, and duration from the subagent's
+transcript. For an Antigravity lane, call `ledger-append.sh` directly with the token
+columns empty. Decided 2026-09-10 after the ledger held 23 rows for about 46 Wave 3 runs.
+
 ```
 /Users/anthony/.claude/skills/codex-dispatch/scripts/ledger-append.sh \
   dispatch_id="<id>" attempt=1 project="<project name>" section="<section label>" \

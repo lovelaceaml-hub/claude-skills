@@ -50,6 +50,15 @@ recorded as blocked with a stated reason). It owns:
 5. **Record files.** Confirm every lane's file under `lanes/` carries a final `state`, a
    filled `## Result` section, and an `updated` timestamp; append the integration lane's own
    ruling on any Lane 0 (or other read-only attacker) findings into `decisions/`.
+   **Every agent run gets a ledger row, not only codex-dispatch runs** (Anthony,
+   2026-09-10). After each Agent-tool subagent finishes (a Sonnet or Opus reviewer, a
+   Sonnet writer, a critic), the coordinator runs
+   `/Users/anthony/.claude/skills/codex-dispatch/scripts/ledger-from-transcript.py --latest`
+   with `project=`, `section=<plan-id>/<lane-id>`, `role=`, and `outcome=`; it reads the
+   subagent's transcript for model, tokens, and duration, so nothing depends on the
+   subagent's own report. Antigravity lanes have no transcript here: record them with
+   `ledger-append.sh` directly, token columns empty. Until this was done the ledger held
+   23 rows for about 46 Wave 3 runs and could not say whether lanes save time or tokens.
 6. **Cleanup.** Remove each merged lane's worktree (`git worktree remove <path>`) and its
    branch once the merge and push are confirmed, unless Anthony asked to keep one for
    further inspection.
