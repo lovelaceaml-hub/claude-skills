@@ -20,3 +20,5 @@ For workflows, code patterns, and formatting recipes, use the bundled `xlsx` ski
 3. **Date Handling**: Insert Python `datetime.date` or `datetime.datetime` objects directly rather than raw strings for correct Excel date filtering and formatting.
 4. **Column Auto-Fit**: Add padding (+3 characters) so numbers don't show up as `###`.
 5. **Multi-Tab Organization**: Use clean sheet names (max 31 characters, no `/ \ ? * : [ ]`).
+
+The bundled `xlsx` skill is a Claude Code plugin skill and is not available to Codex or Antigravity; in those runtimes use openpyxl directly (the pre-prune samples are on the `archive/2026-09-10-pre-prune` branch of claude-skills if a worked example is needed).
