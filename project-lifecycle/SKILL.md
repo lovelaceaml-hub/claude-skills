@@ -71,9 +71,9 @@ Every owned project must have a top-level README beginning with:
 - **Website:** <live link, or a plain explanation of how it runs>
 - **Status:** Live / Local only / In progress / Retired
 - **Docs:**
-  - [Handoff](docs/HANDOFF.md) — current state, decisions, and next work
-  - [Active plan](docs/PLAN-<topic>.md) — numbered sections and Build log
-  - [User Manual](docs/USER-MANUAL.md) — only when real people use the app
+  - [Handoff](docs/HANDOFF.md), current state, decisions, and next work
+  - [Active plan](docs/PLAN-<topic>.md), numbered sections and Build log
+  - [User Manual](docs/USER-MANUAL.md), only when real people use the app
   - [All documents →](docs/)
 ```
 

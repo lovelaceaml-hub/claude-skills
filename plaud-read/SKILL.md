@@ -21,7 +21,7 @@ metadata:
 
 | User wants | Tool | Notes |
 |---|---|---|
-| AI summary, TL;DR, action items | `get_note` | Returns Markdown; usually enough — try this before `get_transcript` |
+| AI summary, TL;DR, action items | `get_note` | Returns Markdown; usually enough, try this before `get_transcript` |
 | Verbatim quotes, full dialogue | `get_transcript` | Timestamped; larger |
 | Audio download link | `get_file` then use `presigned_url` | Link expires in 24h |
 | Full metadata + availability flags | `get_file` | Check `source_list` / `note_list` populated before claiming content exists |
@@ -30,7 +30,7 @@ metadata:
 
 If the user provides a schema (e.g., `{"action_items": [], "decisions": [], "attendees": []}`):
 
-1. Call `get_note` first — the AI summary usually already contains these fields.
+1. Call `get_note` first, the AI summary usually already contains these fields.
 2. Only call `get_transcript` if the summary is missing a required field.
 3. Return JSON matching the user's schema. Mark any missing field with `null` and note why.
 
@@ -47,5 +47,5 @@ Common schemas:
 
 ## Anti-patterns
 
-- Do not call `get_transcript` speculatively — it's the largest payload.
+- Do not call `get_transcript` speculatively, it's the largest payload.
 - Do not paraphrase the AI summary unless the user asked; quote it verbatim.

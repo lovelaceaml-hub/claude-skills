@@ -15,7 +15,7 @@ metadata:
 
 - User wants to see what is in their library without a specific target in mind.
 - User explicitly asks for a page, or says "next page", "more results".
-- User asks "what's the most recent recording" — fetch page 1 and return the top item.
+- User asks "what's the most recent recording", fetch page 1 and return the top item.
 
 ## Steps
 
@@ -27,7 +27,7 @@ metadata:
 ## Anti-patterns
 
 - Do **not** fetch every page eagerly; pagination is lazy.
-- Do **not** call `get_note` or `get_transcript` during a browse — that belongs to `plaud-read` and burns tokens.
+- Do **not** call `get_note` or `get_transcript` during a browse, that belongs to `plaud-read` and burns tokens.
 - Do **not** expose raw timestamps or durations in milliseconds.
 
 ## Example

@@ -18,8 +18,8 @@ metadata:
 
 ## Out of scope
 
-- Generating the artifact — that's `plaud-followup`.
-- Reading recording content — that's `plaud-read`.
+- Generating the artifact, that's `plaud-followup`.
+- Reading recording content, that's `plaud-read`.
 
 This skill is the final leg: take content that already exists and send it.
 
@@ -27,10 +27,10 @@ This skill is the final leg: take content that already exists and send it.
 
 1. **Confirm the payload.**
    - Recording summary (raw `get_note` content)?
-   - Generated artifact (email, SOAP, brief — already drafted)?
+   - Generated artifact (email, SOAP, brief, already drafted)?
    - Raw transcript excerpt?
 2. **Confirm the destination + identifiers.** Ask for the exact target. Plaud does not store destination credentials.
-3. **Deliver using the MCP tool or integration available in the user's environment.** Plaud MCP itself does not expose a `push` tool — this skill assumes another MCP (Notion MCP, Slack MCP, a webhook tool, Gmail send) is available in the session.
+3. **Deliver using the MCP tool or integration available in the user's environment.** Plaud MCP itself does not expose a `push` tool, this skill assumes another MCP (Notion MCP, Slack MCP, a webhook tool, Gmail send) is available in the session.
 4. **Report the delivery URL** (Notion page URL, Slack message permalink, webhook HTTP status) back to the user.
 
 ## Destination identifier cheat-sheet
@@ -47,5 +47,5 @@ This skill is the final leg: take content that already exists and send it.
 ## Anti-patterns
 
 - Never persist destination credentials in the conversation or in files. Assume the MCP host provides them.
-- Never send to a default destination ("I'll put it in `#general`") — always confirm.
+- Never send to a default destination ("I'll put it in `#general`"), always confirm.
 - Never alter the artifact content during delivery. If Slack needs mrkdwn, convert format without changing meaning.

@@ -9,7 +9,7 @@ metadata:
 
 # plaud-shared
 
-**CRITICAL — read this before calling any Plaud tool.** Applies to every other `plaud-*` skill.
+**CRITICAL, read this before calling any Plaud tool.** Applies to every other `plaud-*` skill.
 
 ## Authentication
 
@@ -35,14 +35,14 @@ metadata:
 |---|---|---|
 | `401` / `Not authenticated` | Token missing or expired | Call `login`, then retry |
 | `404` | File ID does not exist | Tell the user the ID is wrong; do not retry |
-| `500` | Backend error (often an invalid ID too — see §7.1 of proposal) | Retry once; if still 500, treat as NOT_FOUND |
+| `500` | Backend error (often an invalid ID too, see §7.1 of proposal) | Retry once; if still 500, treat as NOT_FOUND |
 | `fetch failed` / `ECONNREFUSED` | Network problem | Abort; tell user to check connection |
 
 ## Output conventions
 
 When presenting recordings to the user:
 
-- Always show name, date, duration, and file ID — users need the ID to ask follow-up questions.
+- Always show name, date, duration, and file ID, users need the ID to ask follow-up questions.
 - Format durations human-readable: `23s`, `5m23s`, `1h05m`. Raw milliseconds are for logs only.
 - Format dates as `YYYY-MM-DD` in local time.
 - Transcripts: preserve `[MM:SS - MM:SS] Speaker: content` format.
@@ -51,9 +51,9 @@ When presenting recordings to the user:
 ## Data model quick reference
 
 - `duration` field is **milliseconds**.
-- `source_list` — array; each item with `data_type === "transaction"` holds the transcript segments (JSON-encoded string in `data_content`).
-- `note_list` — array; each item with `data_type === "auto_sum_note"` holds the AI summary (Markdown in `data_content`).
-- `presigned_url` — expires in 24 hours; re-fetch with `get_file` if stale.
+- `source_list`, array; each item with `data_type === "transaction"` holds the transcript segments (JSON-encoded string in `data_content`).
+- `note_list`, array; each item with `data_type === "auto_sum_note"` holds the AI summary (Markdown in `data_content`).
+- `presigned_url`, expires in 24 hours; re-fetch with `get_file` if stale.
 
 ## When to load which sibling skill
 

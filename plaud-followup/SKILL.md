@@ -21,7 +21,7 @@ metadata:
 
 1. **Identify the recording.** If the user didn't name one, hand off to `plaud-find` or `plaud-browse`.
 2. **Fetch source content.**
-   - `get_note` first — usually enough for summaries and action items.
+   - `get_note` first, usually enough for summaries and action items.
    - `get_transcript` only if the artifact needs verbatim quotes (e.g., legal memo) or speaker attribution (e.g., SOAP).
 3. **Generate the artifact** in the requested format. Ground every claim in the source; do not invent attendees, dates, decisions, or numbers.
 4. **Present to the user** in the chat, then ask if they want to refine or export.
@@ -30,9 +30,9 @@ metadata:
 
 ### Follow-up email
 - To: attendees (from notes if listed).
-- Subject: "Follow-up — {recording name}, {date}".
+- Subject: "Follow-up, {recording name}, {date}".
 - Opening line: thanks + one-line meeting summary.
-- Body: 3–5 bullets of key points.
+- Body: 3 to 5 bullets of key points.
 - Action items: numbered list with owner and due date if mentioned.
 - Closing: "Let me know if I missed anything."
 
@@ -41,13 +41,13 @@ metadata:
 
 ### Action-item list
 - Plain markdown: `- [ ] {owner}: {item} (due {date})`.
-- Mark owner as `?` if unclear from notes — do not guess.
+- Mark owner as `?` if unclear from notes, do not guess.
 
 ### SOAP note (clinical)
-- **Subjective** — patient's words (from transcript).
-- **Objective** — observations (from transcript, not inferred).
-- **Assessment** — summary's diagnosis if present.
-- **Plan** — action items and next appointment.
+- **Subjective**, patient's words (from transcript).
+- **Objective**, observations (from transcript, not inferred).
+- **Assessment**, summary's diagnosis if present.
+- **Plan**, action items and next appointment.
 
 ### Meeting brief
 - Attendees, date, duration, decisions, risks, next steps.
@@ -56,4 +56,4 @@ metadata:
 
 - Never invent email recipients. If attendees weren't captured, ask the user.
 - Never invent due dates. Mark as `due: TBD` if not stated.
-- Do not send the email — this skill drafts. Handoff to `plaud-export` for delivery.
+- Do not send the email, this skill drafts. Handoff to `plaud-export` for delivery.

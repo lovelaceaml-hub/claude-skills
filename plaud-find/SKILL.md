@@ -13,7 +13,7 @@ metadata:
 
 ## Background
 
-Plaud's `list_files` API does **not** accept `query` / `date_from` / `date_to` server-side — unknown params are silently ignored. Filtering happens client-side.
+Plaud's `list_files` API does **not** accept `query` / `date_from` / `date_to` server-side, unknown params are silently ignored. Filtering happens client-side.
 
 The MCP `list_files` tool accepts the same three optional params and performs the filter for you: pass the user's keyword and/or date window and let the tool paginate up to 5 pages.
 
@@ -24,12 +24,12 @@ The MCP `list_files` tool accepts the same three optional params and performs th
    - a rough date or date range,
    - a duration range (less useful, ask only if name and date fail).
 2. **Call `list_files`** with the filter params you gathered:
-   - `query=<keyword>` — case-insensitive substring match on `name`.
-   - `date_from=YYYY-MM-DD`, `date_to=YYYY-MM-DD` — inclusive window on `created_at`.
+   - `query=<keyword>`, case-insensitive substring match on `name`.
+   - `date_from=YYYY-MM-DD`, `date_to=YYYY-MM-DD`, inclusive window on `created_at`.
    - Omit any that the user did not specify.
 3. **If zero matches**, ask the user to broaden one axis (shorter keyword, wider date range).
 4. **If many matches** (> 10), return the top 10 sorted by `created_at` desc and mention the total.
-5. **Never auto-load transcripts**. Present the match list and wait for the user to pick one — that triggers `plaud-read`.
+5. **Never auto-load transcripts**. Present the match list and wait for the user to pick one, that triggers `plaud-read`.
 
 ## Date interpretation rules
 
@@ -51,4 +51,4 @@ User: "find the customer onboarding call from last week"
 
 Agent:
 - `list_files(query="onboarding", date_from="2026-04-13", date_to="2026-04-19")`
-- Return matches: "Found 2 recordings. `abc123` Customer Onboarding — Acme (2026-04-15, 42m), `def456` Onboarding Q&A (2026-04-17, 18m). Which one?"
+- Return matches: "Found 2 recordings. `abc123` Customer Onboarding, Acme (2026-04-15, 42m), `def456` Onboarding Q&A (2026-04-17, 18m). Which one?"
