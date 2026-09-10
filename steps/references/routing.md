@@ -69,11 +69,11 @@ Role files are an interactive-app feature. `codex exec -m gpt-5.6-luna` does **n
 
 | Row | Template |
 |---|---|
-| Implementation | `codex-dispatch/references/work-order-luna.md` |
-| Document/fact/completeness verification, and code diffs **Claude** wrote (never Codex's own) | `work-order-terra.md` |
-| Exploration | `work-order-explorer.md` |
-| Internal prose | `work-order-doc-writer.md` |
-| Plan critique | `work-order-sol.md` |
+| Implementation | `codex-dispatch/references/work-order.md`, Executor section |
+| Document/fact/completeness verification, and code diffs **Claude** wrote (never Codex's own) | `work-order.md`, Reviewer section |
+| Exploration | `work-order.md`, Explorer section |
+| Internal prose | `work-order.md`, Doc-writer section |
+| Plan critique | `work-order.md`, Critic section |
 
 ## The continuous rule
 
