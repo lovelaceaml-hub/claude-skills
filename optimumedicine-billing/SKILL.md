@@ -31,9 +31,16 @@ The transcript corpus is `NEW OPTIMUMEDICINE/Reference Documents/Transcripts/` (
 5. **Verify against DISK, not scan flags:** every approved id has an `optimumedicine.exported.<id>` settings key AND a file in Transcripts/; filenames carry `YYYY-MM-DD - ` prefixes; church-vocab grep on ALL new files (hits are fine only in sections Anthony knowingly approved as mixed); mixed parents keep all their sections in the Plaud DB; old + new file count reconciles exactly.
 6. A work recording with ZERO billing-keyword matches is not a scan candidate and cannot go through `--apply`; export it with the exporter's own mechanics (`_refile_and_reclean` → `_export_one` → set the export key) and log the deviation.
 
-## Never wait for real data — build mock data instead (standing rule, July 29, 2026)
+## Real data always, when it exists (standing rule, updated August 27, 2026)
 
-Anthony's words: *"never wait for or look for real spreadsheets or reports unless I specifically say it. Instead create them with mock information based on the fields and measures in AC reports."*
+Anthony's words (2026-08-27): *"I need real data to always be used when available."* This SUPERSEDES the July 29 mock-first rule for reporting deliverables.
+
+- **When real Advanced Claims exports exist — resolved through `NEW OPTIMUMEDICINE/New Reports/_Control/REPORT-MANIFEST.csv` (canonical_path column) — they ARE the data source for any reporting deliverable.** Never build a deliverable on synthetic data when a real export covers it; a synthetic deliverable presented where real data existed is a defect (this happened once, 2026-08-26/27, and required a full rebuild).
+- Mock data remains correct ONLY for: (a) anything committed to Git or shown outside the PHI boundary (the demo fixture `Billing-AR-Workbook.xlsx` and its answer keys stay synthetic); (b) work where no real export exists yet; (c) when Anthony explicitly asks for mock.
+- Real-data outputs live only under gitignored paths (`Reports Project/workbooks/`) or Anthony-approved work OneDrive locations, mode 0600 locally.
+- The real Billing & AR workbook: builder `Reports Project/scripts/build_real_billing_ar_workbook.py`, independent 50-gate verifier `verify_real_billing_ar_workbook.py`, doc `Reports Project/docs/RCM-REAL-AR-WORKBOOK.md`.
+
+The original July 29 rule text (retained for the cases above where mock still applies): *"never wait for or look for real spreadsheets or reports unless I specifically say it. Instead create them with mock information based on the fields and measures in AC reports."*
 
 - **Do not block on, hunt for, or ask him to fetch a real AC export, spreadsheet, or report.** The only exception is when he explicitly names a real file to use in that request.
 - Instead, **generate mock data yourself** in the **same format as the real AC reports** — identical column names (including the quirks: repeated header row, `Primary Payer  Class` with two spaces), same field order, same measures, same value domains (CARC codes, HCPCS, payer classes, workflow tags, aging buckets). `Reports Project/docs/REPORT-SPECS.md` is the schema authority; `Reports Project/scripts/make_test_data.py` already generates a conforming synthetic suite — reuse it rather than inventing a new generator.
