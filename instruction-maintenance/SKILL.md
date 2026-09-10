@@ -26,7 +26,11 @@ description: Convert corrections, preferences, repeated failures, or desired age
 | Simple deterministic safety or lifecycle enforcement | Permission rule or hook |
 | Recurring or delayed work | Scheduled task or Mac automation |
 
-Prefer project facts over global rules and skills over long always-loaded procedures.
+Prefer project facts over global rules and skills over long always-loaded procedures. When a rule has both a binding principle and an operating procedure, the shared policy keeps only a one-line binding statement and the skill that owns the procedure carries the detail: the record tree scaling by lane count and the default one-coordinator, one-or-two-writer run shape live in `parallel-runner` and `steps`, not spelled out again in the policy.
+
+## Rule freeze
+
+After the 2026-09-10 Workflow Prune consolidation lands, a rule freeze begins: no policy or skill edits until two product plans have run through the workflow untouched. A correction discovered during the freeze still gets triaged with this skill and recorded, but it waits for the freeze to lift before it is written into policy or a skill, unless it is a safety or data-loss defect.
 
 ## Write durable guidance well
 

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Deep Agentic Research"
-  short_description: "Primary-source research with independent review"
-  default_prompt: "Use $deep-agentic-research to investigate this topic deeply and reconcile independent findings."
