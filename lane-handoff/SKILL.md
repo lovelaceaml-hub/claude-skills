@@ -218,7 +218,7 @@ review below runs once over the merged, cumulative diff.
 
    At a completion boundary only, immediately after committing and before any push or local-only finalization, compare the cumulative repository change set from the recorded baseline through post-commit `HEAD` against the post-validation canonical-tree manifest and require exact equality: no extra or omitted path, no reintroduced deletion, no object-type or mode mismatch, and no content-hash mismatch. Do not compare only the final section's commit when the reviewed payload spans earlier section commits. If a hook, formatter, or staging change made the baseline-to-`HEAD` change set differ from the clean reviewed payload, do not push or finalize locally: rebuild the isolated payload and rerun both completion reviews. The invalid completion commit must remain local and be rewritten or recreated after the fresh clean pass so no false `(clean final pass)` trailer survives into later history. Interim commits follow their declared controller, independent, or deferred review tier and do not require a completion-only canonical manifest. After every required commit, push, and authorized backup verification succeeds, send `section-done`. A failed required finalization step leaves the section incomplete and sends `failure`, not `section-done`. For deliberately local-only or confidential projects with no authorized remote, verify the permitted local commit and documented local-only boundary instead; never create or use a prohibited remote merely to unlock the notification.
 
-7. Unless this was the last section, include the next section's copy-paste handoff in the closing block. Do not create a background-task chip automatically. Create exactly one only after Anthony explicitly asks to start that next section; at the last section, create no chip.
+7. Unless this was the last section, include the next section's copy-paste handoff in the closing block. Then start that next section's chat yourself per "Starting the next chat" below (one chat per handoff, at most five automatic handoffs in a row); at the last section, start nothing.
 8. **STOP. Do not start the next section.** Print the closing block below, verbatim in shape.
 9. If that was the last section, all wrap-up edits must already be included before step 4's final reviews. Only after step 6 finalization succeeds, replace the closing block's entire next-chat setup and copy box with "the plan is complete," create no chip, and drop the next-section question; otherwise report completion pending and the exact failed finalization step.
 
@@ -278,7 +278,7 @@ Ask only what applies:
 - **Route**, only when the chat surfaced a real fork. Options are the actual routes, recommendation first.
 - **Your to-dos**, "Did you get to the items above?" → *Done* / *Not yet, hold the next section* / *Skip them, not blocking*.
 - **Model**, "Use the recommended `<model · effort>`, or the alternative `<model · effort>`?"
-- **Next unit**, "Start `<next unit label and ID>`?" → *Yes* / *Not yet*. On **Yes**: provide the copy-paste handoff and, only when Anthony explicitly requests it in Claude Desktop, create exactly one chip; never start the unit here. On *Not yet*, create nothing.
+- **Next unit**, "Start `<next unit label and ID>`?" → *Yes* / *Not yet*. On **Yes**: provide the copy-paste handoff and start the next chat per "Starting the next chat"; never start the unit in this chat. On *Not yet*, start nothing.
 
 Rules that ride along:
 
@@ -335,13 +335,26 @@ Heads Up reset dialogs exist only when both `notifications.enabled` and
 `notifications.notifyOnReset` are true. If either is false, say no automatic
 reset ping is promised and give the exact reset time in the closing block.
 
-### The chip
+### Starting the next chat
 
-Only after Anthony explicitly asks to start the next section may a runtime
-that has background-task chips (Claude Code desktop) create exactly one
-chip. Otherwise, do not create one. When authorized, it runs locally; set
-its working directory to the project folder. Its prompt must stand alone,
-the receiving session shares no context:
+A handoff means the plan is already approved (Claude adapter, "Handoffs
+start the next chat", Anthony 2026-09-17). Start exactly one new chat per
+handoff, only for work the approved plan names, and still print the copy
+box as the fallback. Count the chain: after five automatic handoffs in a
+row with no reply from Anthony, the fifth chat stops and waits. Destructive
+actions, production deploys, and Anthony-only decisions still stop and ask.
+
+Launch (proven on this Mac 2026-09-17, no keyboard or mouse control): from
+the project folder run
+`env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT /Users/anthony/.local/bin/claude --bg --permission-mode auto "<prompt>"`,
+read the short id from the `backgrounded` line, get the full `sessionId`
+from `/Users/anthony/.local/bin/claude agents --json --all`, then
+`/usr/bin/open "claude://resume?session=<sessionId>"`. `--session-id` is
+ignored with `--bg`, and Haiku cannot use `auto` permission mode. Keep long
+envelopes in a file under the run tree and name its absolute path in the
+prompt. Where a runtime offers background-task chips instead, one chip
+serves the same purpose. The prompt must stand alone, the receiving
+session shares no context:
 
 - The kickoff line: `Implement <Project>, <next unit label and ID>: <title>, at <absolute plan path>`
 - **Three docs to read first**, absolute paths. The plan file *including its Build log* is always one, and `docs/runs/<plan-id>/INDEX.md` is always the second when the plan keeps a record tree. For the third, name the best that actually exists, checked rather than assumed: a handoff or progress doc (`docs/HANDOFF.md`, `docs/PROGRESS.md`, `docs/CODEX-HANDOFF.md`), the project's governing skill, its `README.md`, or its user manual. Never name a file you haven't confirmed is there.
@@ -350,9 +363,8 @@ the receiving session shares no context:
 - The safety facts that matter for that section: deploy commands, branch warnings, what not to touch, where credentials live, whether real people's data is in scope.
 - A gate: confirm the Build log shows the preceding unit complete; if it doesn't, stop and report rather than working.
 
-The chip's one-line summary carries `Model: X, effort: Y` so Anthony can set
-the picker before clicking. Chips complement the copy box, never replace it,
-they don't survive an app restart. Dismiss a chip that gets superseded.
+State `Model: X, effort: Y` in the reply so Anthony can check the picker.
+The started chat complements the copy box, never replaces it.
 
 ### Chats that aren't a Steps section
 
