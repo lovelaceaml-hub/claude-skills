@@ -28,6 +28,8 @@ description: Convert corrections, preferences, repeated failures, or desired age
 
 Prefer project facts over global rules and skills over long always-loaded procedures. When a rule has both a binding principle and an operating procedure, the shared policy keeps only a one-line binding statement and the skill that owns the procedure carries the detail: the record tree scaling by lane count and the default one-coordinator, one-or-two-writer run shape live in `parallel-runner` and `steps`, not spelled out again in the policy.
 
+**Scope note.** This file's procedure (worktrees, dispatch mechanics, review and verification steps) applies to every project. Its specific model picks, pool assignments, lane caps, spill order, and reviewer-by-completion-boundary defaults are the legacy-workflow policy (`core.md` line 8, `skills/ai-os/SKILL.md` lines 12 to 14). AI_Project_Operating_System itself, new work with no project folder, and any project adopted onto the AI Project Operating System use `core.md`'s routing and decision 0005's speed profile for those instead; where a number or model pick here differs, decision 0005 wins.
+
 ## Rule freeze
 
 After the 2026-09-10 Workflow Prune consolidation lands, a rule freeze begins: no policy or skill edits until two product plans have run through the workflow untouched. A correction discovered during the freeze still gets triaged with this skill and recorded, but it waits for the freeze to lift before it is written into policy or a skill, unless it is a safety or data-loss defect.

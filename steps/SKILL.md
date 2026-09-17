@@ -16,6 +16,8 @@ description: >-
   <lane ID>: <lane title> at <path>".
 ---
 
+**Scope note.** This file's procedure (worktrees, dispatch mechanics, review and verification steps) applies to every project. Its specific model picks, pool assignments, lane caps, spill order, and reviewer-by-completion-boundary defaults are the legacy-workflow policy (`core.md` line 8, `skills/ai-os/SKILL.md` lines 12 to 14). AI_Project_Operating_System itself, new work with no project folder, and any project adopted onto the AI Project Operating System use `core.md`'s routing and decision 0005's speed profile for those instead; where a number or model pick here differs, decision 0005 wins.
+
 # Steps mode
 
 This skill has three implementation modes. In all modes, planning ends with a choice and implementation starts in a fresh chat. The plan file is the shared memory between chats.

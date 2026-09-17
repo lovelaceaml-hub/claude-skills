@@ -1,5 +1,7 @@
 # Pool-aware routing
 
+**Scope: legacy-workflow default.** This table is the pool-routing policy for projects still pinned to their legacy workflow (`core.md` line 8). AI_Project_Operating_System itself, new work with no project folder, and any project adopted onto the AI Project Operating System instead use `core.md`'s routing and decision 0005's speed profile; where this table differs, decision 0005 wins.
+
 The routing table for every project and every runtime. `steps/SKILL.md` points here; this file is the authority on which job runs where.
 
 **Never hardcode a utilization number.** Read `/Users/anthony/Projects/ai-usage-dashboard/data/status.json` live. Percentages in this file appear only as dated examples.

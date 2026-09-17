@@ -3,6 +3,8 @@ name: finish-and-verify
 description: Finish project or artifact work with proportional testing, real-user validation, diff inspection, risk-based review, documentation and link updates, private GitHub backup, and an evidence-based handoff. Use when Anthony says finish, verify, test everything, review the work, make sure it works, complete the project, prepare a handoff, back it up, or when file-changing owned-project work is ready to conclude.
 ---
 
+**Scope note.** This file's procedure (worktrees, dispatch mechanics, review and verification steps) applies to every project. Its specific model picks, pool assignments, lane caps, spill order, and reviewer-by-completion-boundary defaults are the legacy-workflow policy (`core.md` line 8, `skills/ai-os/SKILL.md` lines 12 to 14). AI_Project_Operating_System itself, new work with no project folder, and any project adopted onto the AI Project Operating System use `core.md`'s routing and decision 0005's speed profile for those instead; where a number or model pick here differs, decision 0005 wins.
+
 # Finish And Verify
 
 ## Reconfirm the contract
