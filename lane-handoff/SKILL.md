@@ -344,15 +344,43 @@ box as the fallback. Count the chain: after five automatic handoffs in a
 row with no reply from Anthony, the fifth chat stops and waits. Destructive
 actions, production deploys, and Anthony-only decisions still stop and ask.
 
-Launch (proven on this Mac 2026-09-17, no keyboard or mouse control): from
-the project folder run
-`env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT /Users/anthony/.local/bin/claude --bg --permission-mode auto "<prompt>"`,
-read the short id from the `backgrounded` line, get the full `sessionId`
-from `/Users/anthony/.local/bin/claude agents --json --all`, then
-`/usr/bin/open "claude://resume?session=<sessionId>"`. `--session-id` is
-ignored with `--bg`, and Haiku cannot use `auto` permission mode. Keep long
-envelopes in a file under the run tree and name its absolute path in the
-prompt. Where a runtime offers background-task chips instead, one chip
+Launch (proven on this Mac 2026-09-18, no keyboard or mouse control). The
+goal is a named app chat Anthony can see and answer on his phone. A bare
+`--bg` chat is not that: the app gets an untitled, view-only copy while the
+background process owns it (sending a message there crashes it), and it
+never appears on his phone, so its questions go unanswered. Steps:
+
+1. From the project folder run
+   `env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT /Users/anthony/.local/bin/claude --bg --permission-mode auto --model <model> --strict-mcp-config --mcp-config <file holding {"mcpServers":{}}> -- "<short bootstrap>"`.
+   The `--` is required: `--mcp-config` takes several values and otherwise
+   swallows the prompt. The empty MCP config stops the chat from halting on
+   the "New MCP server found" approval prompt, which a background chat
+   cannot answer; omit it only when the section needs a project MCP server.
+   A short bootstrap ("Say ready and wait") is enough; the real kickoff goes
+   in step 5.
+2. Read the short id from the `backgrounded` line and get the full
+   `sessionId` from `/Users/anthony/.local/bin/claude agents --json --all`.
+   Wait until its transcript exists at
+   `~/.claude/projects/<cwd with / replaced by ->/<sessionId>.jsonl`; an
+   import before that fails (`transcript_missing` in
+   `~/Library/Logs/Claude/main.log`) and leaves nothing in the app.
+3. `claude stop <short id>` so the app, not the background process, will
+   own the chat, then `/usr/bin/open "claude://resume?session=<sessionId>"`.
+   Confirm `list_sessions` shows `local_<sessionId>`; if not, read the log
+   line and retry the open once.
+4. `set_session_title` on `local_<sessionId>` using the "Naming the chat"
+   phrasing, and `set_remote_control` enabled so it shows on Anthony's phone
+   and at claude.ai/code. Then `set_session_model` and `set_session_effort`
+   to the setup line's values: once the app owns the chat it runs the app's
+   default model, not the `--model` given at launch.
+5. `send_message` the full kickoff prompt to `local_<sessionId>`; the result
+   must say "delivered", and `get_session` must show `isRunning: true`.
+
+`--session-id` is ignored with `--bg`, and Haiku cannot use `auto`
+permission mode. Keep long envelopes in a file under the run tree and name
+its absolute path in the prompt. Tell Anthony the chat's title and link it as
+`[title](#local_<sessionId>)`. `claude://code/new?q=` only drafts a message
+he must send himself; never present it as a started chat. Where a runtime offers background-task chips instead, one chip
 serves the same purpose. The prompt must stand alone, the receiving
 session shares no context:
 
