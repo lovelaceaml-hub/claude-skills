@@ -758,10 +758,10 @@ consume one of the five unsuccessful review results in the escalation ladder bel
 **Escalation ladder:** initial attempt, then fresh correction attempts with new
 canaries after failed reviews. Two ladders run at once and they are separate.
 
-*The writer ladder, for repeated failure at the same unit.* Three unsuccessful
-attempts on Luna move that unit to `gpt-5.6-terra`; two more unsuccessful
-attempts there move it to `gpt-5.6-sol`; only if Sol also fails does it go to
-Anthony. An attempt counts as unsuccessful when it fails its review, misses its
+*The writer ladder, for failure at the same unit (Anthony, 2026-09-23).* One
+unsuccessful attempt moves that unit at once to a fresh writer one model higher,
+never back to the same writer: Luna, then `gpt-5.6-terra`, then `gpt-5.6-sol`;
+only if Sol also fails does it go to Anthony. An attempt counts as unsuccessful when it fails its review, misses its
 canary, writes outside the allowlist, mutates git state, times out, or reports
 `blocked` on something that is not an Anthony-only decision. A `blocked` the
 coordinator can answer through `--resume` is the same attempt continuing and
