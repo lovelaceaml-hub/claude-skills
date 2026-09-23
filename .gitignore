@@ -1,1 +1,4 @@
 .DS_Store
+
+# Plugin skills the Claude desktop app syncs in; not ours to back up.
+synced/

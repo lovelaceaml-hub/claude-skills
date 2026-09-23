@@ -1,6 +1,6 @@
 # Anthony's shared agent skills
 
-This private repository is the canonical home for 27 active skills shared by Claude,
+This private repository is the canonical home for 28 active skills shared by Claude,
 Codex, and Antigravity. They preserve Anthony's workflows and project safeguards across
 models, runtimes, and new conversations without copying rules into several places.
 
@@ -14,6 +14,7 @@ models, runtimes, and new conversations without copying rules into several place
 | `docx-reports` | The codex-dispatch pattern for compiled Word reports, plus this Mac's docx toolchain |
 | `excel-workbooks` | This Mac's Excel toolchain facts and gotchas; points to the bundled `xlsx` skill for workflows |
 | `education-recap` | Turn a raw church transcript into clean, usable documents, a de-garbled Markdown transcript split by section, plus review summaries and/or "polished manuscripts" of the teaching, however many the recording actually calls for |
+| `live-app-release` | Release, promote, or roll back a change to an app that is already live: branch first, then full replace or opt-in switch |
 | `finish-and-verify` | How to finish work: testing, review, docs, backup, evidence-based handoff |
 | `instruction-maintenance` | Where a lesson should durably live (prompt, project docs, policy, skill, memory, hook) |
 | `interview` | Interview or grill Anthony, build a spec from a rough idea, or stress-test an existing plan, then write it down |

@@ -29,8 +29,10 @@ fellowship, or a mix. So:
 
 ## Inputs
 
-- Anthony may hand you a path (`.txt` or `.docx`). Default search: `~/Documents/Video
-  Transcripts/<site>/<lesson>/`; also check `~/Downloads/*-transcript.txt`.
+- Anthony may hand you a path (`.txt` or `.docx`). Default search (Google Drive, moved off the
+  Mac in September 2026): `/Users/anthony/Library/CloudStorage/GoogleDrive-lovelace.aml@gmail.com/My Drive/Anthony Mac Storage/Media/Video Transcripts/`
+  and `.../Anthony Mac Storage/Browser Shield/Video Transcripts/`; also check
+  `~/Downloads/*-transcript.txt`.
 - Reading: prefer the `.txt`. If only `.docx` exists, `pandoc` is NOT installed here; use
   `textutil -convert txt -output /tmp/t.txt "<file>.docx"` then read the txt.
 
@@ -168,10 +170,15 @@ Be **faithful to the speaker** in every mode. Do NOT rewrite transcript content 
 sermon prose. The `watv-voice` skill is not a rewriter here; consult it only for correct church
 terminology or a light optional intro line. Faithfulness beats stylistic polish.
 
-## Word-doc formatting (via docx-js, no `npm install`)
+## Word-doc formatting (Python generators with python-docx)
 
-Run the generator with `NODE_PATH` pointing at an existing docx install:
-`NODE_PATH="/Users/anthony/Projects/website-to-word/node_modules" node <generator>.js`.
+The generators are Python (`~/Projects/education-recaps/generators/*.py`, shared styling in
+`generators/word-helpers.py`). Run them with a Python that has python-docx, for example
+`/Library/Frameworks/Python.framework/Versions/3.13/bin/python3 generators/<generator>.py` from
+the project folder (the plain `/usr/bin/python3` has no python-docx). The old docx-js route
+(`NODE_PATH` into `website-to-word/node_modules`) is retired; that folder no longer exists. The
+layout rules below describe the look the Python helpers reproduce; the twips and `TableLayoutType`
+notes are from the old JS builder and apply only as layout intent.
 
 **The durable generators, the reusable builder set, worked examples, and plain-language guides
 live in the git-backed project `~/Projects/education-recaps/`** (see its `docs/` and
