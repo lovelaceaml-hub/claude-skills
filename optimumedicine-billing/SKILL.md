@@ -22,7 +22,7 @@ This is Anthony's **job**, not a hobby project: he is the incoming Revenue Cycle
 
 ## Pulling new Plaud work transcripts (recipe, verified 2026-08-19)
 
-The transcript corpus is `NEW OPTIMUMEDICINE/Reference Documents/Transcripts/` (PHI-bearing, gitignored, never travels). New work recordings arrive in Personal Plaud; the exporter is `~/Projects/personal-plaud/scripts/export_optimumedicine_notes.py` (its `DEST_DIR` points at Transcripts/ since 2026-08-19).
+The transcript corpus is `NEW OPTIMUMEDICINE/Reference Documents/Transcripts/` (PHI-bearing, gitignored, never goes to GitHub; OneDrive2-OptimuMedicine or Google Drive are allowed since 2026-09-22). New work recordings arrive in Personal Plaud; the exporter is `~/Projects/personal-plaud/scripts/export_optimumedicine_notes.py` (its `DEST_DIR` points at Transcripts/ since 2026-08-19).
 
 1. `cd ~/Projects/personal-plaud && .venv/bin/python3 scripts/export_optimumedicine_notes.py --scan` (read-only; writes `data/optimumedicine_scan.{md,json}`). Snapshot the JSON into the session's working folder immediately.
 2. **Filename-dedupe gate:** compute each candidate's target filename (the target recording's title through `export.filename`; a not-yet-split section child renders as `<parent date> - <section title>`) and EXCLUDE every candidate whose file already exists in Transcripts/. Old `-pN` split children reappear in every scan with no export keys — that residue is expected, not an error, and naive auto-approval would duplicate them.
