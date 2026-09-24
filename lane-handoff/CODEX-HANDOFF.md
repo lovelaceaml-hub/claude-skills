@@ -34,18 +34,18 @@ The skill now tells Anthony **which model, which effort level, and whether to us
 
 | Tier | Model | Use it for |
 | --- | --- | --- |
-| frontier | `gpt-5.6-sol` | architecture, irreversible work, debugging a repeat failure, normal build sections |
-| balanced | `gpt-5.6-terra` | a spelled-out build section; substantial parallel sub-agent work |
-| fast | `gpt-5.6-luna` through the tuned `executor_luna` role when available | mechanical, repeatable work: extraction, classification, transformation, structured summaries |
+| frontier | `gpt-6-astra` | architecture, irreversible work, debugging a repeat failure, normal build sections |
+| balanced | `gpt-6-sol` | a spelled-out build section; substantial parallel sub-agent work |
+| fast | `gpt-6-luna` through the tuned `executor_luna` role when available | mechanical, repeatable work: extraction, classification, transformation, structured summaries |
 
 Use the current `/model` picker and `/Users/anthony/.codex/agents/*.toml` as the source for availability. This companion does not maintain the broader model catalog.
 
-**Efforts:** `low` / `medium` / `high` / `xhigh` are normal section choices; tuned 5.6 roles may pin `max`. Confirm current support before recommending a rung outside the section setup line.
+**Efforts:** `low` / `medium` / `high` / `xhigh` are normal section choices; tuned GPT-6 roles may pin `max`. Confirm current support before recommending a rung outside the section setup line.
 
 **Where Anthony changes it:** the `/model` picker, or per-run flags:
 
 ```bash
-codex -c model=gpt-5.6-sol -c model_reasoning_effort=high
+codex -c model=gpt-6-astra -c model_reasoning_effort=high
 ```
 
 Don't tell him to hand-edit `/Users/anthony/.codex/config.toml` for one section. That file is the audited baseline and `/Users/anthony/.claude/scripts/audit-ai-system.sh` checks its required settings.
@@ -56,7 +56,7 @@ Don't tell him to hand-edit `/Users/anthony/.codex/config.toml` for one section.
 
 The post-planning choice, the fresh-chat rule, and the closing block in `lane-handoff/SKILL.md`'s "Finishing a section" are identical. Steps uses one section per chat; Full project uses one fresh chat for the entire plan. Only four runtime details differ:
 
-1. The names in the setup line (`gpt-5.6-sol · high`, not `Opus 5 · high`).
+1. The names in the setup line (`gpt-6-astra · high`, not `Opus 5 · high`).
 2. Claude and Codex stay solo by default. `ultracode` or an approved plan may authorize a named fan-out; concurrent writers need disjoint absolute-path ownership and shared integration is sequential. Before an authorized wide fan-out, start a fresh Codex process and prove the bounded canary; stop and report on capacity or quota failure rather than retrying automatically.
 3. **The closing questions.** You have no clickable buttons. Ask the same questions as a numbered list Anthony answers by typing a number: route, his to-dos, recommended model or the alternative, start the next section. Everything above them (status list, links, the model/effort/agents/reviewer block, the plain-language reason, the copy box, "What I need from you") is written exactly as the skill specifies.
 4. **No chip.** You cannot create background-task chips, so skip that step entirely. The copy box carries the whole handoff, which is why every path inside it must be absolute. On "yes, start the next section," hand him the copy box and stop; you also have no way to archive the chat, so say the section belongs in a fresh one and leave it there.

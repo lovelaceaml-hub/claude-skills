@@ -15,7 +15,7 @@
  *
  * Usage:
  *   node dispatch.mjs --cwd <projectRoot> --order <work-order.md>
- *     [--model gpt-5.6-luna] [--effort max] [--sandbox workspace-write|read-only]
+ *     [--model gpt-6-luna] [--effort max] [--sandbox workspace-write|read-only]
  *     [--resume <thread_id>] [--timeout-s 3600] [--idle-timeout-s 420]
  *     [--events <events.jsonl>] [--last-message <file>] [--allow-network]
  *     [--codex-bin <path>] [--notify-label "<project> — <section>"]
@@ -84,7 +84,7 @@ function parseArgs(argv) {
   const opts = {
     cwd: null,
     order: null,
-    model: 'gpt-5.6-luna',
+    model: 'gpt-6-luna',
     effort: 'max',
     sandbox: 'workspace-write',
     resume: null,

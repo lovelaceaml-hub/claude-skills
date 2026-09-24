@@ -89,7 +89,7 @@ it never dispatches or launches the attack itself.
 1. **Persist the draft first.** Write it to a real absolute path: the project's `docs/` as a `DRAFT-` prefixed file (e.g., `docs/DRAFT-SPEC-<topic>.md`), or a clear `DRAFT` marker at the top of the existing plan file when grilling one. Attackers get that absolute path, never pasted text. One owner, one moment: this planning chat removes the DRAFT marker, and renames a `DRAFT-` prefixed file to its final name, at Closing step 2, before it prints the kickoff prompt, so the path pasted into that prompt is already final. The attack itself still launches only alongside the first implementation unit, never before it; that timing governs when attackers run, not when the marker comes off.
 2. **Required dispatch route: the codex-dispatch skill's read-only runner** (`/Users/anthony/.claude/skills/codex-dispatch/SKILL.md`, "Read-only variants", full isolation flags, JSON events, idle/hard watchdogs). The bare command
    ```
-   codex exec --sandbox read-only -C "<project path>" -m gpt-5.6-sol -c model_reasoning_effort=high -
+   codex exec --sandbox read-only -C "<project path>" -m gpt-6-astra -c model_reasoning_effort=high -
    ```
    is a copy-paste fallback shown to Anthony ONLY when the runner itself cannot run, never a substitute run directly in its place.
 3. **Attack mandate:** artifact + attack, ALL material objections, severity-ranked, with evidence required for each. Fewer than 5 objections is allowed only if it states plainly what it checked. **Approval ("looks good", "no issues") is not an allowed output.**

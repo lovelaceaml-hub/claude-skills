@@ -43,11 +43,11 @@
 # Example:
 #   /Users/anthony/.claude/skills/codex-dispatch/scripts/ledger-append.sh \
 #     dispatch_id=abc123 attempt=1 project="Claude-Codex Orchestrator" \
-#     section="Section 1" role=executor model=gpt-5.6-luna effort=max \
+#     section="Section 1" role=executor model=gpt-6-luna effort=max \
 #     sandbox=workspace-write network=false timed_out=false canary_ok=true \
 #     allowlist_ok=true thread_id=thr_xyz exit_status=0 duration_s=42.3 \
 #     input_tokens=1200 cached_input_tokens=300 output_tokens=800 total_tokens=2000 \
-#     routed_model=gpt-5.6-luna \
+#     routed_model=gpt-6-luna \
 #     concurrency_note="one writer" outcome=pass notes="smoke test"
 
 set -euo pipefail

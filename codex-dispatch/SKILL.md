@@ -2,7 +2,7 @@
 name: codex-dispatch
 description: >-
   Dispatch bounded implementation work from a Claude Code chat to Codex's
-  executor (currently gpt-5.6-luna) via non-interactive `codex exec`, with
+  executor (currently gpt-6-luna) via non-interactive `codex exec`, with
   clean-env isolation, timeouts, a diff-vs-allowlist review loop, and a
   per-dispatch ledger. Use when Fable (the coordinator) is implementing a
   plan section whose lane is Codex, when Anthony says "dispatch this section
@@ -26,9 +26,16 @@ attempt. Anthony never has to relay messages between the two runtimes.
 
 Role-first wording throughout this skill: "the executor" means whichever
 Codex model is currently tuned for bounded production builds, **currently
-gpt-5.6-luna**. If that model gets renamed or replaced, swap the name, not
-the procedure. The same applies to "the critic" (currently gpt-5.6-sol) and
-"the document/fact reviewer" (currently gpt-5.6-terra).
+gpt-6-luna**. If that model gets renamed or replaced, swap the name, not
+the procedure. The same applies to "the critic" (currently gpt-6-astra) and
+"the document/fact reviewer" (currently gpt-6-sol).
+
+Role nicknames predate the GPT-6 models (Anthony, 2026-09-23): "Luna" is the
+executor (`gpt-6-luna`), "Terra" is the document/fact reviewer and
+`coordinator_terra` (`gpt-6-sol`), and "Sol" is the critic and `planner_sol`
+(`gpt-6-astra`). The one exception is "root Sol", the interactive Codex
+controller, which runs the `~/.codex/config.toml` default (baseline
+`gpt-6-sol`). Always pass the model id, never the nickname.
 
 ## When to use / never use
 
@@ -76,11 +83,11 @@ fresh-chat prompt; do not start Codex in the background automatically.
 - **Haiku** sweeps before any of them: dead links, missing files, stale README
   quick links, Build-log and trailer format. It is not a review and never
   substitutes for one.
-- **The executor (currently gpt-5.6-luna)** builds. Max effort,
+- **The executor (currently gpt-6-luna)** builds. Max effort,
   workspace-write sandbox. Never reviews its own work.
-- **The critic (currently gpt-5.6-sol)** is a read-only critic of plans and
+- **The critic (currently gpt-6-astra)** is a read-only critic of plans and
   research, never of the executor's code (see review direction below).
-- **The document/fact reviewer (currently gpt-5.6-terra)** is a read-only
+- **The document/fact reviewer (currently gpt-6-sol)** is a read-only
   reviewer for document, fact, completeness, quote, link, and register checks,
   the routine choice for that work, not an escalation. It may also review code
   diffs **Claude** wrote, which spends Codex's pool instead of Claude's scarce
@@ -198,6 +205,13 @@ node /Users/anthony/.claude/skills/codex-dispatch/scripts/compile-order.mjs \
   --out "<absolute path for the compiled order>"
 ```
 
+A Luna order copies the plan section's own text in verbatim under `## Plan
+section (verbatim)`, so task prose outside the envelope fields reaches the
+executor. Compilation fails closed when the section has no `In scope` or
+`Acceptance` field and no task prose besides the allowlist and setup lines
+(2026-09-23: a prose-only section compiled to an allowlist and a contract,
+and the executor guessed the design).
+
 Git targets derive their project root from the allowlisted paths. For a
 non-Git target, also pass `--project-root "<absolute validated project root>"`;
 the compiler never promotes a broad common parent into a guessed project root.
@@ -241,7 +255,7 @@ that block is absent or holds a non-absolute path -- it never infers paths
 from prose. `--self-test` exercises all of it. Review the compiled order
 before dispatching; the compiler removes the typing, not the judgement.
 
-**Why the contract has to be pasted in, not referenced:** `-m gpt-5.6-luna`
+**Why the contract has to be pasted in, not referenced:** `-m gpt-6-luna`
 on a bare `codex exec` call does NOT load
 `~/.codex/agents/executor_luna.toml`, role files are an interactive-app
 concept, read by the Codex desktop/CLI chat surface, not by `codex exec`.
@@ -262,7 +276,7 @@ codex exec -s workspace-write --json --ignore-user-config --ignore-rules \
   -c allow_login_shell=false \
   -c approval_policy=never -c sandbox_workspace_write.network_access=false \
   -C "<git rev-parse --show-toplevel of the project>" \
-  -m gpt-5.6-luna -c model_reasoning_effort=<effort from the routing table> - < work-order.md
+  -m gpt-6-luna -c model_reasoning_effort=<effort from the routing table> - < work-order.md
 ```
 
 Never run this shape directly with Bash. Run it through the runner:
@@ -271,7 +285,7 @@ Never run this shape directly with Bash. Run it through the runner:
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/dispatch.mjs \
   --cwd "<project root, must be the git repo top level>" \
   --order "<absolute path to the compiled work-order file>" \
-  --model gpt-5.6-luna --effort <effort from the routing table> --sandbox workspace-write \
+  --model gpt-6-luna --effort <effort from the routing table> --sandbox workspace-write \
   --timeout-s 3600 --idle-timeout-s 420 \
   --events "<absolute path to a scratch .jsonl file>" \
   --last-message "<absolute path to a scratch file for the full final message>" \
@@ -319,7 +333,7 @@ characters).
 | --- | --- |
 | `--cwd` | Project root; must equal `git rev-parse --show-toplevel` (refused otherwise unless `--sandbox read-only`) |
 | `--order` | Absolute path to the compiled work-order file, piped to the child's stdin |
-| `--model` | Default `gpt-5.6-luna` |
+| `--model` | Default `gpt-6-luna` |
 | `--effort` | Default `max` if omitted, a fallback only; always pass the value the routing table's row prescribes for this job (`high` for implementation, `xhigh` for documents with explicit acceptance criteria, `max` only when a plan's setup line calls for it) |
 | `--sandbox` | `workspace-write` (default) or `read-only` |
 | `--resume` | A prior `thread_id`, see Resume rule below |
@@ -475,14 +489,14 @@ scratch path under that same `$SCRATCH` directory:
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/dispatch.mjs \
   --cwd "/Users/anthony/.claude/worktrees/2026-09-04-example/L1" \
   --order "$SCRATCH/L1-work-order.md" \
-  --model gpt-5.6-luna --effort high --sandbox workspace-write \
+  --model gpt-6-luna --effort high --sandbox workspace-write \
   --timeout-s 3600 --idle-timeout-s 420 \
   --events "$SCRATCH/L1-events.jsonl" \
   --last-message "$SCRATCH/L1-last-message.txt"
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/dispatch.mjs \
   --cwd "/Users/anthony/.claude/worktrees/2026-09-04-example/L2" \
   --order "$SCRATCH/L2-work-order.md" \
-  --model gpt-5.6-luna --effort high --sandbox workspace-write \
+  --model gpt-6-luna --effort high --sandbox workspace-write \
   --timeout-s 3600 --idle-timeout-s 420 \
   --events "$SCRATCH/L2-events.jsonl" \
   --last-message "$SCRATCH/L2-last-message.txt"
@@ -695,7 +709,7 @@ codex exec -s workspace-write --json --ignore-user-config --ignore-rules \
   -c features.hooks=false -c web_search=disabled -c project_doc_max_bytes=0 \
   -c allow_login_shell=false \
   -c approval_policy=never -c sandbox_workspace_write.network_access=false \
-  -C "<project root>" -m gpt-5.6-luna -c model_reasoning_effort=<effort from the routing table> \
+  -C "<project root>" -m gpt-6-luna -c model_reasoning_effort=<effort from the routing table> \
   resume <thread_id> - < followup.md
 ```
 Same source-of-truth rule as "The dispatch command" above: pass the
@@ -760,8 +774,8 @@ canaries after failed reviews. Two ladders run at once and they are separate.
 
 *The writer ladder, for failure at the same unit (Anthony, 2026-09-23).* One
 unsuccessful attempt moves that unit at once to a fresh writer one model higher,
-never back to the same writer: Luna, then `gpt-5.6-terra`, then `gpt-5.6-sol`;
-only if Sol also fails does it go to Anthony. An attempt counts as unsuccessful when it fails its review, misses its
+never back to the same writer: Luna, then `gpt-6-sol`, then `gpt-6-astra`;
+only if `gpt-6-astra` also fails does it go to Anthony. An attempt counts as unsuccessful when it fails its review, misses its
 canary, writes outside the allowlist, mutates git state, times out, or reports
 `blocked` on something that is not an Anthony-only decision. A `blocked` the
 coordinator can answer through `--resume` is the same attempt continuing and
@@ -787,7 +801,7 @@ into a limit, that just burns the reset window for nothing.
 ## Read-only variants for the critic / document-fact reviewer
 
 Same command shape, three changes: `-s read-only`, the reviewer's model
-(`-m gpt-5.6-sol` or `-m gpt-5.6-terra`), effort `high`. No network config
+(`-m gpt-6-astra` or `-m gpt-6-sol`), effort `high`. No network config
 key is needed (read-only sandboxes don't take
 `sandbox_workspace_write.network_access`).
 
@@ -797,10 +811,10 @@ codex exec -s read-only --json --ignore-user-config --ignore-rules \
   -c allow_login_shell=false -c approval_policy=never \
   --skip-git-repo-check \
   -C "<project root>" \
-  -m gpt-5.6-sol -c model_reasoning_effort=high - < work-order.md
+  -m gpt-6-astra -c model_reasoning_effort=high - < work-order.md
 ```
 
-Through the runner: `--sandbox read-only --model gpt-5.6-sol --effort high`
+Through the runner: `--sandbox read-only --model gpt-6-astra --effort high`
 (the git-repo-root check is skipped for read-only dispatches, since a
 critique target may not be a repo at all, e.g. a standalone plan file).
 
@@ -817,13 +831,13 @@ columns empty. Decided 2026-09-10 after the ledger held 23 rows for about 46 Wav
 ```
 /Users/anthony/.claude/skills/codex-dispatch/scripts/ledger-append.sh \
   dispatch_id="<id>" attempt=1 project="<project name>" section="<section label>" \
-  role=executor model=gpt-5.6-luna effort=max sandbox=workspace-write \
+  role=executor model=gpt-6-luna effort=max sandbox=workspace-write \
   network=false timed_out=false canary_ok=true allowlist_ok=true \
   thread_id="<thread_id from the summary>" exit_status="<exit_code>" \
   duration_s="<duration_s from the summary>" \
   input_tokens="<usage.input_tokens>" cached_input_tokens="<usage.cached_input_tokens>" \
   output_tokens="<usage.output_tokens>" total_tokens="<usage.total_tokens>" \
-  routed_model=gpt-5.6-luna \
+  routed_model=gpt-6-luna \
   concurrency_note="one writer" outcome="pass|fail|blocked" notes="<one line>"
 ```
 

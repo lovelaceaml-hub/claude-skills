@@ -65,6 +65,24 @@ const ENVELOPE_FIELDS = [
   'Read first',
 ];
 const MISSING_FIELD = '(not specified in plan section)';
+// Envelope fields that carry the task itself. A Luna section needs at least
+// one of these or some task prose, otherwise the executor gets only an
+// allowlist and a contract and has to guess the design (2026-09-23 incident).
+const TASK_FIELDS = ['In scope', 'Acceptance'];
+// Setup-annotation labels that describe routing, not the task, so a line
+// carrying only one of these does not count as task prose.
+const NON_TASK_LABELS = [
+  ...ENVELOPE_FIELDS,
+  'Setup',
+  'Worktree',
+  'Depends on',
+  'Reviewers',
+  'Hygiene',
+  'Critique',
+  'Claude',
+  'Codex',
+  'Antigravity',
+];
 
 class CompileError extends Error {
   constructor(message, exitCode = 2) {
@@ -338,7 +356,7 @@ function isFenceClosing(line, opening) {
   );
 }
 
-function findAllowlistBlock(bodyLines) {
+function findAllowlistRange(bodyLines) {
   let index = 0;
   while (index < bodyLines.length) {
     const opening = parseFenceOpening(bodyLines[index]);
@@ -355,11 +373,52 @@ function findAllowlistBlock(bodyLines) {
       return undefined;
     }
     if (opening.info === 'allowlist') {
-      return bodyLines.slice(index + 1, closingIndex);
+      return { start: index, end: closingIndex };
     }
     index = closingIndex + 1;
   }
   return undefined;
+}
+
+function findAllowlistBlock(bodyLines) {
+  const range = findAllowlistRange(bodyLines);
+  return range ? bodyLines.slice(range.start + 1, range.end) : undefined;
+}
+
+// The section's own text minus the allowlist fence (rendered separately),
+// with leading and trailing blank lines trimmed.
+function extractSectionText(bodyLines) {
+  const range = findAllowlistRange(bodyLines);
+  const kept = range
+    ? [...bodyLines.slice(0, range.start), ...bodyLines.slice(range.end + 1)]
+    : [...bodyLines];
+  while (kept.length > 0 && !kept[0].trim()) {
+    kept.shift();
+  }
+  while (kept.length > 0 && !kept.at(-1).trim()) {
+    kept.pop();
+  }
+  return kept;
+}
+
+function requireTaskContent(sectionLines, envelope, planPath, sectionId) {
+  const hasTaskField = envelope.some(
+    ([label, value]) => TASK_FIELDS.includes(label) && value !== MISSING_FIELD,
+  );
+  if (hasTaskField) {
+    return;
+  }
+  const labels = [...NON_TASK_LABELS].sort((left, right) => right.length - left.length);
+  const labelLine = new RegExp(
+    `^\\s*(?:[-*]\\s+)?(?:${labels.map(escapeRegExp).join('|')})\\s*:`,
+    'iu',
+  );
+  const prose = sectionLines.filter((line) => line.trim() && !labelLine.test(line));
+  if (prose.length === 0) {
+    throw new CompileError(
+      `Plan "${planPath}" section "${sectionId}" has no task: no ${TASK_FIELDS.join(' or ')} field and no task prose besides the allowlist and setup lines. Add the task to the plan section. No output was written.`,
+    );
+  }
 }
 
 function extractAllowlist(bodyLines, planPath, sectionId) {
@@ -754,7 +813,7 @@ async function readRoleMaterial(role) {
   }
 }
 
-function renderOrder({ sectionId, headingText, role, projectRoot, envelope, paths, material, roleFacts }) {
+function renderOrder({ sectionId, headingText, role, planPath, projectRoot, envelope, sectionLines, paths, material, roleFacts }) {
   const dispatchId = `${slugify(sectionId)}-${role}-a1`;
   const canary = createCanary();
   const lines = [
@@ -773,6 +832,14 @@ function renderOrder({ sectionId, headingText, role, projectRoot, envelope, path
   ];
 
   if (role === 'luna') {
+    lines.push(
+      '## Plan section (verbatim)',
+      '',
+      `Copied from ${planPath}. This is the task. The execution envelope above only summarizes it; if the two disagree, stop and report \`blocked\` instead of guessing.`,
+      '',
+      ...sectionLines,
+      '',
+    );
     lines.push('## File allowlist', '', ...paths.map((path) => `- ${path}`), '');
   } else if (role === 'doc-writer') {
     lines.push('## Documentation write allowlist', '', ...roleFacts.scopePaths.map((path) => `- ${path}`), '');
@@ -825,6 +892,10 @@ async function compileOrder({ planPath, sectionId, role, declaredProjectRoot, fa
   const paths = extractAllowlist(section.bodyLines, planPath, sectionId);
   const projectRoot = await findProjectRoot(planPath, paths, declaredProjectRoot);
   await validatePlanPaths(paths, projectRoot);
+  const sectionLines = extractSectionText(section.bodyLines);
+  if (role === 'luna') {
+    requireTaskContent(sectionLines, envelope, planPath, sectionId);
+  }
   const [material, roleFacts] = await Promise.all([
     readRoleMaterial(role),
     readRoleFacts(role, factsPath, projectRoot, paths),
@@ -834,8 +905,10 @@ async function compileOrder({ planPath, sectionId, role, declaredProjectRoot, fa
     sectionId,
     headingText: section.headingText,
     role,
+    planPath,
     projectRoot,
     envelope,
+    sectionLines,
     paths,
     material,
     roleFacts,
@@ -897,6 +970,9 @@ async function runSelfTest() {
   const relativeAllowlistPlanPath = join(fixtureRoot, 'relative-allowlist.md');
   const symlinkAllowlistPlanPath = join(fixtureRoot, 'symlink-allowlist.md');
   const missingFieldsPlanPath = join(fixtureRoot, 'missing-fields.md');
+  const proseOnlyPlanPath = join(fixtureRoot, 'prose-only.md');
+  const noTaskPlanPath = join(fixtureRoot, 'no-task.md');
+  const noTaskOutputPath = join(fixtureRoot, 'no-task-output.md');
   const missingOutputPath = join(fixtureRoot, 'missing-output.md');
   const relativeOutputPath = join(fixtureRoot, 'relative-output.md');
   const writtenOutputPath = join(fixtureRoot, 'written-output.md');
@@ -1061,6 +1137,29 @@ ${escapedLink}
 
 ## Section 8 — Missing fields
 Lane: Codex
+Tighten the form's error message.
+\`\`\`allowlist
+${allowedPathOne}
+\`\`\`
+`;
+  const proseOnlyPlan = `# Fixture plan
+
+## Section 9 — Prose only
+Setup: gpt-6-luna · high · Lane: Codex
+Rename the submit button to Send and keep its click handler unchanged.
+
+\`\`\`allowlist
+${allowedPathOne}
+\`\`\`
+
+Leave the button colour alone.
+`;
+  const noTaskPlan = `# Fixture plan
+
+## Section 10 — No task
+Setup: gpt-6-luna · high · Lane: Codex
+- Lane: Codex
+Worktree: shared, single writer
 \`\`\`allowlist
 ${allowedPathOne}
 \`\`\`
@@ -1080,6 +1179,7 @@ ${allowedPathOne}
     '# Non-Git fixture plan',
     '',
     '## Section 4 — Bounded local files',
+    'Copy one.txt into two.txt.',
     '```allowlist',
     nonGitPathOne,
     nonGitPathTwo,
@@ -1090,6 +1190,7 @@ ${allowedPathOne}
     '# Ambiguous non-Git fixture plan',
     '',
     '## Section 4 — Cross-project files',
+    'Copy one.txt into outside.txt.',
     '```allowlist',
     nonGitPathOne,
     otherNonGitPath,
@@ -1571,6 +1672,48 @@ ${allowedPathOne}
         assert(result.stdout.includes(`Read first: ${MISSING_FIELD}`), 'missing Read first field used the wrong placeholder');
       },
     },
+    {
+      name: 'Luna order carries the whole plan section, nested details included',
+      run: async () => {
+        const result = await runCli(
+          ['--plan', validPlanPath, '--section', 'Section 4', '--role', 'luna'],
+          fixtureRoot,
+        );
+        assert(result.code === 0, `valid compile exited ${result.code}: ${result.stderr}`);
+        assert(result.stdout.includes('## Plan section (verbatim)'), 'Luna order has no verbatim plan section');
+        assert(result.stdout.includes('This remains inside Section 4.'), 'nested section prose was dropped');
+        assert(!result.stdout.includes('/not/in/section-four.ts'), 'the next section leaked into the order');
+        assert(!result.stdout.includes('# Comments are ignored.'), 'the allowlist fence was copied into the verbatim section');
+      },
+    },
+    {
+      name: 'section with task prose but no envelope fields keeps its prose',
+      run: async () => {
+        const result = await runCli(
+          ['--plan', proseOnlyPlanPath, '--section', 'Section 9', '--role', 'luna'],
+          fixtureRoot,
+        );
+        assert(result.code === 0, `prose-only compile exited ${result.code}: ${result.stderr}`);
+        assert(
+          result.stdout.includes('Rename the submit button to Send and keep its click handler unchanged.'),
+          'task prose before the allowlist was dropped',
+        );
+        assert(result.stdout.includes('Leave the button colour alone.'), 'task prose after the allowlist was dropped');
+        assert(result.stdout.includes(`In scope: ${MISSING_FIELD}`), 'missing In scope field used the wrong placeholder');
+      },
+    },
+    {
+      name: 'section with no task fails closed and writes nothing',
+      run: async () => {
+        const result = await runCli(
+          ['--plan', noTaskPlanPath, '--section', 'Section 10', '--role', 'luna', '--out', noTaskOutputPath],
+          fixtureRoot,
+        );
+        assert(result.code === 2, `no-task section exited ${result.code}, not 2`);
+        assert(result.stderr.includes('has no task'), `no-task error is not explicit: ${result.stderr}`);
+        assert(!(await pathExists(noTaskOutputPath)), 'no-task section still wrote an order');
+      },
+    },
   ];
 
   let passed = 0;
@@ -1592,6 +1735,8 @@ ${allowedPathOne}
     await writeFile(relativeAllowlistPlanPath, relativeAllowlistPlan, 'utf8');
     await writeFile(symlinkAllowlistPlanPath, symlinkAllowlistPlan, 'utf8');
     await writeFile(missingFieldsPlanPath, missingFieldsPlan, 'utf8');
+    await writeFile(proseOnlyPlanPath, proseOnlyPlan, 'utf8');
+    await writeFile(noTaskPlanPath, noTaskPlan, 'utf8');
     await writeFile(terraFactsPath, terraFacts, 'utf8');
     await writeFile(terraDocumentFactsPath, terraDocumentFacts, 'utf8');
     await writeFile(terraEmptyFactsPath, terraEmptyFacts, 'utf8');

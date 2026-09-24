@@ -10,7 +10,7 @@ that file.
 
 ## Executor (Luna, workspace-write build)
 
-Model: gpt-5.6-luna. Zero open decisions, an explicit absolute-path file
+Model: gpt-6-luna. Zero open decisions, an explicit absolute-path file
 allowlist, executable acceptance checks, and the full executor contract
 pasted in verbatim, closed with a fresh canary token.
 
@@ -88,10 +88,10 @@ Canary: <random token, e.g. 8 hex chars, generate fresh per attempt>
 
 ## Critic (Sol, read-only critique of plans and research)
 
-Model: gpt-5.6-sol. Sol runs through the same `codex exec` runner as the
+Model: gpt-6-astra. Sol runs through the same `codex exec` runner as the
 executor, but read-only and with an attack mandate instead of a build task.
 See SKILL.md "Read-only variants" for the command shape (`-s read-only`,
-`-m gpt-5.6-sol`, effort high, no network config key needed).
+`-m gpt-6-astra`, effort high, no network config key needed).
 
 ```markdown
 # Work order - Sol review - <project name> - <artifact under review>
@@ -151,12 +151,12 @@ to be balanced or to confirm it is fine. Identify:
 
 ## Reviewer (Terra, read-only document/fact review)
 
-Model: gpt-5.6-terra. Terra is the routine reviewer for document, fact,
+Model: gpt-6-sol. Terra is the routine reviewer for document, fact,
 completeness, quote, link, and register work, and the escalation reviewer
 when that work is risky or has failed Claude's review twice. It also reviews
 code diffs **Claude** wrote. A diff the Codex executor wrote stays out of
 scope; Claude grades Codex's code. Same `codex exec` shape as the critic
-(`-s read-only`, `-m gpt-5.6-terra`, effort high), but Terra receives FACTS
+(`-s read-only`, `-m gpt-6-sol`, effort high), but Terra receives FACTS
 ONLY, never the prior reviewers' conclusions, so its factual verdict is
 independent rather than an echo of what already got said.
 
@@ -271,7 +271,7 @@ do.>
 
 ## Doc-writer (internal project prose)
 
-Model: gpt-5.6-luna (`codex exec -s workspace-write -m gpt-5.6-luna -c
+Model: gpt-6-luna (`codex exec -s workspace-write -m gpt-6-luna -c
 model_reasoning_effort=high`). Build log entries, handoff docs, changelogs,
 README quick links, progress docs. Formulaic prose, written from facts the
 coordinator has already verified, read only by Anthony and future agents.
@@ -364,7 +364,7 @@ project root, and paths absent from the plan allowlist.
 
 ## Explorer (read-only bulk codebase exploration)
 
-Model: gpt-5.6-luna (`codex exec -s read-only -m gpt-5.6-luna -c
+Model: gpt-6-luna (`codex exec -s read-only -m gpt-6-luna -c
 model_reasoning_effort=xhigh`). Explorer is the answer to "where does X
 live," "map every caller of Y," "which files touch Z," investigation wide
 enough that doing it in the coordinator would flood the chat with file reads
