@@ -1,6 +1,6 @@
 ---
 name: anthony-mac-environment
-description: Quirks and standing infrastructure on Anthony's Mac, the npx cache workaround, where preview servers are configured, gh/gcloud/clasp setup, LaunchAgents that are live (and which are deliberately unloaded), and macOS TCC gotchas. Use before running npx/npm/firebase/clasp commands, starting preview servers, installing LaunchAgents, or automating Mac apps (Apple Music, Signal, Keychain).
+description: Quirks and standing infrastructure on Anthony's Mac, the npx cache workaround, where preview servers are configured, gh/gcloud/clasp setup, LaunchAgents that are live (and which are deliberately unloaded), and macOS TCC gotchas. Use before running npx/npm/firebase/clasp commands, starting preview servers, installing LaunchAgents, automating Mac apps (Apple Music, Signal, Keychain), or uploading a local file to a web page (Google Flow, ElevenLabs, any file picker).
 ---
 
 # Anthony's Mac environment
@@ -44,6 +44,21 @@ Each job appends heartbeats to `~/Automation/heartbeats.jsonl`; a staleness dash
 ### Installed but deliberately NOT loaded
 
 `the-room`, `claude-remote-control`, and `academy-quiz-sync` have LaunchAgents installed but are intentionally unloaded. Never reload or flag them as broken.
+
+## Browser file uploads (Anthony's rule, 2026-09-25)
+
+Never hand Anthony a file-picker click until these routes have failed, then tell him which ones failed.
+
+1. **Reuse first:** if the site already holds the file (for example Google Flow's Uploads list from an earlier project), pick it from there.
+2. **Claude: Chrome extension `mcp__claude-in-chrome__file_upload`.** Runs in the background in Anthony's own Chrome with no mouse takeover. Verified 2026-09-25: a 348,219 byte JPEG arrived intact.
+   - Copy the file into the chat's scratchpad first. Paths under the Google Drive mount (`/Users/anthony/Library/CloudStorage/...`) are refused as unreadable.
+   - 10 MB combined per call.
+   - Find the `<input type="file">` with `find` or `read_page` and pass its ref. Never click the upload button: that opens a Mac file window no tool can see.
+   - Chrome must be signed in to the site; signing in is Anthony's step.
+   - Delete the scratchpad copy afterward.
+3. **Codex's browser.** In the Codex app on 2026-09-24, Codex attached files to Flow with Playwright `waitForEvent('filechooser')` then `setFiles([...])`. Not yet verified when a Claude chat hands the step over through `codex-dispatch`; test before relying on it.
+4. **Dead ends, do not retry:** Claude's built-in browser pane (`mcp__Claude_Browser__*`) has no upload action; computer-use cannot operate the Claude app's own file window; pasting an image into ElevenLabs in the pane failed; serving a private file from a local web server for a remote page to fetch is blocked by the permission classifier.
+5. Only then ask Anthony, with the exact absolute path and click steps.
 
 ## macOS gotchas learned the hard way
 
