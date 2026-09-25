@@ -83,6 +83,27 @@ wants to browse what he has, or make several pictures himself.
 **Don't start it for him from inside a task.** It blocks until Ctrl-C. Give him
 the command. Details: `~/Projects/image-studio/docs/LOCAL-APP.md`.
 
+## Videos and audio (media-studio MCP, Sep 25, 2026)
+
+The `media-studio` MCP server (registered for Claude Code and Codex) adds
+videos and audio beside pictures. Prefer its tools when they are loaded;
+otherwise the commands `makevid` and `makeaudio` do the same from Bash.
+
+- Videos: `make_video` / `animate_image` (Google Flow, about 10 Flow credits
+  per 8-second clip at the cheapest model; max 4 per call, 8 per day). Files
+  land in `~/Movies/AI Videos/<project>/`.
+- Audio: `speak`, `sound_effect`, `make_music`, `transcribe`, `change_voice`
+  (ElevenLabs credits; speech is about 1 credit per character). Files land in
+  `~/Music/AI Audio/<project>/`. Never send confidential or patient audio.
+- Long work returns a job id: poll `job_status`, never start the same
+  spending call again. A Flow failure after create gives a `makevid fetch`
+  line that files the video without paying twice.
+- Free checks: `flow_credits`, `elevenlabs_credits`, `list_voices`.
+- If Flow needs a sign-in, Anthony runs `makevid login` (plain Chrome opens;
+  he signs in and quits it with Cmd+Q).
+- Notes: `~/Projects/image-studio/docs/FLOW-NOTES.md`,
+  `~/Projects/image-studio/docs/ELEVENLABS-NOTES.md`.
+
 ## Current engine state
 
 Check `~/Projects/image-studio/docs/ENGINE-NOTES.md` for what's live right
