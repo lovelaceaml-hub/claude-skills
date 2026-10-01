@@ -25,6 +25,8 @@ Repo `wm-groupme-prayer-post`. Firebase Cloud Function **`wmGroupmePost`** in pr
 - Bot: **"WM Assistant"**, old id `cf0494e26c4efaebe017b975c0` (**changes when the setup script re-creates the bot for the picture**), posts to the real group "🌐 Prophets United! (IWBA/IUBA)" (group_id `112236567`). Test group for dry runs: `111990163`.
 - Safe testing: `wmGroupmePostPreview?date=YYYY-MM-DD` is a read-only endpoint returning the full composed post (+ `mentions` spans) for any date, use it instead of real posts. Reflects only *deployed* code.
 
+- **Related, not part of these two:** `~/tools/church-announcements` forwards Official Notice posts to the Peacemakers GroupMe chats as Anthony (his own token, Keychain item `church-forwarding-groupme`, copied from this project's `GROUPME_ACCESS_TOKEN` secret by `setup/Store GroupMe Token.command`), only on his yes in the Signal "Church Forwarding" chat. Rotating the GroupMe token here means re-running that script.
+
 ## 2. Signal preaching poll, stalled
 
 Repo `wm-preaching-signal-poll`. Posts a multi-select Signal poll (8 slots, 4:00 to 7:30 PM, dated `M/D` title) at **9 PM Pacific the night before each Mon to Thu** preaching day (cron `0 21 * * 0-3`).
