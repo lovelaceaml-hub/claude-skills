@@ -3,7 +3,7 @@
 These 11 skills left active discovery in Section 9 of the Agent Lanes overhaul on August 10, 2026. They are preserved in the private `claude-skills` repository; nothing here is deleted history.
 
 - Merged into current authorities: `building-apps-for-anthony`, `codex-handoff`
-- Superseded design/build helpers: `design-md`, `enhance-prompt`, `taste-design`, `stitch-loop`, `react-vite-dashboard`, `remotion`, `shadcn-ui`, `stitch-react-components`, `stitch-react-native`
+- Superseded design/build helpers: `design-md`, `enhance-prompt`, `taste-design`, `react-vite-dashboard`, `remotion`, `shadcn-ui`
 
 The stable local alias is `/Users/anthony/.claude/skills-archive/`. Archived skills must not be linked into active discovery roots.
 

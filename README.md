@@ -29,11 +29,10 @@ models, runtimes, and new conversations without copying rules into several place
 | `make-images` | Make AI images via Image Studio's `makeimg`, no new subscription or API key |
 | `quiz-doc` | Solve, verify, format, and save church education and LMS quizzes with transcript evidence and styled Word docs |
 
-**Reviewed archive:** 11 superseded skills are preserved, with complete history and
+**Reviewed archive:** 8 superseded skills are preserved, with complete history and
 assets, at `/Users/anthony/.claude/skills-archive/`: `building-apps-for-anthony`,
-`codex-handoff`, `design-md`, `enhance-prompt`, `taste-design`, `stitch-loop`,
-`react-vite-dashboard`, `remotion`, `shadcn-ui`, `stitch-react-components`, and
-`stitch-react-native`. Restore one by moving it back into this repository's active root
+`codex-handoff`, `design-md`, `enhance-prompt`, `taste-design`,
+`react-vite-dashboard`, `remotion`, and `shadcn-ui`. Restore one by moving it back into this repository's active root
 and recreating its four discovery symlinks.
 
 Each active skill is a folder with a `SKILL.md`. The four discovery roots contain
