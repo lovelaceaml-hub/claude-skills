@@ -50,7 +50,7 @@ codex -c model=gpt-6-astra -c model_reasoning_effort=high
 
 Don't tell him to hand-edit `/Users/anthony/.codex/config.toml` for one section. That file is the audited baseline and `/Users/anthony/.claude/scripts/audit-ai-system.sh` checks its required settings.
 
-**Sub-agents:** roles are defined in `/Users/anthony/.codex/agents/*.toml` and routed by `/Users/anthony/.claude/policy/CODEX-ADAPTER.md`: Sol is the sole root, tuned Luna handles bounded production, and `coordinator_terra` behaviorally supervises one self-contained branch without editing. Codex stays solo unless Anthony or the approved plan explicitly authorizes named helpers. Sol runs the declared review tier; add an independent reviewer only for high-risk or explicitly requested work, using the authorized isolated payload when needed. Plan mode alone in the live repository is insufficient for an independent review.
+**Sub-agents:** Codex's custom role files (`~/.codex/agents/*.toml`) were retired in the 2026-09-30 fresh start, so Codex uses its built-in sub-agents. Codex stays solo unless Anthony or the approved plan explicitly authorizes named helpers. Sol runs the declared review tier; add an independent reviewer only for high-risk or explicitly requested work, using the authorized isolated payload when needed. Plan mode alone in the live repository is insufficient for an independent review.
 
 ## The only difference from Claude's side
 

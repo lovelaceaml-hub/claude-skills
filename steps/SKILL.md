@@ -32,8 +32,8 @@ This skill has three implementation modes. In all modes, planning ends with a ch
 
 A **lane** is the runtime that owns implementation for one plan section. Every section declares exactly one lane.
 
-- **Default lane: Codex.** Sol leads the section and delegates bounded production implementation to the tuned `executor_luna` role.
-- **Claude lane: by exception.** Use it when Anthony assigns Claude or the work specifically benefits from Claude's runtime.
+- **Default lane: the runtime running the plan.** Whichever agent Anthony is talking to implements the section; there is no default Codex/Claude split (Anthony, 2026-09-30).
+- **Codex lane: when assigned.** Use it when Anthony or the plan assigns Codex, including dispatch from a Claude chat through `codex-dispatch` (below). In a Codex lane, Sol leads the section and delegates bounded production implementation to Luna (`gpt-6-luna`).
 - **Antigravity lane: backup.** Use it only when the plan or Anthony assigns it.
 - **One writer per worktree.** Concurrent lanes each get their own worktree, or their own repository, so no two writers touch the same files at once; shared files, schemas, and integration points keep one owner and run sequentially. A lane change happens only at a section boundary, requires Anthony's explicit choice, and is appended to the plan's Build log before the new lane starts; these lane change rules apply per lane, not to the whole project.
 - **Shared memory:** the durable plan, its Build log, and committed design artifacts. Chat memory is never the handoff contract.

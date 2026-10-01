@@ -15,6 +15,13 @@ npm_config_cache=/tmp/npm-cache npx -y firebase-tools@latest deploy --only hosti
 
 Why: `~/.npm` used to contain root-owned files, which broke plain `npx` with EACCES. As of 2026-09-23 `~/.npm` no longer exists (removed in a storage cleanup), so plain npx would likely work again; keep the prefix anyway, it is harmless and every project doc assumes it. Node is installed via **nvm** (`~/.nvm/versions/node/<ver>/bin`), not on launchd's PATH; launchd plists must resolve it dynamically.
 
+## Shell & PATH (cleaned 2026-09-30)
+
+- `~/.zprofile` sets PATH for every login shell, including the `zsh -l` shells apps and agents start: Homebrew, then python.org **3.13** ahead of Homebrew (so `python3`, `pip`, `pip3` are all 3.13, where the packages live), then nvm's default Node (pinned with `nvm alias default 24.18.0`), then `~/.local/bin`. `typeset -U path` drops duplicates. New terminals start in about 0.1s.
+- `~/.zshrc` lazy-loads the `nvm` command on first use; `node`/`npm`/`npx` are already on PATH. After installing a newer Node, run `nvm alias default <ver>`. v24.15.0 stays installed because the Plaud MCP is pinned to it.
+- History ignores commands typed with a leading space; use that for anything holding a secret.
+- **Google Stitch was removed everywhere on 2026-09-30** (MCP configs, Codex marketplace, Keychain item, npm package, `build-polished-apps`). Do not reinstall or suggest it; the local browser direction board is the design default.
+
 ## Preview / dev servers
 
 `preview_start` resolves names from `/Users/anthony/Projects/.claude/launch.json` (the session cwd), NOT a project subfolder's own launch.json. Add per-project entries to that top-level file. It holds about 21 entries (for example `tracker-dev`, `prayer-app`, `worship-duty-app`, `ai-usage-dashboard`, `mothers-love`, `lv-zion-dev`); read the file for the current list and ports rather than trusting this note.
@@ -25,7 +32,8 @@ Why: `~/.npm` used to contain root-owned files, which broke plain `npx` with EAC
 - **gcloud SDK** at `~/google-cloud-sdk`, logged in as `alovelace144@gmail.com`. Long `gcloud compute ssh --command` calls sometimes drop with exit 255, just retry; background processes on VMs need setsid/tmux.
 - **Firebase CLI** auth is stored, deploys run non-interactively via `npm_config_cache=/tmp/npm-cache npx -y firebase-tools@latest`.
 - **clasp** for Google Apps Script: pin `@google/clasp@2.4.2`, same cache prefix; `~/.clasprc.json` persists login. Claude deploys scripts (`clasp push --force`, then `clasp deploy --deploymentId <id>` to keep the /exec URL stable), never hand Anthony the online "Deploy, New version" clicks as the primary path.
-- **Homebrew is installed** at `/opt/homebrew` (since about 2026-09-13) and on PATH; it provides ffmpeg, deno, postgresql@16 (with its own LaunchAgent), python@3.14, sqlite, supabase and others. **No sudo** without Anthony's password. Older tools were installed user-level and stay there (Tailscale built from source into `~/.local/bin`; Java/Temurin at `~/tools/jdk`).
+- **Homebrew is installed** at `/opt/homebrew` (since about 2026-09-13) and on PATH; it provides ffmpeg, deno, postgresql@16 (with its own LaunchAgent), python@3.14 (only as the gcloud-cli cask's dependency; not the `python3` on PATH), sqlite, supabase, git-lfs and others. **No sudo** without Anthony's password. Older tools were installed user-level and stay there (Tailscale built from source into `~/.local/bin`; Java/Temurin at `~/tools/jdk`).
+- **Two OneDrive apps, both needed (not duplicates):** `OneDrive.app` (`com.microsoft.OneDrive`) syncs the Personal account; `OneDrive 2.app` (App Store, `com.microsoft.OneDrive-mac`) syncs the OptimuMedicine work account (`~/Library/CloudStorage/OneDrive2-OptimuMedicine`). Keep both apps and both login items.
 - **Secrets** live in the macOS Keychain (services `zoom-reports`, `google-api`) or Firebase secrets, never plaintext in repos.
 
 ## LaunchAgents loaded (checked with `launchctl list` on 2026-09-23)
@@ -33,7 +41,7 @@ Why: `~/.npm` used to contain root-owned files, which broke plain `npx` with EAC
 Run `launchctl list | grep -E 'anthony|lvzion|family|wmcacademy'` for the live truth; the fleet health check (`com.anthony.fleet-health`, manifest `/Users/anthony/.claude/scripts/fleet-manifest.json`) is the authority on which jobs are expected.
 
 - **AI tooling:** `ai-usage-collector`, `ai-usage-app`, `ai-usage-claude-refresh`, `ai-system-audit` (monthly), `fleet-health`, `projects-map`, `claudechatarchive`, `docs-scout-daily`, `docs-scout-weekly`
-- **Apps and helpers:** `personal-flow`, `personal-plaud`, `left-bar`, `preaching-companion`, `video-transcriber` (127.0.0.1:8765), `browser-shield.helper` plus three staggered archive jobs (`refresh-archive`, `refresh-watv-truth`, `watv-emergency-archive`)
+- **Apps and helpers:** `personal-flow`, `personal-plaud`, `left-bar`, `preaching-companion`, `video-transcriber` (127.0.0.1:8766, because browser-shield holds 8765), `browser-shield.helper` plus three staggered archive jobs (`refresh-archive`, `refresh-watv-truth`, `watv-emergency-archive`)
 - **Church and work data:** `song-ingest`, `waple-to-music`, `church-announcements`, `church-announcements-summary`, `church-data-backup`, `zoom-reports`, `om-reporting-ingest`, `com.wmcacademy.filepull`
 - **Housekeeping:** `watchman`, `watchman-disk`, `file-organizer-scan`, `com.family.budget.cloud-backup` (the other Family Budget agents were removed)
 
@@ -56,9 +64,10 @@ Never hand Anthony a file-picker click until these routes have failed, then tell
    - Find the `<input type="file">` with `find` or `read_page` and pass its ref. Never click the upload button: that opens a Mac file window no tool can see.
    - Chrome must be signed in to the site; signing in is Anthony's step.
    - Delete the scratchpad copy afterward.
-3. **Codex's browser.** In the Codex app on 2026-09-24, Codex attached files to Flow with Playwright `waitForEvent('filechooser')` then `setFiles([...])`. Not yet verified when a Claude chat hands the step over through `codex-dispatch`; test before relying on it.
-4. **Dead ends, do not retry:** Claude's built-in browser pane (`mcp__Claude_Browser__*`) has no upload action; computer-use cannot operate the Claude app's own file window; pasting an image into ElevenLabs in the pane failed; serving a private file from a local web server for a remote page to fetch is blocked by the permission classifier.
-5. Only then ask Anthony, with the exact absolute path and click steps.
+3. **"Control your Mac" connector (`mcp__Control_your_Mac__osascript`) on the Claude pane's file window.** Verified 2026-09-25 (two PNGs into Google Flow). Copy the file to a local, non-Drive path first. Activate Claude (`tell application "Claude" to activate`), click the page's upload control with the browser tools, poll System Events until `window 1` of process "Claude" has a sheet, then keystroke Cmd+Shift+G, the absolute path, Return, Return. Check that Claude is frontmost before every keystroke and stop if not; afterwards re-activate the app Anthony was using. It takes over the screen for a few seconds, so use it when he is away or has said to go ahead.
+4. **Codex's browser.** In the Codex app on 2026-09-24, Codex attached files to Flow with Playwright `waitForEvent('filechooser')` then `setFiles([...])`. `codex exec` (the `codex-dispatch` path) has no browser tool: tested 2026-09-25, it reports blocked. Only the interactive Codex app can do this, so hand Anthony a paste-ready prompt for it.
+5. **Dead ends, do not retry:** Claude's built-in browser pane (`mcp__Claude_Browser__*`) has no upload action; computer-use cannot operate the Claude app's own file window; pasting an image into ElevenLabs in the pane failed; serving a private file from a local web server for a remote page to fetch is blocked by the permission classifier.
+6. Only then ask Anthony, with the exact absolute path and click steps.
 
 ## macOS gotchas learned the hard way
 
