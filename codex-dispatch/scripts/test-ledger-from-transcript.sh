@@ -47,6 +47,37 @@ new_case_dir() {
   mktemp -d "$SCRATCH_ROOT/case.XXXXXX"
 }
 
+# The real ledger is shared and append-only: fingerprint it now and prove
+# at the end that no case touched it.
+REAL_LEDGER="/Users/anthony/Projects/docs/orchestrator-ledger.csv"
+fingerprint() {
+  if [ -f "$1" ]; then stat -f '%z:%m' "$1"; else echo missing; fi
+}
+REAL_LEDGER_BEFORE="$(fingerprint "$REAL_LEDGER")"
+
+# Prints one column of the LAST row of a ledger CSV (real CSV parsing, so
+# quoted commas in notes never shift columns).
+csv_last() {
+  python3 -c '
+import csv, sys
+rows = list(csv.DictReader(open(sys.argv[1], newline="")))
+print(rows[-1].get(sys.argv[2], "") if rows else "")
+' "$1" "$2"
+}
+
+# Runs the script on one fixture (positional path) into a fresh scratch
+# ledger and prints that ledger's path.
+run_positional() {
+  local fixture="$1"; shift
+  local case_dir ledger
+  case_dir="$(new_case_dir)"
+  ledger="$case_dir/ledger.csv"
+  LEDGER_PATH="$ledger" QUOTA_STATUS_FILE="$case_dir/no-such-quota-status.json" \
+    python3 "$SCRIPT" "$FIXTURES/$fixture" project=test role=executor outcome=pass \
+      timestamp_utc=2020-01-01T00:00:00Z "$@" >"$case_dir/out.txt" 2>&1 || true
+  printf '%s' "$ledger"
+}
+
 # The script computes its project dir as <root>/<cwd with "/" -> "-">; this
 # mirrors that so fixtures land where the script will look for them.
 project_dir_name() {
@@ -288,7 +319,7 @@ test_positional_unchanged() {
 # ---------------------------------------------------------------------------
 test_no_em_en_dash() {
   local hits rc targets
-  targets=("$SCRIPT" "$SCRIPT_DIR/test-ledger-from-transcript.sh")
+  targets=("$SCRIPT" "$APPEND" "$SCRIPT_DIR/test-ledger-from-transcript.sh")
   while IFS= read -r -d '' f; do targets+=("$f"); done \
     < <(find "$FIXTURES" -type f -print0)
 
@@ -319,13 +350,114 @@ PY
   fi
 }
 
+# ---------------------------------------------------------------------------
+# Effort (Results tab plan, Lane 5): recorded from the transcript when it
+# carries it, the caller's value when it does not, else "not-recorded".
+# ---------------------------------------------------------------------------
+test_effort_from_transcript() {
+  local ledger got
+  ledger="$(run_positional agent-a5555555555555555.jsonl section=effort-from-transcript)"
+  got="$(csv_last "$ledger" effort 2>/dev/null)"
+  if [ "$got" = "xhigh" ]; then
+    pass "effort is read from the transcript when the caller passes none (xhigh)"
+  else
+    fail "effort from transcript: want xhigh, got '$got'"
+  fi
+}
+
+test_effort_transcript_wins_and_mix_noted() {
+  local ledger got notes
+  ledger="$(run_positional agent-a6666666666666666.jsonl section=effort-wins effort=low)"
+  got="$(csv_last "$ledger" effort 2>/dev/null)"
+  notes="$(csv_last "$ledger" notes 2>/dev/null)"
+  if [ "$got" = "high" ] && echo "$notes" | grep -q "effort-mix=high:2,medium:1" && echo "$notes" | grep -q "caller-effort=low"; then
+    pass "transcript effort wins over a differing caller value; the mix and the caller value are noted"
+  else
+    fail "effort precedence: want high with mix and caller notes, got effort='$got' notes='$notes'"
+  fi
+}
+
+test_effort_caller_fallback() {
+  local ledger got
+  ledger="$(run_positional agent-a1111111111111111.jsonl section=effort-caller effort=max)"
+  got="$(csv_last "$ledger" effort 2>/dev/null)"
+  if [ "$got" = "max" ]; then
+    pass "the caller's effort is used when the transcript carries none"
+  else
+    fail "caller effort fallback: want max, got '$got'"
+  fi
+}
+
+test_effort_not_recorded() {
+  local ledger got
+  ledger="$(run_positional agent-a1111111111111111.jsonl section=effort-none)"
+  got="$(csv_last "$ledger" effort 2>/dev/null)"
+  if [ "$got" = "not-recorded" ]; then
+    pass "effort records not-recorded (never blank) when neither the transcript nor the caller has one"
+  else
+    fail "effort not-recorded: want not-recorded, got '$got'"
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# One API request repeated on several lines (one per content block, same
+# usage) is counted once: request A spans 4 lines keyed by requestId,
+# request B spans 2 lines keyed by message.id only, and B's last usage
+# (output 7) wins over its first (output 5).
+# ---------------------------------------------------------------------------
+test_request_counted_once() {
+  local ledger got
+  ledger="$(run_positional agent-a7777777777777777.jsonl section=request-dedupe)"
+  got="$(csv_last "$ledger" input_tokens 2>/dev/null)/$(csv_last "$ledger" cached_input_tokens 2>/dev/null)/$(csv_last "$ledger" output_tokens 2>/dev/null)/$(csv_last "$ledger" total_tokens 2>/dev/null)"
+  if [ "$got" = "130/1200/57/1387" ] && csv_last "$ledger" notes | grep -q "2 assistant turns"; then
+    pass "each request is counted once (4 repeated lines and a message.id fallback), last usage wins"
+  else
+    fail "request dedupe: want input/cached/output/total 130/1200/57/1387 and 2 turns, got '$got' notes='$(csv_last "$ledger" notes)'"
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# ledger-append.sh writes only where LEDGER_PATH points.
+# ---------------------------------------------------------------------------
+test_ledger_append_respects_ledger_path() {
+  local case_dir ledger rows
+  case_dir="$(new_case_dir)"
+  ledger="$case_dir/sub/ledger.csv"
+  LEDGER_PATH="$ledger" QUOTA_STATUS_FILE="$case_dir/no-such-quota-status.json" \
+    bash "$APPEND" dispatch_id=t1 project=test section=append-path role=executor \
+      model=gemini-3.8-flash-high effort=high outcome=landed total_tokens=15 >/dev/null 2>&1
+  rows="$(python3 -c 'import csv,sys; print(len(list(csv.DictReader(open(sys.argv[1])))))' "$ledger" 2>/dev/null)"
+  if [ "$rows" = "1" ] && [ "$(csv_last "$ledger" outcome)" = "landed" ] && [ "$(csv_last "$ledger" quota_freshness)" = "unavailable" ]; then
+    pass "ledger-append.sh writes one row (header created) to the LEDGER_PATH file"
+  else
+    fail "ledger-append.sh LEDGER_PATH: want 1 landed row, got rows='$rows'"
+  fi
+}
+
+test_real_ledger_untouched() {
+  local after
+  after="$(fingerprint "$REAL_LEDGER")"
+  if [ "$after" = "$REAL_LEDGER_BEFORE" ]; then
+    pass "the real ledger was not touched by any test case"
+  else
+    fail "the real ledger changed during the tests ($REAL_LEDGER_BEFORE -> $after)"
+  fi
+}
+
 test_agent_found
 test_agent_unknown
 test_agent_found_by_first_line_fallback
 test_latest_two_live
 test_latest_one_live
 test_positional_unchanged
+test_effort_from_transcript
+test_effort_transcript_wins_and_mix_noted
+test_effort_caller_fallback
+test_effort_not_recorded
+test_request_counted_once
+test_ledger_append_respects_ledger_path
 test_no_em_en_dash
+test_real_ledger_untouched
 
 echo "----"
 echo "ledger-from-transcript tests: $PASS_COUNT passed, $FAIL_COUNT failed"

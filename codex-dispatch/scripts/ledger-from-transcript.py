@@ -35,16 +35,25 @@ Usage:
 
 Everything after the transcript path (or --latest/--agent selector) is
 passed through to ledger-append.sh, which enforces the role vocabulary.
-Token columns:
+Token columns (each API request counted once: a request spans several
+transcript lines, one per content block, all repeating the same usage, so
+lines are grouped by requestId, else message.id, and the last usage seen
+for each group is summed; "assistant turns" in the notes counts requests):
   input_tokens         = input_tokens + cache_creation_input_tokens
   cached_input_tokens  = cache_read_input_tokens
   output_tokens        = output_tokens
   total_tokens         = the sum of those three
 duration_s is last timestamp minus first timestamp. model is the model
 named in the transcript; if a transcript mixes models the most frequent
-one is used and the mix is noted. Antigravity runs have no transcript
-here; record those with ledger-append.sh directly and leave the token
-columns empty.
+one is used and the mix is noted.
+effort: read from the transcript's assistant records ("effort", else
+"perTurnEffort"), the most frequent value when they differ, with the mix
+noted. The transcript is measured, so it wins over a caller-passed
+effort=...; a differing caller value is kept in the notes. When the
+transcript carries no effort, the caller's effort=... is used, and when
+neither has one the column records "not-recorded", never blank.
+Antigravity runs have no transcript here; lane-launch.mjs --collect
+records those from agy's JSON reply.
 
 Transcript root: defaults to ~/.claude/projects (the real transcript
 directory), override with the LEDGER_TRANSCRIPT_ROOT environment variable.
@@ -155,11 +164,14 @@ def parse_ts(s):
 
 def summarize(path):
     models = Counter()
+    efforts = Counter()
+    requests = {}
+    order = []
     inp = cache_create = cache_read = out = 0
     first = last = None
     agent_id = None
     with open(path) as fh:
-        for line in fh:
+        for line_no, line in enumerate(fh):
             line = line.strip()
             if not line:
                 continue
@@ -175,18 +187,36 @@ def summarize(path):
             agent_id = agent_id or rec.get("agentId")
             msg = rec.get("message") or {}
             usage = msg.get("usage")
+            if rec.get("type") == "assistant":
+                effort = rec.get("effort") or rec.get("perTurnEffort")
+                if isinstance(effort, str) and effort.strip():
+                    efforts[effort.strip()] += 1
             if rec.get("type") == "assistant" and usage:
-                models[msg.get("model", "unknown")] += 1
-                inp += int(usage.get("input_tokens", 0) or 0)
-                cache_create += int(usage.get("cache_creation_input_tokens", 0) or 0)
-                cache_read += int(usage.get("cache_read_input_tokens", 0) or 0)
-                out += int(usage.get("output_tokens", 0) or 0)
+                # One API request is written as several transcript lines (one
+                # per content block), each repeating the same usage. Count
+                # each request once: key by requestId, else message.id, else
+                # the line itself; the last usage seen for a key wins.
+                key = rec.get("requestId") or msg.get("id") or f"line-{line_no}"
+                if key not in requests:
+                    order.append(key)
+                requests[key] = (msg.get("model", "unknown"), usage)
+    for key in order:
+        model_name, usage = requests[key]
+        models[model_name] += 1
+        inp += int(usage.get("input_tokens", 0) or 0)
+        cache_create += int(usage.get("cache_creation_input_tokens", 0) or 0)
+        cache_read += int(usage.get("cache_read_input_tokens", 0) or 0)
+        out += int(usage.get("output_tokens", 0) or 0)
     if not models:
         die(f"no assistant usage records in {path}")
     model, _ = models.most_common(1)[0]
     mix = "" if len(models) == 1 else " model-mix=" + ",".join(f"{m}:{c}" for m, c in models.most_common())
     duration = (last - first).total_seconds() if first and last else 0
+    effort = efforts.most_common(1)[0][0] if efforts else ""
+    effort_mix = "" if len(efforts) <= 1 else " effort-mix=" + ",".join(f"{e}:{c}" for e, c in efforts.most_common())
     return {
+        "effort": effort,
+        "effort_mix": effort_mix,
         "dispatch_id": f"agent-{agent_id or os.path.basename(path)[6:-6]}",
         "thread_id": agent_id or "",
         "model": model,
@@ -229,15 +259,20 @@ def main(argv):
     rc = 0
     for path in paths:
         s = summarize(path)
+        caller_effort = passthrough.get("effort", "").strip()
+        effort = s["effort"] or caller_effort or "not-recorded"
+        effort_note = s["effort_mix"]
+        if s["effort"] and caller_effort and caller_effort != s["effort"]:
+            effort_note += f" caller-effort={caller_effort}"
         notes = passthrough.get("notes", "")
-        notes = (notes + f" [from transcript: {s['turns']} assistant turns{s['mix']}]").strip()
+        notes = (notes + f" [from transcript: {s['turns']} assistant turns{s['mix']}{effort_note}]").strip()
         args = [
             APPEND,
             f"dispatch_id={s['dispatch_id']}",
             "attempt=" + passthrough.get("attempt", "1"),
             f"thread_id={s['thread_id']}",
             f"model={s['model']}",
-            "effort=" + passthrough.get("effort", ""),
+            f"effort={effort}",
             "sandbox=" + passthrough.get("sandbox", "agent-tool"),
             "network=" + passthrough.get("network", ""),
             "timed_out=false",
