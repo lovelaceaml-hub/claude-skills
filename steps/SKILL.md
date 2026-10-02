@@ -33,6 +33,7 @@ This skill has three implementation modes. In all modes, planning ends with a ch
 A **lane** is the runtime that owns implementation for one plan section. Every section declares exactly one lane.
 
 - **Default lane: the runtime running the plan.** Whichever agent Anthony is talking to implements the section; there is no default Codex/Claude split (Anthony, 2026-09-30).
+- **From Claude, lanes are Opus 5.5 · high** (Anthony, 2026-10-02): a Claude coordinator never dispatches a lane to Codex or Gemini unless Anthony or the plan explicitly assigns it there.
 - **Codex lane: when assigned.** Use it when Anthony or the plan assigns Codex, including dispatch from a Claude chat through `codex-dispatch` (below). In a Codex lane, Sol leads the section and delegates bounded production implementation to Luna (`gpt-6-luna`).
 - **Antigravity lane: backup.** Use it only when the plan or Anthony assigns it.
 - **One writer per worktree.** Concurrent lanes each get their own worktree, or their own repository, so no two writers touch the same files at once; shared files, schemas, and integration points keep one owner and run sequentially. A lane change happens only at a section boundary, requires Anthony's explicit choice, and is appended to the plan's Build log before the new lane starts; these lane change rules apply per lane, not to the whole project.
@@ -42,7 +43,7 @@ A Codex-lane section may also execute from inside a Claude Code chat through the
 
 ### Plan-review gate
 
-Claude normally drafts the plan. For any plan that has three or more sections, is irreversible, or touches real people's data, get a read-only adversarial critique from Sol. In every mode this critique launches alongside the first implementation unit (in Parallel mode, alongside the first lanes; in Steps and Full project mode, alongside the first section's fresh chat), never gates finalizing the plan or launching that unit, and never blocks it from continuing:
+Claude normally drafts the plan. For any plan that has three or more sections, is irreversible, or touches real people's data, get a read-only adversarial critique. When the plan runs from Claude, the critic is a fresh read-only Opus 5.5 · high agent with the brief below (ruling of 2026-10-02); otherwise it is Sol, with this command: In every mode this critique launches alongside the first implementation unit (in Parallel mode, alongside the first lanes; in Steps and Full project mode, alongside the first section's fresh chat), never gates finalizing the plan or launching that unit, and never blocks it from continuing:
 
 ```text
 codex exec --sandbox read-only --json --ignore-user-config --ignore-rules \
@@ -115,7 +116,7 @@ See `lane-handoff/SKILL.md` for the exact kickoff-prompt text and the "Naming th
 
 Every model and every effort rung is available for the primary pick, the secondary pick, and for agents, the rubric chooses, it does not fence anything off. Always give a **primary** and a **secondary**, each with one short reason and the benefit. Say which to pick and when the fallback is the better trade.
 
-**Pick the pool before the tier.** Anthony's providers bill to independent quotas, and Claude's shared weekly (`seven_day`) is consistently the scarce one while Codex and Antigravity sit near idle. Route by *job* first, `references/routing.md` holds the table and the continuous rule, then choose the tier within whatever pool that job lands in. Claude's shared pool is reserved for what Anthony wants it doing: authoring plans, reviewing code diffs, and adjudicating conflicts. Implementation, verification, exploration, and internal prose default to Codex. The rubric below still decides *how hard* to think; routing decides *whose quota pays for it*.
+**Pick the pool before the tier.** Anthony's providers bill to independent quotas, and Claude's shared weekly (`seven_day`) is consistently the scarce one while Codex and Antigravity sit near idle. Route by *job* first, `references/routing.md` holds the table and the continuous rule, then choose the tier within whatever pool that job lands in. Claude's shared pool is reserved for what Anthony wants it doing: authoring plans, reviewing code diffs, and adjudicating conflicts. When Anthony runs the plan from Claude, its writer and critic lanes are Opus 5.5 · high (ruling of 2026-10-02, in `references/routing.md`); otherwise implementation defaults to Codex, and verification, exploration, and internal prose follow the routing table. The rubric below still decides *how hard* to think; routing decides *whose quota pays for it*.
 
 The Implementation row itself, its exact model and gating pool, lives in `references/routing.md` and is never restated with numbers here, so this file cannot go stale against the live table. The one number-free constant worth stating once: when a lane's pool reaches 100 percent mid-batch, that lane spills to Gemini 3.8 Flash; a Claude job (Opus 5.5) never drops to a smaller Claude model, it waits for the reset.
 
