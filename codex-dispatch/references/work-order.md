@@ -1,8 +1,8 @@
 # Work-order template - all roles
 
 One template file, one shape per role. Every `codex exec` role section states
-its model on a `Model:` line in the header; the Sonnet role runs through
-Claude's own `Agent` tool instead, so its section states that in place of a
+its model on a `Model:` line in the header; the Claude subagent role runs through
+Claude's own `Agent` tool instead (always Opus 5.5), so its section states that in place of a
 model line. Pick the section for the role you are compiling, fill every
 placeholder, and paste `/Users/anthony/.claude/skills/codex-dispatch/references/executor-contract.md`
 verbatim into the Executor section's contract slot; no other section pastes
@@ -225,10 +225,11 @@ your verdict; form your own.
   A diff the Codex executor wrote never routes here: Claude grades Codex's
   code.
 
-## Sonnet (Claude subagent, explore or draft)
+## Claude subagent (Opus 5.5, explore or draft)
 
-Not a `codex exec` role. Sonnet dispatches are ordinary Claude Code
-subagents through the `Agent` tool. This section shapes the prompt passed to
+Not a `codex exec` role. These dispatches are ordinary Claude Code
+subagents through the `Agent` tool, always on Opus 5.5 (Anthony's ruling,
+2026-10-01). This section shapes the prompt passed to
 `Agent`, not a `codex exec` work order.
 
 ```markdown
@@ -260,13 +261,13 @@ do.>
 
 **Notes for the coordinator compiling this**
 
-- Two Sonnet drafters can run in parallel when the work is genuinely
+- Two drafters can run in parallel when the work is genuinely
   independent (e.g. one explores existing code, one drafts new prose); send
   both `Agent` calls in the same message.
-- Sonnet lanes never touch `codex exec` and never write files outside a
+- Claude subagent lanes never touch `codex exec` and never write files outside a
   scratchpad unless the coordinator explicitly asks for a draft file.
-- This shape is also used for the research recipe (locked decision 6): Fable
-  frames the question, parallel Sonnet/Haiku lanes fetch and distill, raw
+- This shape is also used for the research recipe (locked decision 6): the
+  coordinator frames the question, parallel subagents fetch and distill, raw
   pages never reach the coordinator, only the distilled output does.
 
 ## Doc-writer (internal project prose)
@@ -283,8 +284,7 @@ manuals, anything in a Word/PDF/slide pipeline (`docx-reports`). This
 section is for internal project bookkeeping only. When in doubt about
 audience, it is Claude's.
 
-**`doc-writer.toml` does not load here.** Role files are interactive-app
-only; on this path the role IS this template.
+**There is no role file.** On this path the role IS this template.
 
 ```markdown
 # Work order - Documentation update - <project name> - <what changed>
@@ -371,11 +371,11 @@ enough that doing it in the coordinator would flood the chat with file reads
 and spend Claude's shared pool on mechanical searching.
 
 **Not** for exploratory conversation, research that needs judgment, or
-anything whose output is prose a person reads; those stay on the Sonnet
+anything whose output is prose a person reads; those stay on the Claude subagent
 section above.
 
-**`explorer.toml` does not load here.** Role files are interactive-app only,
-so on this path the role IS this template. Everything Explorer needs to
+**There is no role file.** The old Codex role files were retired on
+2026-09-29, so on this path the role IS this template. Everything Explorer needs to
 behave like an explorer has to be in the work order.
 
 ```markdown

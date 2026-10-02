@@ -180,7 +180,7 @@ recording progress in the Build log.
 - At the start of Section 1, before its first edit, confirm the provisional repository baseline still matches `HEAD` and the dirty-work evidence; if not, record a new authorized baseline and explain the change in the Build log.
 - Do only this section's work. Out-of-scope discoveries go into the Build log; do not create a background task automatically. Anthony may request a separate task explicitly.
 - Follow the execution envelope. If an unresolved design or product choice would materially change what Anthony receives, stop, ask Anthony one question, and log the answer.
-- The ADHD reply rules apply: progress line every working turn.
+- Anthony's reply rules in `/Users/anthony/.claude/INSTRUCTIONS.md` apply; give a one-line progress update every working turn.
 - If the section turns out harder than its setup line assumed, say so, tell Anthony what to switch to, and log it.
 
 ## During a full project
@@ -204,7 +204,7 @@ review below runs once over the merged, cumulative diff.
 1. Verify the section's work (proportional, use `finish-and-verify` for every Anthony-owned project completion, every full-plan completion within one, and anything user-facing).
 2. Before any review, append the current section's Build log pre-review facts: date, what shipped, deviations, lane used or switched, planned review tier and evidence destination, anything the next chat must know, and whether the setup line was right. Do not mark the section complete or send a `section-done` notification yet.
 3. If this is the last section or otherwise completes an Anthony-owned project/full plan, update the affected final docs and links. Update the retro and survey record when this completes an Anthony-owned project or completes a full plan within an Anthony-owned project; never create those artifacts for an external repository or read-only review.
-4. Run the section's declared review tier once, preceded by a Gemini 3.8 Flash (Low) hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) whose findings you fix before the reviewer starts. The controller reviewer is Sonnet 5 for an ordinary section and Opus 5 at a completion boundary, for a genuinely high-risk section, or on Anthony's request; a code diff Claude wrote may go to `gpt-6-sol` instead. At a completion boundary, do not add an independent reviewer unless the plan or Anthony explicitly requests it. In `codex-dispatch`, Claude is the controller and code-diff grader while Sol remains the plan/artifact critic. The completion payload is the cumulative diff from each recorded repository baseline through all prior section commits plus the final working-tree changes, minus the recorded pre-existing dirty-work baseline, not only the last section's uncommitted diff. If this section is named by an earlier `Reviewed-by: pending Section N` trailer, include every deferred diff bearing that exact marker in Section N's review payload and record its disposition before reviewing Section N's own work; otherwise the deferral remains unresolved. Never claim a skipped or failed review passed.
+4. Run the section's declared review tier once, preceded by a Gemini 3.8 Flash (Low) hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) whose findings you fix before the reviewer starts. The controller reviewer is Opus 5.5 · high at every boundary; a code diff Claude wrote may go to `gpt-6-sol` instead. At a completion boundary, do not add an independent reviewer unless the plan or Anthony explicitly requests it. In `codex-dispatch`, Claude is the controller and code-diff grader while Sol remains the plan/artifact critic. The completion payload is the cumulative diff from each recorded repository baseline through all prior section commits plus the final working-tree changes, minus the recorded pre-existing dirty-work baseline, not only the last section's uncommitted diff. If this section is named by an earlier `Reviewed-by: pending Section N` trailer, include every deferred diff bearing that exact marker in Section N's review payload and record its disposition before reviewing Section N's own work; otherwise the deferral remains unresolved. Never claim a skipped or failed review passed.
 5. Add every review result to the Build log. If an independent review was explicitly requested, use a fresh history-free export and controller manifest for each round. Resolve accepted findings, rerun affected checks, rebuild the verdict-neutral payload, and retry without asking while meaningful progress continues. Ask Anthony only after five consecutive unsuccessful results for the same gate, or earlier when only Anthony can answer or new authority is required. Make no further content edits after the clean final validation and record the truthful review trailer.
 6. Commit and push (Anthony-owned projects). Use a real description and this trailer:
 
@@ -370,7 +370,10 @@ never appears on his phone, so its questions go unanswered. Steps:
    line and retry the open once.
 4. `set_session_title` on `local_<sessionId>` using the "Naming the chat"
    phrasing, and `set_remote_control` enabled so it shows on Anthony's phone
-   and at claude.ai/code. Then `set_session_model` and `set_session_effort`
+   and at claude.ai/code. This is Anthony's standing request for every chat
+   an agent starts for him (2026-09-24: "If I have you start a new chat
+   always turn on remote"); cite it if a permission check asks, and never
+   skip it. Then `set_session_model` and `set_session_effort`
    to the setup line's values: once the app owns the chat it runs the app's
    default model, not the `--model` given at launch.
 5. `send_message` the full kickoff prompt to `local_<sessionId>`; the result

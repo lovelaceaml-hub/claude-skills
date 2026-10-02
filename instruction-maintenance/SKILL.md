@@ -9,7 +9,7 @@ description: Convert corrections, preferences, repeated failures, or desired age
 
 1. State the corrected behavior and the concrete failure or desired result.
 2. Determine whether it is one-time, project-specific, cross-project, procedural, enforceable, or scheduled.
-3. Inspect existing prompts, project instructions, shared policy, skills, memory, hooks, permissions, and automations for an existing authoritative rule.
+3. Inspect existing prompts, project instructions, `/Users/anthony/.claude/INSTRUCTIONS.md`, skills, memory, hooks, permissions, and automations for an existing authoritative rule.
 4. Do not create a second rule when the correct repair is to clarify, remove, or relocate the first one.
 
 ## Choose one authoritative home
@@ -26,9 +26,7 @@ description: Convert corrections, preferences, repeated failures, or desired age
 | Simple deterministic safety or lifecycle enforcement | Permission rule or hook |
 | Recurring or delayed work | Scheduled task or Mac automation |
 
-Prefer project facts over global rules and skills over long always-loaded procedures. When a rule has both a binding principle and an operating procedure, the shared instructions keep only a one-line binding statement and the skill that owns the procedure carries the detail: the record tree scaling by lane count and the default one-coordinator, one-or-two-writer run shape live in `parallel-runner` and `steps`, not spelled out again in the shared instructions.
-
-**Scope note.** This file's procedure (worktrees, dispatch mechanics, review and verification steps) applies to every project. Its specific model picks, pool assignments, lane caps, spill order, and reviewer-by-completion-boundary defaults are the legacy-workflow policy (`core.md` line 8, `skills/ai-os/SKILL.md` lines 12 to 14). AI_Project_Operating_System itself, new work with no project folder, and any project adopted onto the AI Project Operating System use `core.md`'s routing and decision 0005's speed profile for those instead; where a number or model pick here differs, decision 0005 wins.
+Prefer project facts over global rules and skills over long always-loaded procedures. When a rule has both a binding principle and an operating procedure, `INSTRUCTIONS.md` keeps at most a one-line pointer and the skill that owns the procedure carries the detail (planning, lanes and reviews live in `steps`, `lane-handoff` and `parallel-runner`).
 
 ## Write durable guidance well
 

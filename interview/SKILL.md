@@ -39,7 +39,7 @@ Question discipline, the part worth keeping unchanged:
 1. **One topic per turn, via AskUserQuestion** where the runtime has it. 2 to 4 real options, your recommendation FIRST and labeled "(Recommended)" with a one-line rationale. Open text only when options genuinely can't be enumerated.
 2. **Coverage line before each question**, so he never loses the thread: `Covered: goal, users | Now: scope | Left: rollout, risks.`
 3. **No obvious questions.** Anything answerable from the input or environment is banned. Every question must need his judgment.
-4. The ADHD reply rules apply to the interview itself: short questions, no rambling, no preamble.
+4. Anthony's reply rules in `/Users/anthony/.claude/INSTRUCTIONS.md` apply to the interview itself: short questions, no rambling, no preamble.
 
 **What it produces:** an answer, or an explicit deferral, for every branch.
 

@@ -6,7 +6,7 @@ description: >-
   declares two or more lanes or when coordinating subagents.
 ---
 
-**Scope note.** This file's procedure (worktrees, dispatch mechanics, review and verification steps) applies to every project. Its specific model picks, pool assignments, lane caps, spill order, and reviewer-by-completion-boundary defaults are the legacy-workflow policy (`core.md` line 8, `skills/ai-os/SKILL.md` lines 12 to 14). AI_Project_Operating_System itself, new work with no project folder, and any project adopted onto the AI Project Operating System use `core.md`'s routing and decision 0005's speed profile for those instead; where a number or model pick here differs, decision 0005 wins.
+**Scope.** Use this when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points here). `/Users/anthony/AI_Project_Operating_System` keeps its own rules inside that folder; they apply only to work in that folder, never to other projects or to new work without a project folder.
 
 # Parallel mode reference
 
@@ -55,12 +55,11 @@ recorded as blocked with a stated reason). It owns:
    lane's declared setup line and acceptance criteria, not a fresh decision made at
    integration time. A conflict that spans two lanes' owned files is a planning gap, and
    goes to Anthony as a question rather than being resolved silently.
-3. **Deploy.** Run the deploy steps the plan names right after merge, independent of the
-   completion review, per shared policy rules 1 and 5: production is the first ship
-   target and review runs after. The one exception is a deploy that would delete or
-   overwrite another app's live resources; that confirms with Anthony first, per the
-   policy's boundaries paragraph. The completion review runs after the deploy, and any
-   corrections it finds ship as follow up lanes.
+3. **Deploy.** Run the deploy steps the plan names right after merge. Publishing a
+   change real people will see needs Anthony's approval (`/Users/anthony/.claude/INSTRUCTIONS.md`);
+   an approval recorded in the plan counts. A deploy that would delete or overwrite
+   another app's live resources always confirms with him first. The completion review
+   runs after the deploy, and any corrections it finds ship as follow up lanes.
 4. **Board republish.** Regenerate and republish the lane board artifact from the record
    tree so it reflects every lane's final state.
 5. **Record files.** Confirm every lane's file under `lanes/` carries a final `state`, a

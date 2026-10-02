@@ -1,25 +1,12 @@
 # Pool-aware routing
 
-**Scope: legacy-workflow default.** This table is the pool-routing policy for projects still pinned to their legacy workflow (`core.md` line 8). AI_Project_Operating_System itself, new work with no project folder, and any project adopted onto the AI Project Operating System instead use `core.md`'s routing and decision 0005's speed profile; where this table differs, decision 0005 wins.
+**Scope.** The routing table for every project and runtime, used when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points to `steps`, which points here). There is no default writer: whichever agent Anthony is talking to does the work unless a plan names otherwise. `/Users/anthony/AI_Project_Operating_System` keeps its own routing inside that folder; it applies only to work in that folder.
 
-The routing table for every project and every runtime. `steps/SKILL.md` points here; this file is the authority on which job runs where.
+**Anthony's ruling, 2026-10-01: Claude agents are Opus 5.5 only.** His words: "only use opus 5.5. Gemini flash 3.8 can be used for hygiene." Every Claude-side agent (coordinator, plan author, writer, reviewer, helper subagent) runs Opus 5.5. Sonnet, Haiku and Fable are retired: never spawn them, and never write them into a setup line, a kickoff prompt, a next-chat block or a spill chain, even where an older plan, kickoff or record still names them. Gemini 3.8 Flash may run the hygiene sweep and the mechanical rows. When the Claude pool cannot carry an Opus 5.5 job, the job waits for the reset and Anthony is told the time; it never drops to a smaller Claude model. This ruling outranks every older Claude-side pick in this file, in `steps`, `lane-handoff`, `parallel-runner`, `finish-and-verify` and `codex-dispatch`. Codex and Antigravity lane assignments are not changed by it.
 
-**Anthony's ruling, 2026-10-01: Claude agents are Opus 5.5 only.** His words: "only use opus 5.5. Gemini flash 3.8 can be used for hygiene." Every Claude-side agent (coordinator, plan author, writer, reviewer, helper subagent) runs Opus 5.5. Sonnet, Haiku and Fable are retired: never spawn them, and never write them into a setup line, a kickoff prompt, a next-chat block or a spill chain, even where an older plan, kickoff or record still names them. Gemini 3.8 Flash may run the hygiene sweep and the mechanical rows. When the Claude pool cannot carry an Opus 5.5 job, the job waits for the reset and Anthony is told the time; it never drops to a smaller Claude model. This ruling outranks every older Claude-side pick in this file, in `steps`, `lane-handoff`, `parallel-runner`, `finish-and-verify` and `codex-dispatch`, and in the AI Project Operating System overlay summarized below until that project's own guides are updated. Codex and Antigravity lane assignments are not changed by it.
-
-Role nicknames predate the GPT-6 models (Anthony, 2026-09-23): "Luna" is the executor (`gpt-6-luna`), "Terra" is the document/fact reviewer and `coordinator_terra` (`gpt-6-sol`), and "Sol" is the critic and `planner_sol` (`gpt-6-astra`). The one exception is "root Sol", the interactive Codex controller, which runs the `~/.codex/config.toml` default (baseline `gpt-6-sol`). Always pass the model id, never the nickname.
+Codex nicknames: "Luna" means `gpt-6-luna` (implementation), "Terra" means `gpt-6-sol` (document and fact review), "Sol" means `gpt-6-astra` (critic). The interactive Codex app runs the `~/.codex/config.toml` default. The old Codex agent role files (`planner_sol`, `coordinator_terra`, `executor_luna`, `reviewer_terra`) were retired on 2026-09-29; always pass the model id, never a nickname or role name.
 
 **Never hardcode a utilization number.** Read `/Users/anthony/Projects/ai-usage-dashboard/data/status.json` live. Percentages in this file appear only as dated examples.
-
-## Project override: AI Project Operating System (Anthony, 2026-09-16)
-
-For work inside /Users/anthony/AI_Project_Operating_System this table is a legacy input, not the authority. The authority is that project's own contract and guides: docs/guides/01_MODEL_ROLE_MATRIX.md for role assignments and docs/decisions/0004-delegation-matrix-and-policy-scope.md for the three-tier routing overlay (Tier A mechanical: Haiku 4.5 low, Gemini 3.8 Flash low; Tier B production: Gemini 3.8 Flash high, gpt-6-luna high or xhigh, Sonnet 5 high; Tier C judgment: Sonnet 5 review, Opus 5 high-risk review, gpt-6-astra analysis, Fable 5.1 architecture, gpt-6-astra program direction; horizontals: Gemini multimodal, gpt-6-sol coordination). That project is intended to become the universal policy, and this file becomes an output generated from it at installation. Its rules for that project, decided 2026-09-16:
-
-- Implementation spill order: gpt-6-luna, then Gemini 3.8 Flash (High). No Sonnet 5 or Haiku 4.5 step (ruling of 2026-10-01). A lane assigned to Claude is written by Opus 5.5.
-- Review: exactly one Opus 5.5 code-diff review per lane; the coordinator corrects accepted findings and reruns the acceptance criteria; a second round only after a blocking-class finding (data loss, security or privacy defect, regression, broken user journey); other findings become named follow-ups.
-- Lane cap: two or three lanes per sitting, the shared-policy cap; a fourth concurrent lane only for disjoint mechanical work with Anthony's approval, recorded as an exception.
-- Gemini launch threshold: before launching three concurrent agy lanes, the gemini_bucket must be below 40 percent (three lanes drove it from 60 to 100 percent in about 45 minutes on 2026-09-16); one lane may start anywhere below 80 percent.
-- Delegation: breadth, never ownership. Read-only children under a controller-issued per-lane delegation budget, depth 0 by default; children never write and never issue authority.
-- Refill times are read live from /Users/anthony/Projects/ai-usage-dashboard/data/status.json at every dispatch, never from this file. Dated reading at 2026-09-16T23:23Z: Codex primary resets 2026-09-19T09:07Z (this week's reset is Saturday, not the Thursday listed under Timing), Claude weekly and Fable weekly 2026-09-23T06:00Z, Gemini weekly 2026-09-23T14:30Z, Gemini 5-hour rolling.
 
 ## The pools
 
@@ -80,9 +67,7 @@ Antigravity's Claude & GPT pool runs Claude-family models without touching Antho
 
 ### Rows are models, not role names
 
-A routing row specifies **model + effort + sandbox + work-order template**. It never names a `~/.codex/agents/*.toml` role.
-
-Role files are an interactive-app feature. `codex exec -m gpt-6-luna` does **not** load `executor_luna.toml`, see `codex-dispatch/SKILL.md`. A dispatch that names "the explorer role" gets a bare Luna with no role prompt at all. `explorer.toml`, `doc-writer.toml`, and `executor_luna.toml` all pin the same model, so on the dispatch path only the work-order template distinguishes them:
+A routing row specifies **model + effort + sandbox + work-order template**. It never names a role file (the Codex role files were retired on 2026-09-29, and `codex exec` never loaded them). A dispatch gets a bare model with no role prompt, so only the work-order template distinguishes one row from another:
 
 | Row | Template |
 |---|---|
@@ -108,7 +93,7 @@ Measured across 71 dispatches: **zero model-quality failures.** The `outcome=fai
 - **Review-rejected work** -> correct in-scope findings, rerun verification, and retry in a fresh isolated context while meaningful progress continues. Ask Anthony only after five consecutive unsuccessful review results for the same gate, or earlier when only he can answer or new authority is required.
 - **Genuine model failure, twice** → then consider a different family, on a different pool. Has not occurred in this system; available, not load-bearing.
 
-The shared policy's three-strikes stop still applies to non-review repair attempts. Required review correction loops use the separate five-consecutive-failure rule.
+Three failed repair attempts on the same problem: stop, name the wrong assumption, and ask Anthony one question. Required review correction loops use the separate five-consecutive-failure rule.
 
 ## Parallelism
 
@@ -119,7 +104,7 @@ Independent units can run concurrently across pools. Parallelism costs the **sam
 - **Code and mechanical work** parallelize freely across pools.
 - **Prose people read stays single-family** to protect one voice, parallelized only across multiple writers of the same model with separate staging repos.
 - **One writer per worktree, always.** Use a worktree, staging repo, fresh clone, or scratch repo per concurrent writer.
-- **Concurrency cap.** The shared policy caps a sitting at two or three lanes, and the AI Project Operating System build ran that way (three per batch, one recorded four-lane exception for disjoint mechanical work). A plan launches every lane in its declared batch together; the few lanes that must wait on another say so in the plan and start only once their dependency lands.
+- **Concurrency cap.** Two or three lanes per sitting, what Anthony can rule on at once; a fourth only for disjoint mechanical work he approves. A plan launches every lane in its declared batch together; the few lanes that must wait on another say so in the plan and start only once their dependency lands.
 - **Spill order:** when a lane's pool reaches 100 percent mid-batch, it spills to Gemini 3.8 Flash. There is no Haiku 4.5 or Sonnet 5 step (Anthony's ruling, 2026-10-01); if Gemini refuses too, the lane is `blocked` until the reset.
 - **Mechanical work is Gemini 3.8 Flash (Low).** Anthony's ruling of 2026-10-01 retired Haiku 4.5, superseding his 2026-09-10 instruction that made Haiku the default for the four mechanical rows. Gemini 3.8 Flash never reviews code, never authors prose a person reads, never adjudicates. Record of the superseded instruction: /Users/anthony/Projects/docs/runs/2026-09-10-workflow-prune-2/decisions/2026-09-10T15-35Z-anthony-haiku-underused.md.
 - **Writer escalation, separate from spill (Anthony, 2026-09-08; changed 2026-09-23):** a full pool spills; a failing model escalates. One unsuccessful attempt at a unit moves it at once to a fresh writer one model higher, never back to the same writer: `gpt-6-luna`, then `gpt-6-sol`, then `gpt-6-astra`, and only a `gpt-6-astra` failure goes to Anthony. Terra and Sol are read-only reviewers by default, so a writing dispatch runs them `-s workspace-write` with a Luna-shaped work order; Claude still reviews the diff and no model grades what it wrote.

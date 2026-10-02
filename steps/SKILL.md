@@ -16,7 +16,7 @@ description: >-
   <lane ID>: <lane title> at <path>".
 ---
 
-**Scope note.** This file's procedure (worktrees, dispatch mechanics, review and verification steps) applies to every project. Its specific model picks, pool assignments, lane caps, spill order, and reviewer-by-completion-boundary defaults are the legacy-workflow policy (`core.md` line 8, `skills/ai-os/SKILL.md` lines 12 to 14). AI_Project_Operating_System itself, new work with no project folder, and any project adopted onto the AI Project Operating System use `core.md`'s routing and decision 0005's speed profile for those instead; where a number or model pick here differs, decision 0005 wins.
+**Scope.** Use this when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points here). `/Users/anthony/AI_Project_Operating_System` keeps its own rules inside that folder; they apply only to work in that folder, never to other projects or to new work without a project folder.
 
 # Steps mode
 
@@ -57,7 +57,7 @@ Every plan declares its attacker, or attackers, as a unit of their own: the Lane
 
 ### Author for Luna
 
-Write every section so `executor_luna` can execute it without rediscovering the architecture: absolute paths, bounded ownership, protected areas, settled interfaces, observable acceptance criteria, exact verification commands, and required completion output. Keep it one-chat-sized. If an executor encounters a design or product ambiguity that would change the result, it must stop, ask Anthony **one** question, and record the ambiguity and answer in the Build log.
+Write every section so a fresh executor (Codex, Gemini or Claude) can execute it without rediscovering the architecture: absolute paths, bounded ownership, protected areas, settled interfaces, observable acceptance criteria, exact verification commands, and required completion output. Keep it one-chat-sized. If an executor encounters a design or product ambiguity that would change the result, it must stop, ask Anthony **one** question, and record the ambiguity and answer in the Build log.
 
 ## Mandatory post-planning choice
 
@@ -68,7 +68,7 @@ After **every completed planning session**, including a one-section or otherwise
 
    > Do you want to implement this as **Parallel** (all independent lanes at once from one kickoff), **Steps** (one section per fresh chat), or **Full project** (all sections in one fresh chat)?
 
-   Recommend **Parallel** first, and lead with it, whenever the plan has two or more independent lanes; otherwise Steps stays the ordinary default. This skill's question text above is the canonical wording; the shared policy's rule 8 describes this choice but does not restate it.
+   Recommend **Parallel** first, and lead with it, whenever the plan has two or more independent lanes; otherwise Steps stays the ordinary default. This skill's question text above is the canonical wording.
 3. Do not begin implementation in the planning chat. Wait for Anthony's choice.
 4. Once he chooses, give him the matching copy-paste prompt from the `lane-handoff` skill's "Kickoff prompts" (one each for Parallel, Parallel single lane, Steps, and Full project), and begin only when that prompt is used in a new chat. Every prompt names the project and, for Steps, the plan unit's own label, identifier, and title, pulled straight from the plan's H1 and that unit's header, per `lane-handoff`'s "Naming the chat" rule, so the fresh chat's session title is never just "Step A2 implementation" or "Section 2 implementation".
 
@@ -125,7 +125,7 @@ The Implementation row itself, its exact model and gating pool, lives in `refere
 | --- | --- | --- |
 | Architecture, data model, auth, money, anything irreversible or hard to unwind | frontier · xhigh, thinks the whole shape through before writing; catches the choices you'd regret | frontier · high, same judgment, noticeably less waiting; fine when the plan already settled the design |
 | A normal build section: several files, clear spec, real integration | frontier · high, the default for real work; holds a multi-file change together | balanced · high, faster and lighter on the subscription; only when the section is genuinely spelled out |
-| Debugging something that already failed once | frontier · xhigh, a failed fix usually means a wrong assumption, and that needs thinking, not speed | frontier · max, second failed attempt only. At the third, stop: name the wrong assumption and ask ONE question (shared policy) rather than grinding at max |
+| Debugging something that already failed once | frontier · xhigh, a failed fix usually means a wrong assumption, and that needs thinking, not speed | frontier · max, second failed attempt only. At the third, stop: name the wrong assumption and ask ONE question rather than grinding at max |
 | UI polish, design pass, copy people read | frontier · high, taste and consistency across a whole screen | balanced · high, a small bounded tweak on an already-approved design |
 | Config, wiring, docs, link updates, one or two files, no judgment calls | balanced · medium, quick, and there is nothing here to get clever about | fast · low, mechanical work with no judgment call: renames, moves, boilerplate, link checks, Build-log hygiene, ledger rollups, quick in-session lookups |
 | Verification, backup, handoff | frontier · high, verification is where quiet failures get caught | balanced · medium, when the section shipped nothing user-facing |

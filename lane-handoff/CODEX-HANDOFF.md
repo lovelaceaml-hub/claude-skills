@@ -36,11 +36,11 @@ The skill now tells Anthony **which model, which effort level, and whether to us
 | --- | --- | --- |
 | frontier | `gpt-6-astra` | architecture, irreversible work, debugging a repeat failure, normal build sections |
 | balanced | `gpt-6-sol` | a spelled-out build section; substantial parallel sub-agent work |
-| fast | `gpt-6-luna` through the tuned `executor_luna` role when available | mechanical, repeatable work: extraction, classification, transformation, structured summaries |
+| fast | `gpt-6-luna` | mechanical, repeatable work: extraction, classification, transformation, structured summaries |
 
-Use the current `/model` picker and `/Users/anthony/.codex/agents/*.toml` as the source for availability. This companion does not maintain the broader model catalog.
+Use the current `/model` picker as the source for availability. This companion does not maintain the broader model catalog.
 
-**Efforts:** `low` / `medium` / `high` / `xhigh` are normal section choices; tuned GPT-6 roles may pin `max`. Confirm current support before recommending a rung outside the section setup line.
+**Efforts:** `low` / `medium` / `high` / `xhigh` are normal section choices; `max` exists for the hardest work. Confirm current support before recommending a rung outside the section setup line.
 
 **Where Anthony changes it:** the `/model` picker, or per-run flags:
 
@@ -50,7 +50,7 @@ codex -c model=gpt-6-astra -c model_reasoning_effort=high
 
 Don't tell him to hand-edit `/Users/anthony/.codex/config.toml` for one section. That file is the audited baseline and `/Users/anthony/.claude/scripts/audit-ai-system.sh` checks its required settings.
 
-**Sub-agents:** Codex's custom role files (`~/.codex/agents/*.toml`) were retired in the 2026-09-30 fresh start, so Codex uses its built-in sub-agents. Codex stays solo unless Anthony or the approved plan explicitly authorizes named helpers. Sol runs the declared review tier; add an independent reviewer only for high-risk or explicitly requested work, using the authorized isolated payload when needed. Plan mode alone in the live repository is insufficient for an independent review.
+**Sub-agents:** Codex's custom role files (`~/.codex/agents/*.toml`) were retired in the 2026-09-29 fresh start, so Codex uses its built-in sub-agents. Codex stays solo unless Anthony or the approved plan explicitly authorizes named helpers. Sol runs the declared review tier; add an independent reviewer only for high-risk or explicitly requested work, using the authorized isolated payload when needed. Plan mode alone in the live repository is insufficient for an independent review.
 
 ## The only difference from Claude's side
 

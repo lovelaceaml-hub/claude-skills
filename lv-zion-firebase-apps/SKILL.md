@@ -1,6 +1,6 @@
 ---
 name: lv-zion-firebase-apps
-description: Cross-repository safety rules for the LV Zion church Firebase apps, including shared-project deploy boundaries, the embedded song sub-app, one-way Sheet data, credentials, and shared conventions. Use before editing or deploying these apps or touching their Firebase projects or Firestore data; read each repository for current portfolio facts.
+description: Cross-repository safety rules for the LV Zion church Firebase apps, including shared-project deploy boundaries, the embedded song sub-app, Sheet data (read-only except the worship duty app's write-back), credentials, and shared conventions. Use before editing or deploying these apps or touching their Firebase projects or Firestore data; read each repository for current portfolio facts.
 ---
 
 # LV Zion Firebase apps
@@ -13,7 +13,7 @@ Cross-repository safeguards for the LV Zion church Firebase apps. Current live U
 - `morning-prayer-app` and `wm-groupme-prayer-post` share the `lv-wm-prayer` Firebase project. The prayer app must use its documented hosting/Firestore-only scope; the GroupMe repository alone owns that project's functions.
 - `exhibition-tours` owns its separate hosting and rules. Use its current repository command rather than copying a scope from this skill.
 
-**Critical safety rule:** the `lv-wm-prayer` Firebase project is shared. Its Cloud Functions (`wmGroupmePost`, `wmGroupmePostPreview`) belong to the `wm-groupme-prayer-post` repo. A full/default deploy from `morning-prayer-app` would DELETE those functions. Always use the prayer repository's documented narrow deploy scope.
+**Critical safety rule:** the `lv-wm-prayer` Firebase project is shared. Its Cloud Functions (`wmGroupmePost`, `wmGroupmePostPreview`, `wmScheduleSync`) belong to the `wm-groupme-prayer-post` repo. A full/default deploy from `morning-prayer-app` would DELETE those functions. Always use the prayer repository's documented narrow deploy scope.
 
 ## The song sub-app inside worship-duty-app
 
@@ -25,12 +25,13 @@ New Song Selection lives inside worship-duty-app as a role-gated presider view (
 - The standalone `~/Projects/new-song-app` is retired (redirect only). Never develop it.
 - Full merge write-up: `worship-duty-app/docs/MERGE-HANDOFF.md`.
 
-## Sources of truth (one-way: Sheet → Firestore)
+## Sources of truth (Sheet → Firestore, with one exception)
 
-Other church members edit the Google Sheets; the apps only read. Never build a Firestore→Sheet write path.
+Other church members edit the Google Sheets, and the apps read them. The only app that writes to a Sheet is the worship duty app, as described below. Do not add a write path for any other app or Sheet without Anthony's say-so.
 
-- **Worship duty:** read `/Users/anthony/Projects/worship-duty-app/docs/HANDOFF.md` for the current sheet, sync cadence, collection, and name-map behavior. The embedded song flow consumes the same validated schedule data.
+- **Worship duty:** the Sheet's "Entry" grid tabs (one per year, e.g. "2026 Entry": one row per service, one column per duty) are the master. Anthony decided on 2026-09-30 that the app's server also writes duty changes and new services into those tabs; this is built with the month planner. The app never edits "Raw Data", because the Sheet's own script regenerates it. Read the repository README for the current import and write-back details. The embedded song flow consumes the same validated schedule data.
 - **Prayer gathering:** read `/Users/anthony/Projects/morning-prayer-app/docs/IMPLEMENTATION.md` for the current schedule and attendance sources and settings. Approved Firestore overrides clear when the documented sheet catches up.
+- **Duty Sheet account:** the live "Worship Duty Schedule" Sheet is shared as Editor with the service account `lv-zion-worship@lv-zion-duties.iam.gserviceaccount.com` (the agents' own login: an agent created it on 2026-07-30, it is not Anthony's). Every Sheet read or write for the worship duty app uses this account. Never ask Anthony to share the Sheet with another account.
 - Use only the source named in the current project docs. Never substitute a similarly named service schedule or copy a sheet ID from this skill.
 
 ## Shared conventions

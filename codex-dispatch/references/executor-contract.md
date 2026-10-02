@@ -1,13 +1,11 @@
 # Executor contract (compiled for non-interactive `codex exec` dispatch)
 
 This is the operating contract the executor (currently gpt-6-luna) must follow for
-every dispatch run through `codex-dispatch`. It is adapted from the interactive
-`executor_luna` role (`/Users/anthony/.codex/agents/executor_luna.toml`) for a
-non-interactive one-shot: there is no controller conversation mid-run, so the
-work order below is the executor's entire authority. Paste this whole file
-verbatim into the "Executor contract" section of the compiled work order, a
-role file on disk (`~/.codex/agents/executor_luna.toml`) is NOT loaded when
-Codex is invoked with `-m gpt-6-luna` outside the interactive app, so the
+every dispatch run through `codex-dispatch`. It is a non-interactive one-shot:
+there is no controller conversation mid-run, so the work order below is the
+executor's entire authority. Paste this whole file verbatim into the "Executor
+contract" section of the compiled work order. `codex exec -m gpt-6-luna` loads
+no role prompt (the old Codex role files were retired on 2026-09-29), so the
 contract has to travel inside the prompt text itself.
 
 ## Your scope
