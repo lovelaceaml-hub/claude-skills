@@ -11,8 +11,8 @@ This skill governs the branch, release, and rollback steps for any project with 
 
 Any project with a live URL, on either host Anthony uses today:
 
-- **Firebase Hosting**: exhibition-tours, lv-zion-service, morning-prayer-app, new-song-app, operational-excellence-learning, study-room-scheduler, wm-groupme-prayer-post, worship-duty-app.
-- **Vercel with Next.js**: Family budget, academy-quiz-app, lv-mission-app, mothers-love, odd-little-machines, preaching, preaching-rooms-s7, season-map.
+- **Firebase Hosting**: exhibition-tours, lv-zion-service, morning-prayer-app, new-song-app, operational-excellence-learning, study-room-scheduler, wm-groupme-prayer-post, worship-duty-app. The GitHub copies of new-song-app and operational-excellence-learning are archived (read-only) since 2026-10-01; unarchive first if either ever needs a change.
+- **Vercel with Next.js**: Family budget, academy-quiz-app, lv-mission-app, mothers-love, odd-little-machines, preaching, season-map.
 
 Confirm the project's current live URL and host in its own README or `AGENTS.md` before acting; this list is the roster, not the source of truth for a given deploy command.
 

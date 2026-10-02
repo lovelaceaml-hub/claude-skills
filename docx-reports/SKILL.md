@@ -21,5 +21,5 @@ Standing preference, explicitly requested and confirmed across many revision rou
 ## Conventions
 
 - Plain, professional language: the deliverable should be forwardable by Anthony without edits.
-- When audiences differ, produce **named and anonymized versions** (worked example: `~/Projects/passover-exhibition-survey`, which shipped both).
+- When audiences differ, produce **named and anonymized versions** (worked example: `~/Projects/Archive/passover-exhibition-survey`, which shipped both).
 - Conclude owned-project deliverables with the `finish-and-verify` skill.

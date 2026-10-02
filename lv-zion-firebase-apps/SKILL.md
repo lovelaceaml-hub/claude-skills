@@ -22,7 +22,7 @@ New Song Selection lives inside worship-duty-app as a role-gated presider view (
 - `song-app.js` is an ES module with `mount(rootEl, ctx)`, rendered into `#song-root`; its styles are scoped under `#song-root` in `song-app.css`.
 - It uses `data-song-act` / `data-song-chg` attributes, NEVER `data-act`, which the host app's document-level delegation would swallow.
 - `song-lib.js` (`applySung` / `serviceIdFor`) must stay byte-stable in behavior, the Signal ingest daemon at `~/tools/song-ingest` loads it directly; breaking it breaks the automatic "mark songs as sung" pipeline.
-- The standalone `~/Projects/new-song-app` is retired (redirect only). Never develop it.
+- The standalone new-song-app (now `~/Projects/Archive/new-song-app`, GitHub copy archived) is retired (redirect only). Never develop it.
 - Full merge write-up: `worship-duty-app/docs/MERGE-HANDOFF.md`.
 
 ## Sources of truth (Sheet → Firestore, with one exception)
