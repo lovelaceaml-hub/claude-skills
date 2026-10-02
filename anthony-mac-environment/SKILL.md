@@ -43,7 +43,7 @@ Run `launchctl list | grep -E 'anthony|lvzion|family|wmcacademy'` for the live t
 
 - **AI tooling:** `ai-usage-collector`, `ai-usage-app`, `ai-usage-claude-refresh`, `ai-system-audit` (monthly), `fleet-health`, `projects-map`, `claudechatarchive`, `docs-scout-daily`, `docs-scout-weekly`
 - **Apps and helpers:** `personal-flow`, `personal-plaud`, `left-bar`, `preaching-companion`, `video-transcriber` (127.0.0.1:8766, because browser-shield holds 8765), `browser-shield.helper` plus three staggered archive jobs (`refresh-archive`, `refresh-watv-truth`, `watv-emergency-archive`)
-- **Church and work data:** `song-ingest`, `waple-to-music`, `church-announcements`, `church-announcements-summary`, `church-data-backup`, `zoom-reports`, `om-reporting-ingest`, `com.wmcacademy.filepull`
+- **Church and work data:** `song-ingest`, `waple-to-music`, `church-announcements`, `church-announcements-summary`, `church-data-backup` (3:30 AM), `mac-data-backup` (4:30 AM, Mac's own data to Drive, plain files; work data only in Work/OptimuMedicine), `zoom-reports`, `om-reporting-ingest`, `com.wmcacademy.filepull`
 - **Housekeeping:** `watchman`, `watchman-disk`, `file-organizer-scan`, `com.family.budget.cloud-backup` (the other Family Budget agents were removed)
 
 All `com.anthony.*` unless named in full.
