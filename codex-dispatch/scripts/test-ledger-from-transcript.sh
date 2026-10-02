@@ -400,6 +400,23 @@ test_effort_not_recorded() {
 }
 
 # ---------------------------------------------------------------------------
+# One API request repeated on several lines (one per content block, same
+# usage) is counted once: request A spans 4 lines keyed by requestId,
+# request B spans 2 lines keyed by message.id only, and B's last usage
+# (output 7) wins over its first (output 5).
+# ---------------------------------------------------------------------------
+test_request_counted_once() {
+  local ledger got
+  ledger="$(run_positional agent-a7777777777777777.jsonl section=request-dedupe)"
+  got="$(csv_last "$ledger" input_tokens 2>/dev/null)/$(csv_last "$ledger" cached_input_tokens 2>/dev/null)/$(csv_last "$ledger" output_tokens 2>/dev/null)/$(csv_last "$ledger" total_tokens 2>/dev/null)"
+  if [ "$got" = "130/1200/57/1387" ] && csv_last "$ledger" notes | grep -q "2 assistant turns"; then
+    pass "each request is counted once (4 repeated lines and a message.id fallback), last usage wins"
+  else
+    fail "request dedupe: want input/cached/output/total 130/1200/57/1387 and 2 turns, got '$got' notes='$(csv_last "$ledger" notes)'"
+  fi
+}
+
+# ---------------------------------------------------------------------------
 # ledger-append.sh writes only where LEDGER_PATH points.
 # ---------------------------------------------------------------------------
 test_ledger_append_respects_ledger_path() {
@@ -437,6 +454,7 @@ test_effort_from_transcript
 test_effort_transcript_wins_and_mix_noted
 test_effort_caller_fallback
 test_effort_not_recorded
+test_request_counted_once
 test_ledger_append_respects_ledger_path
 test_no_em_en_dash
 test_real_ledger_untouched

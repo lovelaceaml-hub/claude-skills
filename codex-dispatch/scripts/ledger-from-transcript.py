@@ -35,7 +35,10 @@ Usage:
 
 Everything after the transcript path (or --latest/--agent selector) is
 passed through to ledger-append.sh, which enforces the role vocabulary.
-Token columns:
+Token columns (each API request counted once: a request spans several
+transcript lines, one per content block, all repeating the same usage, so
+lines are grouped by requestId, else message.id, and the last usage seen
+for each group is summed; "assistant turns" in the notes counts requests):
   input_tokens         = input_tokens + cache_creation_input_tokens
   cached_input_tokens  = cache_read_input_tokens
   output_tokens        = output_tokens
@@ -162,11 +165,13 @@ def parse_ts(s):
 def summarize(path):
     models = Counter()
     efforts = Counter()
+    requests = {}
+    order = []
     inp = cache_create = cache_read = out = 0
     first = last = None
     agent_id = None
     with open(path) as fh:
-        for line in fh:
+        for line_no, line in enumerate(fh):
             line = line.strip()
             if not line:
                 continue
@@ -187,11 +192,21 @@ def summarize(path):
                 if isinstance(effort, str) and effort.strip():
                     efforts[effort.strip()] += 1
             if rec.get("type") == "assistant" and usage:
-                models[msg.get("model", "unknown")] += 1
-                inp += int(usage.get("input_tokens", 0) or 0)
-                cache_create += int(usage.get("cache_creation_input_tokens", 0) or 0)
-                cache_read += int(usage.get("cache_read_input_tokens", 0) or 0)
-                out += int(usage.get("output_tokens", 0) or 0)
+                # One API request is written as several transcript lines (one
+                # per content block), each repeating the same usage. Count
+                # each request once: key by requestId, else message.id, else
+                # the line itself; the last usage seen for a key wins.
+                key = rec.get("requestId") or msg.get("id") or f"line-{line_no}"
+                if key not in requests:
+                    order.append(key)
+                requests[key] = (msg.get("model", "unknown"), usage)
+    for key in order:
+        model_name, usage = requests[key]
+        models[model_name] += 1
+        inp += int(usage.get("input_tokens", 0) or 0)
+        cache_create += int(usage.get("cache_creation_input_tokens", 0) or 0)
+        cache_read += int(usage.get("cache_read_input_tokens", 0) or 0)
+        out += int(usage.get("output_tokens", 0) or 0)
     if not models:
         die(f"no assistant usage records in {path}")
     model, _ = models.most_common(1)[0]
