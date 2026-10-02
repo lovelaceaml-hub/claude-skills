@@ -42,9 +42,15 @@ Token columns:
   total_tokens         = the sum of those three
 duration_s is last timestamp minus first timestamp. model is the model
 named in the transcript; if a transcript mixes models the most frequent
-one is used and the mix is noted. Antigravity runs have no transcript
-here; record those with ledger-append.sh directly and leave the token
-columns empty.
+one is used and the mix is noted.
+effort: read from the transcript's assistant records ("effort", else
+"perTurnEffort"), the most frequent value when they differ, with the mix
+noted. The transcript is measured, so it wins over a caller-passed
+effort=...; a differing caller value is kept in the notes. When the
+transcript carries no effort, the caller's effort=... is used, and when
+neither has one the column records "not-recorded", never blank.
+Antigravity runs have no transcript here; lane-launch.mjs --collect
+records those from agy's JSON reply.
 
 Transcript root: defaults to ~/.claude/projects (the real transcript
 directory), override with the LEDGER_TRANSCRIPT_ROOT environment variable.
@@ -155,6 +161,7 @@ def parse_ts(s):
 
 def summarize(path):
     models = Counter()
+    efforts = Counter()
     inp = cache_create = cache_read = out = 0
     first = last = None
     agent_id = None
@@ -175,6 +182,10 @@ def summarize(path):
             agent_id = agent_id or rec.get("agentId")
             msg = rec.get("message") or {}
             usage = msg.get("usage")
+            if rec.get("type") == "assistant":
+                effort = rec.get("effort") or rec.get("perTurnEffort")
+                if isinstance(effort, str) and effort.strip():
+                    efforts[effort.strip()] += 1
             if rec.get("type") == "assistant" and usage:
                 models[msg.get("model", "unknown")] += 1
                 inp += int(usage.get("input_tokens", 0) or 0)
@@ -186,7 +197,11 @@ def summarize(path):
     model, _ = models.most_common(1)[0]
     mix = "" if len(models) == 1 else " model-mix=" + ",".join(f"{m}:{c}" for m, c in models.most_common())
     duration = (last - first).total_seconds() if first and last else 0
+    effort = efforts.most_common(1)[0][0] if efforts else ""
+    effort_mix = "" if len(efforts) <= 1 else " effort-mix=" + ",".join(f"{e}:{c}" for e, c in efforts.most_common())
     return {
+        "effort": effort,
+        "effort_mix": effort_mix,
         "dispatch_id": f"agent-{agent_id or os.path.basename(path)[6:-6]}",
         "thread_id": agent_id or "",
         "model": model,
@@ -229,15 +244,20 @@ def main(argv):
     rc = 0
     for path in paths:
         s = summarize(path)
+        caller_effort = passthrough.get("effort", "").strip()
+        effort = s["effort"] or caller_effort or "not-recorded"
+        effort_note = s["effort_mix"]
+        if s["effort"] and caller_effort and caller_effort != s["effort"]:
+            effort_note += f" caller-effort={caller_effort}"
         notes = passthrough.get("notes", "")
-        notes = (notes + f" [from transcript: {s['turns']} assistant turns{s['mix']}]").strip()
+        notes = (notes + f" [from transcript: {s['turns']} assistant turns{s['mix']}{effort_note}]").strip()
         args = [
             APPEND,
             f"dispatch_id={s['dispatch_id']}",
             "attempt=" + passthrough.get("attempt", "1"),
             f"thread_id={s['thread_id']}",
             f"model={s['model']}",
-            "effort=" + passthrough.get("effort", ""),
+            f"effort={effort}",
             "sandbox=" + passthrough.get("sandbox", "agent-tool"),
             "network=" + passthrough.get("network", ""),
             "timed_out=false",

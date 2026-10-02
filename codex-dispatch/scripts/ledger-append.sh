@@ -1,7 +1,7 @@
 #!/bin/bash
-# ledger-append.sh — append one CSV row to the orchestrator ledger.
+# ledger-append.sh: append one CSV row to the orchestrator ledger.
 #
-# Written for macOS's default /bin/bash (3.2 — no associative arrays, no
+# Written for macOS's default /bin/bash (3.2: no associative arrays, no
 # `[[ -v ]]`), so it uses plain named variables and a case statement instead.
 #
 # Usage: ledger-append.sh key=value [key=value ...]
@@ -27,7 +27,8 @@
 #
 # timestamp_utc is auto-filled (UTC ISO-8601) if not passed.
 # Ledger path defaults to /Users/anthony/Projects/docs/orchestrator-ledger.csv,
-# override with LEDGER_PATH.
+# override with LEDGER_PATH. Tests and smoke runs must always set LEDGER_PATH
+# to a scratch file: the real ledger is shared and append-only.
 #
 # Controlled vocabularies (empty is allowed for any column; these are the
 # values worth relying on for filtering/reporting):
@@ -35,7 +36,13 @@
 #             explorer | doc-writer | stub | none
 #   `independent-reviewer` remains valid for historical rows; new Terra
 #   document/fact reviews use `document-fact-reviewer`.
-#   outcome = pass | fail | blocked | expected-timeout | setup
+#   outcome = pass | fail | blocked | expected-timeout | setup | landed
+#   `landed` is what lane-launch.mjs --collect records for an agy lane that
+#     finished with a real reply (not yet reviewed); the Results tab counts
+#     it as a pass. An agy lane that did nothing records `blocked`.
+#   effort  = the reasoning effort used, or `not-recorded` when the source
+#     carries none (ledger-from-transcript.py, lane-launch.mjs); blank only
+#     on rows written before 2026-10.
 #   dispatch_id is unique per `codex exec` invocation. A resumed follow-up
 #     within the SAME attempt reuses the id with a `-r<N>` suffix (e.g.
 #     `abc123-r1` for the first resume) rather than minting a new id.
@@ -54,7 +61,7 @@ set -euo pipefail
 
 LEDGER_PATH="${LEDGER_PATH:-/Users/anthony/Projects/docs/orchestrator-ledger.csv}"
 
-# Fixed column order — the exact order the header line and every row use.
+# Fixed column order: the exact order the header line and every row use.
 COLUMNS="timestamp_utc dispatch_id attempt project section role model effort sandbox network timed_out canary_ok allowlist_ok thread_id exit_status duration_s input_tokens cached_input_tokens output_tokens total_tokens claude_5h_pct codex_week_pct quota_freshness quota_source concurrency_note outcome notes routed_model followed_table"
 
 # One variable per column, all starting empty. bash 3.2 (macOS default) has
@@ -182,7 +189,7 @@ fi
 # Two separate analyses then reached opposite conclusions from those numbers.
 # They are now measured here instead, from the collector's own status file.
 #
-# A window that is missing or expired records EMPTY, never 0 — "unknown" and
+# A window that is missing or expired records EMPTY, never 0, so "unknown" and
 # "plenty of headroom" must never be indistinguishable.
 QUOTA_STATUS_FILE="${QUOTA_STATUS_FILE:-/Users/anthony/Projects/ai-usage-dashboard/data/status.json}"
 
