@@ -597,8 +597,18 @@ cd "<worktree path, e.g. /Users/anthony/.claude/worktrees/<plan-id>/<lane-id>>" 
   --effort high \
   --print-timeout 45m \
   --disable-slash-commands \
-  --output-format text
+  --output-format json
 ```
+
+`--output-format json` (since 2026-10-02, Results tab plan Lane 5) makes agy
+print one JSON reply with the final message, `status`, `denied_actions` and
+token `usage`. `lane-launch.mjs` launches with it, writes stdout and stderr to
+separate files, and `--collect` parses the last JSON object, records the run
+`blocked` (exit 2) on a non-SUCCESS status, any error, denied actions, an empty
+or truncated reply, or RESOURCE_EXHAUSTED, and appends one ledger row through
+`ledger-append.sh` (exit 3 if that row could not be written). agy's
+`input_tokens` excludes cache reads and its `total_tokens` is input plus
+output; the header of `lane-launch.mjs` documents every column.
 
 `--add-dir` is what makes agy treat the worktree as its workspace; without
 it the run writes into agy's own scratch folder. `--sandbox` is not used: it

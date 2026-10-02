@@ -208,8 +208,10 @@ Two triggers cause a spill, and both are defined so a lane never guesses:
    that has not actually hit the limit just because another lane did. agy is the exception
    to "exits non zero": it exits 0 after a used-up Gemini bucket (429 RESOURCE_EXHAUSTED)
    or a tool refused in headless mode, so `lane-launch.mjs --collect` reads the output and
-   records an empty, refused, or RESOURCE_EXHAUSTED run as `blocked` (exit 2), never
-   `landed`. Rerun the lane's checks before assuming its worktree changes are lost.
+   records an empty, refused, failed-status, truncated, or RESOURCE_EXHAUSTED run as
+   `blocked` (exit 2), never `landed`. Since 2026-10-02 agy runs with
+   `--output-format json`, stderr goes to its own file, and `--collect` also appends
+   the lane's ledger row (exit 3 means that row was not written). Rerun the lane's checks before assuming its worktree changes are lost.
 
 The coordinator decides each spill and records it in the lane's own file; a dispatched
 child never decides this for itself. The full chain is Gemini 3.8 Flash, then `blocked`,
