@@ -305,8 +305,8 @@ the dashboard; do not invent advice.
 **Read both windows** for the pool that gates the planned work, the 5-hour
 and the weekly. The 5-hour is what stops work mid-section; a weekly-only
 check walks into a wall. For Claude include the session, weekly, and
-applicable per-model windows; for Codex use `primary` unless the planned
-model is Spark, which has its own `spark` window; for Antigravity use the
+applicable per-model windows; for Codex use `primary` (GPT-5.3 Codex Spark is
+not used: refused on this account, 2026-09-17); for Antigravity use the
 windows whose `models` include the planned model.
 
 **A missing, expired, or stale window is `unknown`, never `0`.** Window keys

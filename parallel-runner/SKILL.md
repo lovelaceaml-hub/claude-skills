@@ -6,7 +6,7 @@ description: >-
   declares two or more lanes or when coordinating subagents.
 ---
 
-**Scope.** Use this when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points here). `/Users/anthony/AI_Project_Operating_System` keeps its own rules inside that folder; they apply only to work in that folder, never to other projects or to new work without a project folder.
+**Scope.** Use this when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points here).
 
 # Parallel mode reference
 
@@ -205,7 +205,11 @@ Two triggers cause a spill, and both are defined so a lane never guesses:
    launching that lane, rather than routing automatically.
 2. **Mid-run.** A dispatch that exits non zero, where its last message or its events file
    names a usage limit, is a spill trigger for that one lane only. It never spills a lane
-   that has not actually hit the limit just because another lane did.
+   that has not actually hit the limit just because another lane did. agy is the exception
+   to "exits non zero": it exits 0 after a used-up Gemini bucket (429 RESOURCE_EXHAUSTED)
+   or a tool refused in headless mode, so `lane-launch.mjs --collect` reads the output and
+   records an empty, refused, or RESOURCE_EXHAUSTED run as `blocked` (exit 2), never
+   `landed`. Rerun the lane's checks before assuming its worktree changes are lost.
 
 The coordinator decides each spill and records it in the lane's own file; a dispatched
 child never decides this for itself. The full chain is Gemini 3.8 Flash, then `blocked`,

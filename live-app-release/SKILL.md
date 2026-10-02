@@ -45,6 +45,13 @@ If either check fails, offer mode A only, and say plainly that mode B is unavail
 4. The next build carries a one-line "Back to the current version" link that clears the stored choice and returns to production.
 5. Leave both versions live and pointed at the same backend until Anthony chooses to promote or roll back.
 
+## While a next version is live
+
+- **Urgent fix to production:** make it on its own `change/` branch from main and ship it in mode A, then merge main into the next branch and redeploy the next surface. Otherwise promoting next later silently undoes the fix.
+- **Promote what Anthony tried:** before promoting, confirm the branch about to merge is the same commit the next surface is serving. Anything changed after he tried it goes out to the next surface first.
+- **Split a data change to keep mode B possible:** when the compatibility gate fails, first add the new field or collection beside the old one (both builds keep working), move the app to it, and remove the old one only after the promote has settled.
+- **The next surface writes real data:** it shares the live backend, so never seed, reset, or bulk-edit data through it without Anthony's OK.
+
 ## Promote checklist (mode B to mode A)
 
 1. Confirm the next build has been live long enough for Anthony to have seen real use, and that no data issue has appeared.

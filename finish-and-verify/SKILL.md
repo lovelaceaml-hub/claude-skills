@@ -3,8 +3,6 @@ name: finish-and-verify
 description: Finish project or artifact work with proportional testing, real-user validation, diff inspection, risk-based review, documentation and link updates, private GitHub backup, and an evidence-based handoff. Use when Anthony says finish, verify, test everything, review the work, make sure it works, complete the project, prepare a handoff, back it up, or when file-changing owned-project work is ready to conclude.
 ---
 
-**Scope.** Use this when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points here). `/Users/anthony/AI_Project_Operating_System` keeps its own rules inside that folder; they apply only to work in that folder, never to other projects or to new work without a project folder.
-
 # Finish And Verify
 
 ## Reconfirm the contract

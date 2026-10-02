@@ -1,6 +1,6 @@
 # Pool-aware routing
 
-**Scope.** The routing table for every project and runtime, used when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points to `steps`, which points here). There is no default writer: whichever agent Anthony is talking to does the work unless a plan names otherwise. `/Users/anthony/AI_Project_Operating_System` keeps its own routing inside that folder; it applies only to work in that folder.
+**Scope.** The routing table for every project and runtime, used when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points to `steps`, which points here). There is no default writer: whichever agent Anthony is talking to does the work unless a plan names otherwise.
 
 **Anthony's ruling, 2026-10-01: Claude agents are Opus 5.5 only.** His words: "only use opus 5.5. Gemini flash 3.8 can be used for hygiene." Every Claude-side agent (coordinator, plan author, writer, reviewer, helper subagent) runs Opus 5.5. Sonnet, Haiku and Fable are retired: never spawn them, and never write them into a setup line, a kickoff prompt, a next-chat block or a spill chain, even where an older plan, kickoff or record still names them. Gemini 3.8 Flash may run the hygiene sweep and the mechanical rows. When the Claude pool cannot carry an Opus 5.5 job, the job waits for the reset and Anthony is told the time; it never drops to a smaller Claude model. This ruling outranks every older Claude-side pick in this file, in `steps`, `lane-handoff`, `parallel-runner`, `finish-and-verify` and `codex-dispatch`. Codex and Antigravity lane assignments are not changed by it.
 
@@ -17,8 +17,7 @@ Independent quotas. Spending one does not spend another, that is the whole basis
 | claude | `five_hour` | every Claude model | rolling, every 5h |
 | claude | `seven_day` | Opus 5.5 (the only Claude model in use), **the scarce one** | Tue 11:00 PM |
 | claude | `seven_day_fable` | Fable only (not used since the 2026-10-01 ruling) | Tue 11:00 PM |
-| codex | `primary` | Sol, Terra, Luna | Thu 3:50 PM |
-| codex | `spark` | Spark only | Fri ~4:20 AM |
+| codex | `primary` | Sol, Terra, Luna | varies week to week, read `resetsAt` |
 | antigravity | `gemini_bucket` / `gemini_weekly_bucket` | Gemini 3.8/3.7/3.6 Flash, 3.1 Pro | rolling 5h / Thu ~10:20 AM |
 | antigravity | `claude_gpt_bucket` / `claude_gpt_weekly_bucket` | Claude Opus 4.6, Sonnet 4.6, GPT-OSS 120B | rolling 5h / Thu ~5:20 AM |
 
@@ -43,7 +42,7 @@ Antigravity's Claude & GPT pool runs Claude-family models without touching Antho
 | Codebase exploration, bulk sweeps | Gemini 3.8 Flash (High), read-only | `gemini_bucket` | `gpt-6-luna` · xhigh, read-only |
 | Internal project prose, Build logs, handoffs, changelogs | Gemini 3.8 Flash (High), workspace-write | `gemini_bucket` | `gpt-6-luna` · high |
 | Quick in-session lookup, link check, log hygiene | Gemini 3.8 Flash (Low) | `gemini_bucket` | the session does it itself |
-| Bulk mechanical batch, renames, moves, row updates | Gemini 3.8 Flash (Low) | `gemini_bucket` | Spark |
+| Bulk mechanical batch, renames, moves, row updates | Gemini 3.8 Flash (Low) | `gemini_bucket` | `gpt-6-luna` · high |
 | Adjudicate a flag or conflict | Opus 5.5 · xhigh | `seven_day` | continue |
 | **Multi-agent fan-out: investigators, verifiers, synthesis** | Gemini 3.8 Flash (High), read-only | `gemini_bucket` | `gpt-6-luna` · max, read-only via `codex-dispatch` |
 | Mechanical step inside a fan-out | Gemini 3.8 Flash (Low) | `gemini_bucket` | `gpt-6-luna` · high |
@@ -120,10 +119,9 @@ Pools refill on a weekly rhythm worth planning around:
 | Tue 11:00 PM | Claude weekly and Fable weekly |
 | Thu ~5:20 AM | Antigravity Claude & GPT weekly |
 | Thu ~10:20 AM | Gemini weekly |
-| Thu 3:50 PM | Codex primary |
-| Fri ~4:20 AM | Codex Spark |
+| Varies, read `resetsAt` | Codex primary (Sat 11:18 PM on 2026-10-03, Sat 2:07 AM on 2026-09-19, the time moves) |
 
-**Wednesday** is the cheapest day for Claude-heavy work, planning, big reviews, with six days of runway. **Thursday evening** is the best moment for a wide parallel Codex batch, with primary just refilled and Gemini refilled that morning.
+**Wednesday** is the cheapest day for Claude-heavy work, planning, big reviews, with six days of runway. **Just after the Codex primary refill** is the best moment for a wide parallel Codex batch; read its `resetsAt`, since the time moves.
 
 Advisory only. Recommend a start window when the planned pool is above 60%; Anthony decides when anything starts.
 

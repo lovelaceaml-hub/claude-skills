@@ -15,7 +15,7 @@ description: >-
   conversation, or document pipelines, those stay on Claude-side skills.
 ---
 
-**Scope.** Use this when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points here). `/Users/anthony/AI_Project_Operating_System` keeps its own rules inside that folder; they apply only to work in that folder, never to other projects or to new work without a project folder.
+**Scope.** Use this when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points here).
 
 # codex-dispatch
 
