@@ -194,7 +194,7 @@ recording progress in the Build log.
 
 ## Finishing a section
 
-In **Parallel** mode, each lane gets a Sonnet 5 · high read-only review with
+In **Parallel** mode, each lane gets an Opus 5.5 · high read-only review with
 the full reviewer rubric in `parallel-runner/SKILL.md` on landing, not only
 the coordinator's own read. That review runs when the lane lands and never
 blocks another lane from starting or continuing; accepted findings are
@@ -204,7 +204,7 @@ review below runs once over the merged, cumulative diff.
 1. Verify the section's work (proportional, use `finish-and-verify` for every Anthony-owned project completion, every full-plan completion within one, and anything user-facing).
 2. Before any review, append the current section's Build log pre-review facts: date, what shipped, deviations, lane used or switched, planned review tier and evidence destination, anything the next chat must know, and whether the setup line was right. Do not mark the section complete or send a `section-done` notification yet.
 3. If this is the last section or otherwise completes an Anthony-owned project/full plan, update the affected final docs and links. Update the retro and survey record when this completes an Anthony-owned project or completes a full plan within an Anthony-owned project; never create those artifacts for an external repository or read-only review.
-4. Run the section's declared review tier once, preceded by a Haiku 4.5 · low hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) whose findings you fix before the reviewer starts. The controller reviewer is Sonnet 5 for an ordinary section and Opus 5 at a completion boundary, for a genuinely high-risk section, or on Anthony's request; a code diff Claude wrote may go to `gpt-6-sol` instead. At a completion boundary, do not add an independent reviewer unless the plan or Anthony explicitly requests it. In `codex-dispatch`, Claude is the controller and code-diff grader while Sol remains the plan/artifact critic. The completion payload is the cumulative diff from each recorded repository baseline through all prior section commits plus the final working-tree changes, minus the recorded pre-existing dirty-work baseline, not only the last section's uncommitted diff. If this section is named by an earlier `Reviewed-by: pending Section N` trailer, include every deferred diff bearing that exact marker in Section N's review payload and record its disposition before reviewing Section N's own work; otherwise the deferral remains unresolved. Never claim a skipped or failed review passed.
+4. Run the section's declared review tier once, preceded by a Gemini 3.8 Flash (Low) hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) whose findings you fix before the reviewer starts. The controller reviewer is Sonnet 5 for an ordinary section and Opus 5 at a completion boundary, for a genuinely high-risk section, or on Anthony's request; a code diff Claude wrote may go to `gpt-6-sol` instead. At a completion boundary, do not add an independent reviewer unless the plan or Anthony explicitly requests it. In `codex-dispatch`, Claude is the controller and code-diff grader while Sol remains the plan/artifact critic. The completion payload is the cumulative diff from each recorded repository baseline through all prior section commits plus the final working-tree changes, minus the recorded pre-existing dirty-work baseline, not only the last section's uncommitted diff. If this section is named by an earlier `Reviewed-by: pending Section N` trailer, include every deferred diff bearing that exact marker in Section N's review payload and record its disposition before reviewing Section N's own work; otherwise the deferral remains unresolved. Never claim a skipped or failed review passed.
 5. Add every review result to the Build log. If an independent review was explicitly requested, use a fresh history-free export and controller manifest for each round. Resolve accepted findings, rerun affected checks, rebuild the verdict-neutral payload, and retry without asking while meaningful progress continues. Ask Anthony only after five consecutive unsuccessful results for the same gate, or earlier when only Anthony can answer or new authority is required. Make no further content edits after the clean final validation and record the truthful review trailer.
 6. Commit and push (Anthony-owned projects). Use a real description and this trailer:
 
@@ -254,7 +254,7 @@ In **Parallel** mode, replace this step status list with one line per lane namin
 * **Model:** <runtime model> (Effort: <level>)
 * **Agents:** no, <one line why>
 * **Review:** <controller/model | controller/model + independent reviewer/model>, read-only, rubric: <what it checks>
-* **Hygiene:** Haiku 4.5 · low sweep before the review
+* **Hygiene:** Gemini 3.8 Flash (Low) sweep before the review
 
 <One line, his words not jargon: why THIS model and effort fit THIS section.
 One line: the alternative model and effort, and when to switch to it.>

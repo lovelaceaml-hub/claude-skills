@@ -89,21 +89,21 @@ See `lane-handoff/SKILL.md` for the exact kickoff-prompt text and the "Naming th
    ```
    ### Section 4: Wire the booking form to Firestore
    Setup: frontier · high (fallback: balanced · high) · Lane: Codex · Review: controller + independent
-     Claude: Opus 5 · high  (fallback: Sonnet 5 · high)
+     Claude: Opus 5.5 · high  (fallback: Opus 5.5 · medium)
      Codex:  gpt-6-astra · high  (fallback: gpt-6-sol · high)
      Antigravity: gemini-3.1-pro-high · high  (fallback: gemini-3.7-flash-high · high)
    Worktree: <absolute path or "shared, single writer">
    Depends on: <lane IDs or none>
    Agents: none
    Reviewers: controller=<exact runtime/model>; independent=<exact runtime/model or none>
-   Hygiene: Haiku 4.5 · low sweep before review
+   Hygiene: Gemini 3.8 Flash (Low) sweep before review
    ```
 
    A plan built for **Parallel** mode also carries one plan-level `Runner: coordinator | fresh-chats` line near its lane list, stating whether a single chat launches and coordinates every lane or Anthony opens a fresh chat per lane himself.
 
    Every plan also gives its attacker, or attackers, the Lane 0 pattern from the Plan-review gate above, the same kind of setup line as any other unit: model, effort, and a Review of `none`, since a critic lane is the reviewer rather than the reviewed. That is what lets the chat launching the first lanes, or the first section, know what to start alongside it.
 
-   **Review models are picked separately from implementation models, and they default lower.** The controller reviewer for an ordinary section is **Sonnet 5 · high**. Use **Opus 5 · high** only at a project or full-plan completion boundary, for a genuinely high-risk section, when adjudicating a conflict, or when Anthony asks. A code diff **Claude** wrote may instead go to **`gpt-6-sol` · high · read-only**, which spends Codex's pool rather than Claude's scarce weekly; a diff Codex wrote never does, whoever writes never grades their own work. Every review is preceded by a **Haiku 4.5 · low** hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) so the reviewer spends its effort on substance, and Haiku also carries in-session lookups, renames, moves, and ledger rollups.
+   **Every Claude-side agent is Opus 5.5** (Anthony's ruling, 2026-10-01: "only use opus 5.5. Gemini flash 3.8 can be used for hygiene"). The controller reviewer is **Opus 5.5 · high** for an ordinary section and at a completion boundary alike. Sonnet, Haiku and Fable are retired: never write them into a setup line, a `Reviewers:` line, a kickoff or a next-chat block, whatever an older plan says. A code diff **Claude** wrote may instead go to **`gpt-6-sol` · high · read-only**, which spends Codex's pool rather than Claude's scarce weekly; a diff Codex wrote never does, whoever writes never grades their own work. Every review is preceded by a **Gemini 3.8 Flash (Low)** hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) so the reviewer spends its effort on substance; Gemini 3.8 Flash also carries lookups, renames, moves, and ledger rollups, and when it is not available the Opus 5.5 controller does them itself.
 
    Use `Review: controller` for ordinary internal sections. Use `Review: controller + independent` for user-facing, irreversible, or other high-risk sections. Existing durable plans that say `Review: Sol` or `Review: Sol + Opus` remain valid Codex aliases; do not silently drop their declared review. Fill the `Reviewers:` line with exact runtime/model choices; never leave the reader to infer them. The active runtime's controller owns the declared section review; if the plan requests an independent reviewer, keep it inside the authorized provider/runtime boundary. There is no automatic completion override: routine completions stay controller-only unless the plan or Anthony says otherwise.
 
@@ -117,7 +117,7 @@ Every model and every effort rung is available for the primary pick, the seconda
 
 **Pick the pool before the tier.** Anthony's providers bill to independent quotas, and Claude's shared weekly (`seven_day`) is consistently the scarce one while Codex and Antigravity sit near idle. Route by *job* first, `references/routing.md` holds the table and the continuous rule, then choose the tier within whatever pool that job lands in. Claude's shared pool is reserved for what Anthony wants it doing: authoring plans, reviewing code diffs, and adjudicating conflicts. Implementation, verification, exploration, and internal prose default to Codex. The rubric below still decides *how hard* to think; routing decides *whose quota pays for it*.
 
-The Implementation row itself, its exact model and gating pool, lives in `references/routing.md` and is never restated with numbers here, so this file cannot go stale against the live table. The one number-free constant worth stating once: when a lane's pool reaches 100 percent mid-batch, that lane spills to Gemini 3.8 Flash first, then Sonnet 5; it never spills to Opus 5 or Fable.
+The Implementation row itself, its exact model and gating pool, lives in `references/routing.md` and is never restated with numbers here, so this file cannot go stale against the live table. The one number-free constant worth stating once: when a lane's pool reaches 100 percent mid-batch, that lane spills to Gemini 3.8 Flash; a Claude job (Opus 5.5) never drops to a smaller Claude model, it waits for the reset.
 
 **By what the section actually is**
 
@@ -136,7 +136,7 @@ The Implementation row itself, its exact model and gating pool, lives in `refere
 
 - Unsure → **frontier · high**. Say it's the default and why the section didn't argue for anything else.
 - For anything irreversible, user-facing, or touching real people's data (church members, patients, finances), recommend the frontier tier. If you recommend lower, give the one-line reason in the same breath.
-- **This rubric sizes the implementation, not the review.** The review tier is chosen separately and defaults to balanced, Sonnet 5 for an ordinary section, Opus 5 only at a completion boundary, for a genuinely high-risk section, for adjudication, or on Anthony's request. A frontier implementation does not automatically earn a frontier review.
+- **This rubric sizes the implementation, not the review.** On Claude the reviewer is always Opus 5.5 · high (ruling of 2026-10-01); what the section's risk decides is whether a second, independent reviewer is added, not which model reviews.
 - When a section is hard, raise the **effort** before changing the model.
 - State the cost in Anthony's time, concretely: "xhigh means a bit more thinking before the first edit, worth it here because a wrong schema costs an evening."
 
@@ -145,8 +145,8 @@ The Implementation row itself, its exact model and gating pool, lives in `refere
 The `Agents:` line completes the setup. Most sections are solo; say `Agents: none` and move on.
 
 - **Helper agents**: use only when Anthony or the approved plan explicitly authorizes a bounded helper; otherwise keep the section solo.
-- **Independent reviewer**: use one only for a high-risk section or when the plan/Anthony explicitly requests it. Keep it within the project's authorized provider/runtime boundary and use the reviewer contract in `parallel-runner/SKILL.md`. Sonnet 5 is the ordinary choice; `gpt-6-sol` · high · read-only is an equally routine choice for document/fact/completeness work and for code diffs **Claude** wrote (never for Codex's own diffs); Opus 5 is for completion boundaries, genuinely high-risk sections, and explicit requests.
-- **Hygiene sweep**: before any reviewer runs, a Haiku 4.5 · low pass clears the mechanical findings: dead links, missing files, stale README quick links, Build-log and trailer format. It is not a review and never substitutes for one; it just keeps the reviewer off janitorial work.
+- **Independent reviewer**: use one only for a high-risk section or when the plan/Anthony explicitly requests it. Keep it within the project's authorized provider/runtime boundary and use the reviewer contract in `parallel-runner/SKILL.md`. On Claude it is Opus 5.5 · high, fresh and read-only; `gpt-6-sol` · high · read-only is an equally routine choice for document/fact/completeness work and for code diffs **Claude** wrote (never for Codex's own diffs).
+- **Hygiene sweep**: before any reviewer runs, a Gemini 3.8 Flash (Low) pass clears the mechanical findings: dead links, missing files, stale README quick links, Build-log and trailer format. It is not a review and never substitutes for one; it just keeps the reviewer off janitorial work.
 - **Full fan-out**: opt-in only. Anthony must request `ultracode` or the approved plan must name the exact agents and files. Never start it merely because a section is wide; state the expected cost and wait if authorization is missing.
 - **Writer ownership**: concurrent writers need disjoint absolute-path ownership. Shared files, schemas, interfaces, indexes, and integration points keep one owner and run sequentially.
 

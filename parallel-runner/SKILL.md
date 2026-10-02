@@ -67,8 +67,8 @@ recorded as blocked with a stated reason). It owns:
    filled `## Result` section, and an `updated` timestamp; append the integration lane's own
    ruling on any Lane 0 (or other read-only attacker) findings into `decisions/`.
    **Every agent run gets a ledger row, not only codex-dispatch runs** (Anthony,
-   2026-09-10). After each Agent-tool subagent finishes (a Sonnet or Opus reviewer, a
-   Sonnet writer, a critic), the coordinator runs
+   2026-09-10). After each Agent-tool subagent finishes (an Opus 5.5 reviewer, an
+   Opus 5.5 writer, a critic), the coordinator runs
    `/Users/anthony/.claude/skills/codex-dispatch/scripts/ledger-from-transcript.py --latest`
    with `project=`, `section=<plan-id>/<lane-id>`, `role=`, and `outcome=`; it reads the
    subagent's transcript for model, tokens, and duration, so nothing depends on the
@@ -125,10 +125,10 @@ Each lane file's front matter carries these fields, matching
 lane: L2
 title: Steps skill and routing table
 state: running
-model: sonnet-5
+model: opus-5.5
 runner: coordinator
 worktree: /Users/anthony/.claude/worktrees/2026-09-04-speed-first-parallel/L2
-review: fable then opus-5 at L6
+review: opus-5.5 on landing, opus-5.5 at L6
 depends_on: none
 updated: 2026-09-05T02:35Z
 ---
@@ -140,7 +140,7 @@ The YAML front matter in `lanes/<id>.md` is the single source of truth for a lan
 state. The machine-readable HTML comment blocks in `INDEX.md` are a mirror, kept
 accurate only by whichever chat owns `INDEX.md` itself, not a second source of truth for
 humans reading the run at a glance. A value that contains spaces may be double quoted
-(for example `review: "fable then opus-5 at L6"`).
+(for example `review: "opus-5.5 on landing, opus-5.5 at L6"`).
 
 `INDEX.md` is written only by the coordinator chat under the coordinator runner, or by
 the integration chat under the fresh-chats runner; no other chat edits it, so two chats
@@ -174,7 +174,7 @@ Every `INDEX.md` also carries one HTML comment per lane, in exactly this shape, 
 generator can parse lane state without reading every front matter block:
 
 ```
-<!-- lane: L2 state: reviewed model: sonnet-5 worktree: /abs/path review: opus-5 updated: 2026-09-04T18:20Z -->
+<!-- lane: L2 state: reviewed model: opus-5.5 worktree: /abs/path review: opus-5.5 updated: 2026-09-04T18:20Z -->
 ```
 
 Keep the field order and spacing identical across lanes; a generator that reads this
@@ -182,19 +182,18 @@ format does so with a fixed pattern, not free text parsing.
 
 ## Spill rule
 
-When a lane's pool reaches 100 percent mid-batch, it spills to Gemini 3.8 Flash first.
-If Gemini also refuses, a mechanical job (the four Haiku rows in `steps/references/routing.md`)
-spills to Haiku 4.5 · low; anything else spills to Sonnet 5, run as a Claude helper subagent in the
-same worktree. Only if Sonnet 5 also refuses is the lane recorded `blocked`, with the
-reset time named in its own lane file. It never spills to Opus 5 or Fable at any step of
-this chain, because those are reserved for plan authoring, review, and adjudication. Log
+When a lane's pool reaches 100 percent mid-batch, it spills to Gemini 3.8 Flash.
+If Gemini also refuses, the lane is recorded `blocked`, with the reset time named in its
+own lane file. There is no Haiku 4.5 or Sonnet 5 step (Anthony's ruling, 2026-10-01: Claude
+agents are Opus 5.5 only), and a Claude lane on Opus 5.5 never drops to a smaller Claude
+model: it waits for the reset. Log
 every step of the chain in the lane's own file and in `logs/`, and keep the rest of the
 batch moving rather than stalling on the reset.
 
 A plan may name a different writer for each lane (Anthony's decision C3); the spill order
 above applies whenever that lane's chosen pool refuses, whatever the lane's normal model
-was. This run used Sonnet 5 helpers for every writing lane, by Anthony's decision F, while
-Codex `primary` sat at 100 percent, so no lane in it needed to spill.
+was. (The 2026-09-04 run that produced this file used Sonnet 5 helpers for every writing
+lane; that pick is retired by the 2026-10-01 ruling and is history, not a pattern to copy.)
 
 ### Spill triggers
 
@@ -210,8 +209,8 @@ Two triggers cause a spill, and both are defined so a lane never guesses:
    that has not actually hit the limit just because another lane did.
 
 The coordinator decides each spill and records it in the lane's own file; a dispatched
-child never decides this for itself. The full chain is Gemini 3.8 Flash, then Sonnet 5,
-then `blocked`, exactly as stated in the Spill rule above; the closing block gives
+child never decides this for itself. The full chain is Gemini 3.8 Flash, then `blocked`,
+exactly as stated in the Spill rule above; the closing block gives
 Anthony the reset time once a lane actually reaches `blocked`, rather than guessing at a
 further fallback.
 

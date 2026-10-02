@@ -19,7 +19,9 @@ description: >-
 
 # codex-dispatch
 
-Fable (or any Claude coordinator) drives Codex's executor directly: build a
+**Anthony's ruling, 2026-10-01: Claude agents are Opus 5.5 only** (the authority is the ruling at the top of `steps/references/routing.md`). Wherever this file names a Claude-side role, read it as Opus 5.5: the coordinator it calls Fable, the explorer, drafter and code-diff reviewer it calls Sonnet, and the Sonnet 5 rung of every spill chain (a lane now goes from Gemini 3.8 Flash straight to `blocked`). The hygiene sweep it gives to Haiku runs on Gemini 3.8 Flash (Low). Never spawn Sonnet, Haiku or Fable agents from this flow. The Codex roles and the dispatch mechanics below are unchanged.
+
+The Claude coordinator drives Codex's executor directly: build a
 work order, run `codex exec --json` in the background, parse the JSONL
 stream, review the diff against the work order's file allowlist, and log the
 attempt. Anthony never has to relay messages between the two runtimes.
