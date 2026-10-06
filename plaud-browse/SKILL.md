@@ -5,6 +5,7 @@ description: "Browse, list, or paginate through Plaud recordings. Use when the u
 metadata:
   requires:
     bins: []
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # plaud-browse

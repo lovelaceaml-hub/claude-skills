@@ -4,9 +4,12 @@ description: >-
   Compose the kickoff prompt and execution envelope for one lane or section,
   and take over a lane from another runtime. Use when a plan unit is being
   handed to a fresh chat, another runtime, or a subagent.
+compatibility: "Cloud-safe: Claude Code on the Mac, cloud sessions, routines and claude.ai. Steps that need the Mac are marked and skipped in the cloud."
 ---
 
 # Lane handoff
+
+**Where you are running.** On Anthony's Mac, `$PROJECTS_ROOT` is `$HOME/Projects`, and the `$HOME/.claude`, `$HOME/.codex` and `$HOME/.agents` paths in this skill exist. If `$HOME/Projects` does not exist, you are in a cloud session or a routine: `$PROJECTS_ROOT` means the cloned repository (the projects-index clone for index files), use repository-relative paths, skip any step that needs the Mac (`$HOME/.claude` scripts, Codex, Antigravity, the Keychain, launchd, local dashboards), and say what you skipped.
 
 The companion to `steps`: once a plan is locked and Anthony has chosen
 Parallel, Steps, or Full project, this skill builds the actual kickoff
@@ -82,7 +85,7 @@ facts from the approved plan; never leave a receiving runtime to infer
 scope.
 
 Every plan in every mode keeps a record tree at `docs/runs/<plan-id>/` (or
-`~/Projects/docs/runs/<plan-id>/` for a cross-project plan), not only a
+`$PROJECTS_ROOT/docs/runs/<plan-id>/` for a cross-project plan), not only a
 Parallel-mode one. In Parallel mode the lane id names each lane's own file
 under `lanes/`. In Steps and Full project mode the lane id is the section id
 instead, so a section's file is named the same way, for example
@@ -92,7 +95,7 @@ generated from the same tree the same way, and the Board line below may
 simply read "pending" until a board has actually been published for that
 plan.
 
-Two scripts build and render that tree: `bash /Users/anthony/.claude/scripts/new-run-tree.sh <project-docs-dir> <plan-id> <absolute plan path>` creates it, reading the plan's `### Lane N:`, Section, Step, and Phase headers to list every unit; `node /Users/anthony/.claude/scripts/lane-board.mjs <run-tree-dir> <out.html>` renders the board fragment the coordinator publishes with the Artifact tool, and `node /Users/anthony/.claude/scripts/lane-board.mjs --check` self-tests it.
+Two scripts build and render that tree: `bash $HOME/.claude/scripts/new-run-tree.sh <project-docs-dir> <plan-id> <absolute plan path>` creates it, reading the plan's `### Lane N:`, Section, Step, and Phase headers to list every unit; `node $HOME/.claude/scripts/lane-board.mjs <run-tree-dir> <out.html>` renders the board fragment the coordinator publishes with the Artifact tool, and `node $HOME/.claude/scripts/lane-board.mjs --check` self-tests it.
 
 ```markdown
 ## Execution envelope
@@ -114,8 +117,8 @@ absolute path per line, `#` for comments:
 
 ````markdown
 ```allowlist
-/Users/anthony/Projects/example/src/form.ts
-/Users/anthony/Projects/example/src/api.ts
+$PROJECTS_ROOT/example/src/form.ts
+$PROJECTS_ROOT/example/src/api.ts
 ```
 ````
 
@@ -180,7 +183,7 @@ recording progress in the Build log.
 - At the start of Section 1, before its first edit, confirm the provisional repository baseline still matches `HEAD` and the dirty-work evidence; if not, record a new authorized baseline and explain the change in the Build log.
 - Do only this section's work. Out-of-scope discoveries go into the Build log; do not create a background task automatically. Anthony may request a separate task explicitly.
 - Follow the execution envelope. If an unresolved design or product choice would materially change what Anthony receives, stop, ask Anthony one question, and log the answer.
-- Anthony's reply rules in `/Users/anthony/.claude/INSTRUCTIONS.md` apply; give a one-line progress update every working turn.
+- Anthony's reply rules in the shared instructions (`$HOME/.claude/INSTRUCTIONS.md` on the Mac, `.claude/rules/anthony-policy.md` in a cloud session) apply; give a one-line progress update every working turn.
 - If the section turns out harder than its setup line assumed, say so, tell Anthony what to switch to, and log it.
 
 ## During a full project
@@ -262,7 +265,7 @@ One line: the alternative model and effort, and when to switch to it.>
 <copy box: the fenced kickoff prompt, all paths absolute>
 
 ### Usage advice
-**Source:** [AI Usage Dashboard status](/Users/anthony/Projects/ai-usage-dashboard/data/status.json) · [Dashboard](http://127.0.0.1:8990)
+**Source:** [AI Usage Dashboard status]($PROJECTS_ROOT/ai-usage-dashboard/data/status.json) · [Dashboard](http://127.0.0.1:8990)
 **Advice:** <continue as planned | downshift next section | switch lane next section | wait for reset>, <one sentence using the live utilization and reset time>
 
 ### What I need from you
@@ -295,7 +298,7 @@ Routing is continuous, not a rescue at 80%. Read the pools at every section
 boundary and route by job, `steps/references/routing.md` is the table and
 the authority.
 
-Read `/Users/anthony/Projects/ai-usage-dashboard/data/status.json` (and `config/config.json` when the config matters).
+Read `$PROJECTS_ROOT/ai-usage-dashboard/data/status.json` (and `config/config.json` when the config matters).
 
 **Trust the data first.** If top-level `generatedAt` is more than 10 minutes
 old, `providers.<vendor>.ok` is false, `providers.<vendor>.stale` is true, or
@@ -351,7 +354,7 @@ background process owns it (sending a message there crashes it), and it
 never appears on his phone, so its questions go unanswered. Steps:
 
 1. From the project folder run
-   `env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT /Users/anthony/.local/bin/claude --bg --permission-mode auto --model <model> --strict-mcp-config --mcp-config <file holding {"mcpServers":{}}> -- "<short bootstrap>"`.
+   `env -u CLAUDECODE -u CLAUDE_CODE_ENTRYPOINT $HOME/.local/bin/claude --bg --permission-mode auto --model <model> --strict-mcp-config --mcp-config <file holding {"mcpServers":{}}> -- "<short bootstrap>"`.
    The `--` is required: `--mcp-config` takes several values and otherwise
    swallows the prompt. The empty MCP config stops the chat from halting on
    the "New MCP server found" approval prompt, which a background chat
@@ -359,11 +362,11 @@ never appears on his phone, so its questions go unanswered. Steps:
    A short bootstrap ("Say ready and wait") is enough; the real kickoff goes
    in step 5.
 2. Read the short id from the `backgrounded` line and get the full
-   `sessionId` from `/Users/anthony/.local/bin/claude agents --json --all`.
+   `sessionId` from `$HOME/.local/bin/claude agents --json --all`.
    Wait until its transcript exists at
-   `~/.claude/projects/<cwd with / replaced by ->/<sessionId>.jsonl`; an
+   `$HOME/.claude/projects/<cwd with / replaced by ->/<sessionId>.jsonl`; an
    import before that fails (`transcript_missing` in
-   `~/Library/Logs/Claude/main.log`) and leaves nothing in the app.
+   `$HOME/Library/Logs/Claude/main.log`) and leaves nothing in the app.
 3. `claude stop <short id>` so the app, not the background process, will
    own the chat, then `/usr/bin/open "claude://resume?session=<sessionId>"`.
    Confirm `list_sessions` shows `local_<sessionId>`; if not, read the log

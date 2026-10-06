@@ -1,6 +1,7 @@
 ---
 name: anthony-mac-environment
 description: Quirks and standing infrastructure on Anthony's Mac, the npx cache workaround, where preview servers are configured, gh/gcloud/clasp setup, LaunchAgents that are live (and which are deliberately unloaded), and macOS TCC gotchas. Use before running npx/npm/firebase/clasp commands, starting preview servers, installing LaunchAgents, automating Mac apps (Apple Music, Signal, Keychain), or uploading a local file to a web page (Google Flow, ElevenLabs, any file picker).
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # Anthony's Mac environment

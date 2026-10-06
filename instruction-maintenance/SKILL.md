@@ -1,6 +1,7 @@
 ---
 name: instruction-maintenance
 description: Convert corrections, preferences, repeated failures, or desired agent behavior into the smallest correct durable instruction surface without duplication or context bloat. Use when Anthony says remember this, always do this, stop doing this, save this rule, update my instructions, make Claude and Codex behave consistently, fix instruction drift, audit rules, or when the same correction has recurred across sessions.
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # Instruction Maintenance

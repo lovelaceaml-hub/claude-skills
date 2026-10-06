@@ -13,6 +13,7 @@ description: >-
   ping), section-done/failure phone pings, and the session-archive habit. Not
   for tiny fixes, taste/design decisions, credential work, exploratory
   conversation, or document pipelines, those stay on Claude-side skills.
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 **Scope.** Use this when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points here).

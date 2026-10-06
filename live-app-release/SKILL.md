@@ -1,9 +1,12 @@
 ---
 name: live-app-release
 description: Release, promote, or roll back a change to a project that already has a live URL. Use whenever working on, changing, fixing, redesigning, or deploying an app or site that is already live, and whenever the words release, promote, roll out, new version, preview, or next channel come up.
+compatibility: "Cloud-safe: Claude Code on the Mac, cloud sessions, routines and claude.ai. Steps that need the Mac are marked and skipped in the cloud."
 ---
 
 # Live app release
+
+**Where you are running.** On Anthony's Mac, `$PROJECTS_ROOT` is `$HOME/Projects`, and the `$HOME/.claude`, `$HOME/.codex` and `$HOME/.agents` paths in this skill exist. If `$HOME/Projects` does not exist, you are in a cloud session or a routine: `$PROJECTS_ROOT` means the cloned repository (the projects-index clone for index files), use repository-relative paths, skip any step that needs the Mac (`$HOME/.claude` scripts, Codex, Antigravity, the Keychain, launchd, local dashboards), and say what you skipped.
 
 This skill governs the branch, release, and rollback steps for any project with a live URL. It does not cover building the feature itself: read `project-lifecycle` before starting the change and run `finish-and-verify` after the release ships.
 
@@ -11,7 +14,7 @@ This skill governs the branch, release, and rollback steps for any project with 
 
 Any project with a live URL, on either host Anthony uses today:
 
-- **Firebase Hosting**: exhibition-tours, lv-zion-service, morning-prayer-app, new-song-app, operational-excellence-learning, study-room-scheduler, wm-groupme-prayer-post, worship-duty-app. Archived (read-only on GitHub since 2026-10-01, sites still live; run `gh repo unarchive` first if one ever needs a change): exhibition-tours, lv-zion-service, new-song-app, operational-excellence-learning, odd-little-machines, season-map. Their folders are in `~/Projects/Archive`.
+- **Firebase Hosting**: exhibition-tours, lv-zion-service, morning-prayer-app, new-song-app, operational-excellence-learning, study-room-scheduler, wm-groupme-prayer-post, worship-duty-app. Archived (read-only on GitHub since 2026-10-01, sites still live; run `gh repo unarchive` first if one ever needs a change): exhibition-tours, lv-zion-service, new-song-app, operational-excellence-learning, odd-little-machines, season-map. Their folders are in `$PROJECTS_ROOT/Archive`.
 - **Vercel with Next.js**: Family budget, academy-quiz-app, lv-mission-app, mothers-love, odd-little-machines, preaching, season-map.
 
 Confirm the project's current live URL and host in its own README or `AGENTS.md` before acting; this list is the roster, not the source of truth for a given deploy command.

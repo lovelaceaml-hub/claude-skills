@@ -1,6 +1,6 @@
 # Release commands
 
-Exact copy-paste commands for both hosts. Replace `<project-dir>` with the absolute path to the project, for example `/Users/anthony/Projects/morning-prayer-app`. Every Firebase command uses the mandatory npx cache pattern from `anthony-mac-environment`; never run a bare `firebase deploy` in a shared project (see `lv-zion-firebase-apps` for which Firebase projects are shared).
+Exact copy-paste commands for both hosts. Replace `<project-dir>` with the absolute path to the project, for example `$PROJECTS_ROOT/morning-prayer-app`. Every Firebase command uses the mandatory npx cache pattern from `anthony-mac-environment`; never run a bare `firebase deploy` in a shared project (see `lv-zion-firebase-apps` for which Firebase projects are shared).
 
 ## Who runs what
 

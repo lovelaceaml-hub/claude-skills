@@ -5,6 +5,7 @@ description: "Turn a Plaud recording into a follow-up email, thank-you note, act
 metadata:
   requires:
     bins: []
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # plaud-followup

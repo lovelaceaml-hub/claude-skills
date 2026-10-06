@@ -4,6 +4,7 @@ description: >-
   Run a multi-lane plan: worktree per writer, record tree, lane states,
   landing and completion reviews, integration and cleanup. Use when a plan
   declares two or more lanes or when coordinating subagents.
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 **Scope.** Use this when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points here).

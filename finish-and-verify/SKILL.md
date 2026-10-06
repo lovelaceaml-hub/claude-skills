@@ -1,9 +1,12 @@
 ---
 name: finish-and-verify
 description: Finish project or artifact work with proportional testing, real-user validation, diff inspection, risk-based review, documentation and link updates, private GitHub backup, and an evidence-based handoff. Use when Anthony says finish, verify, test everything, review the work, make sure it works, complete the project, prepare a handoff, back it up, or when file-changing owned-project work is ready to conclude.
+compatibility: "Cloud-safe: Claude Code on the Mac, cloud sessions, routines and claude.ai. Steps that need the Mac are marked and skipped in the cloud."
 ---
 
 # Finish And Verify
+
+**Where you are running.** On Anthony's Mac, `$PROJECTS_ROOT` is `$HOME/Projects`, and the `$HOME/.claude`, `$HOME/.codex` and `$HOME/.agents` paths in this skill exist. If `$HOME/Projects` does not exist, you are in a cloud session or a routine: `$PROJECTS_ROOT` means the cloned repository (the projects-index clone for index files), use repository-relative paths, skip any step that needs the Mac (`$HOME/.claude` scripts, Codex, Antigravity, the Keychain, launchd, local dashboards), and say what you skipped.
 
 ## Reconfirm the contract
 
@@ -44,13 +47,13 @@ When files changed in an Anthony-owned project:
 
 - Inspect `USER-MANUAL.md`, `SETUP-GUIDE.md`, `CREATION-GUIDE.md`, and project-specific guides; update every affected guide and confirm unchanged guides remain accurate.
 - Update the README quick links, live URL, and status.
-- Update `/Users/anthony/Projects/README.md` when the backup-safe project summary, link, or status changed. Omit or redact confidential/local-only metadata unless its documented classification approves inclusion.
+- Update `$PROJECTS_ROOT/README.md` when the backup-safe project summary, link, or status changed. Omit or redact confidential/local-only metadata unless its documented classification approves inclusion.
 - Confirm sensitive or generated files are excluded before staging.
 - Stage only explicit files or hunks. Inspect the staged diff against the recorded dirty-work baseline; never use blanket staging when unrelated work exists.
 
 ## Run the declared review tier
 
-- **Hygiene sweep first.** Before any reviewer runs, a Gemini 3.8 Flash (Low) pass clears the mechanical findings: dead links, missing files, stale README quick links, `/Users/anthony/Projects/README.md` freshness, and Build-log and trailer format. Fix what it finds, then review. The sweep is not a review and never substitutes for one.
+- **Hygiene sweep first.** Before any reviewer runs, a Gemini 3.8 Flash (Low) pass clears the mechanical findings: dead links, missing files, stale README quick links, `$PROJECTS_ROOT/README.md` freshness, and Build-log and trailer format. Fix what it finds, then review. The sweep is not a review and never substitutes for one.
 - **The Claude reviewer is Opus 5.5 · high, at every boundary** (Anthony's ruling, 2026-10-01: "only use opus 5.5. Gemini flash 3.8 can be used for hygiene"; Sonnet, Haiku and Fable are retired, see `steps/references/routing.md`). A code diff **Claude** wrote may go to **`gpt-6-sol` · high · read-only** instead, spending Codex's pool rather than Claude's scarce weekly; a diff the Codex executor wrote never does, whoever writes never grades their own work.
 - This skill authorizes bounded independent-review delegation only when the plan or Anthony requests it, or when the work is genuinely high-risk. Routine completions use the controller's review once and do not start an independent reviewer automatically. Keep any requested independent review inside the work's authorized privacy, data, provider, permission, and ownership boundaries. In `codex-dispatch`, Claude remains the controller and code-diff grader while Sol remains the plan/artifact critic.
 - When an independent review is requested, use an owner-only isolated, verdict-sanitized review root with no path back to the live repository. An already-authorized provider-native fallback must receive only the same history-free, verdict-sanitized, controller-manifest-verified payload through runtime context, have no direct live-repository access, and have write tools mechanically disabled. Plan mode alone in the live repository is insufficient. Apply this rule to single- and multi-repository payloads alike, and delete every isolated review root and prompt after the verdict.

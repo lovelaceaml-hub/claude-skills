@@ -1,6 +1,7 @@
 ---
 name: quiz-doc
 description: Solve, verify, format, and save church education and LMS quizzes (WATV Edu LMS, WMC Academy, Evangelist training, Unit Leader training, Bible studies). Generates a complete study guide with exact answer keys, full options, and transcript-backed evidence, then automatically builds and saves a styled Word (.docx) document into Google Drive under Edu LMS/Quizzes. Trigger whenever Anthony shares a quiz, asks to solve/verify quiz questions, types /quiz-doc, or asks for quiz answers formatted with evidence and saved to Drive.
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # Quiz Study Guide & Word Document Pipeline (/quiz-doc)

@@ -5,6 +5,7 @@ description: "Find a specific Plaud recording by name keyword, date range, or to
 metadata:
   requires:
     bins: []
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # plaud-find

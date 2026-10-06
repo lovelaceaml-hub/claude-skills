@@ -1,9 +1,12 @@
 ---
 name: project-lifecycle
 description: Start, build, update, document, privately back up, and hand off projects Anthony owns. Use whenever creating or editing project files for an app, website, automation, script, document collection, or significant feature, including new-project setup, README links, required guides, GitHub milestones, deployment preparation, and master-project-index updates.
+compatibility: "Cloud-safe: Claude Code on the Mac, cloud sessions, routines and claude.ai. Steps that need the Mac are marked and skipped in the cloud."
 ---
 
 # Project Lifecycle
+
+**Where you are running.** On Anthony's Mac, `$PROJECTS_ROOT` is `$HOME/Projects`, and the `$HOME/.claude`, `$HOME/.codex` and `$HOME/.agents` paths in this skill exist. If `$HOME/Projects` does not exist, you are in a cloud session or a routine: `$PROJECTS_ROOT` means the cloned repository (the projects-index clone for index files), use repository-relative paths, skip any step that needs the Mac (`$HOME/.claude` scripts, Codex, Antigravity, the Keychain, launchd, local dashboards), and say what you skipped.
 
 ## Ground first
 
@@ -11,12 +14,12 @@ description: Start, build, update, document, privately back up, and hand off pro
 2. Read `anthony-mac-environment` before npm/npx, Firebase, clasp, LaunchAgent, or Mac automation work.
 3. Read `build-polished-apps` for a new app, redesign, or significant user-interface change.
 4. Read the repository's top-level `AGENTS.md` first, then inspect its README, `docs/HANDOFF.md`, active plan and Build log, status, remote, live URL, tests, and user changes. If the contract is missing, record that gap and create it as part of authorized project work.
-5. Record the starting `HEAD` commit plus a content-aware baseline of pre-existing work before editing: changed paths, binary-capable tracked diff, and byte-for-byte snapshots plus paths and SHA-256s for non-sensitive untracked files. When the repository contract and current request authorize outside-repository local storage, keep it owner-only under `/Users/anthony/.claude/review-baselines/<SHA-256 of canonical repository root>/ad-hoc-<UTC timestamp>/`; otherwise use an explicitly project-authorized in-place local-only method or leave completion pending. Keep the opaque-ID-to-exact-path mapping in an owner-only sidecar beside the baseline (or in the authorized in-place local-only store); never place the sidecar in Git, backup, a handoff, Build log, or reviewer payload. Record only the opaque ID and authorized storage method in durable project records, then remove the exact baseline and sidecar after final commit/push verification or abandonment. Never copy credentials, PHI, client-confidential files, private images, or other sensitive untracked data into this cache. For every excluded sensitive or ignored path that could be touched, record only owner-local path, object type, mode, and SHA-256 evidence without copying contents; compare it again at completion. If the contract prohibits even that local fingerprint, leave the path unchanged and out of scope or fail closed before editing.
+5. Record the starting `HEAD` commit plus a content-aware baseline of pre-existing work before editing: changed paths, binary-capable tracked diff, and byte-for-byte snapshots plus paths and SHA-256s for non-sensitive untracked files. When the repository contract and current request authorize outside-repository local storage, keep it owner-only under `$HOME/.claude/review-baselines/<SHA-256 of canonical repository root>/ad-hoc-<UTC timestamp>/`; otherwise use an explicitly project-authorized in-place local-only method or leave completion pending. Keep the opaque-ID-to-exact-path mapping in an owner-only sidecar beside the baseline (or in the authorized in-place local-only store); never place the sidecar in Git, backup, a handoff, Build log, or reviewer payload. Record only the opaque ID and authorized storage method in durable project records, then remove the exact baseline and sidecar after final commit/push verification or abandonment. Never copy credentials, PHI, client-confidential files, private images, or other sensitive untracked data into this cache. For every excluded sensitive or ignored path that could be touched, record only owner-local path, object type, mode, and SHA-256 evidence without copying contents; compare it again at completion. If the contract prohibits even that local fingerprint, leave the path unchanged and out of scope or fail closed before editing.
 6. Ask Anthony only about product, church, personal, or business choices that materially change the result. Own the technical decisions. Complete technical setup yourself; leave Anthony only identity, consent, purchase, or physical-device actions that genuinely require him, written as small click-level steps.
 
 ## Establish the project safely
 
-- Work inside `/Users/anthony/Projects/<project>` unless an established project has another documented home.
+- Work inside `$PROJECTS_ROOT/<project>` unless an established project has another documented home.
 - Before creating a remote, classify whether the project is backup-safe. Credentials, regulated data, client-confidential material, or a documented local-only boundary make the private-GitHub default inapplicable until a reviewed sanitization or approved secure backup plan exists.
 - If the owned permanent project is new, initialize local Git and create a sensible `.gitignore` unless a documented boundary forbids version control. Create a private repository under `lovelaceaml-hub` only when the project is backup-safe.
 - Verify privacy before the first push. Never create a public repository unless Anthony explicitly requests public visibility.
@@ -77,11 +80,11 @@ Every owned project must have a top-level README beginning with:
   - [All documents →](docs/)
 ```
 
-Update links and status in the same session as the related change. Update `/Users/anthony/Projects/README.md` when a backup-safe project's summary, link, or status changes. Omit or redact confidential/local-only project metadata unless its documented data classification explicitly approves inclusion in that private remote index.
+Update links and status in the same session as the related change. Update `$PROJECTS_ROOT/README.md` when a backup-safe project's summary, link, or status changes. Omit or redact confidential/local-only project metadata unless its documented data classification explicitly approves inclusion in that private remote index.
 
 ## Keep plain-language documentation current
 
-- Required durable docs are the README with quick links, `docs/HANDOFF.md`, a numbered plan with a `## Build log`, and the record tree at `docs/runs/<plan-id>/` created by `/Users/anthony/.claude/scripts/new-run-tree.sh`. Keep all four current in the same session as the work they describe.
+- Required durable docs are the README with quick links, `docs/HANDOFF.md`, a numbered plan with a `## Build log`, and the record tree at `docs/runs/<plan-id>/` created by `$HOME/.claude/scripts/new-run-tree.sh`. Keep all four current in the same session as the work they describe.
 - Add `docs/USER-MANUAL.md` only for an app real people use. It explains the real audience's tasks in plain language.
 - Create `docs/SETUP-GUIDE.md` or `docs/CREATION-GUIDE.md` only when Anthony asks. Existing useful guides may remain; do not delete them merely to slim the default.
 - Add Quick Start, Troubleshooting, or Playbook documents only when they provide real value.
