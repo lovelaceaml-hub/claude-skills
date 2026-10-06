@@ -31,10 +31,10 @@ Role-first wording throughout this skill: "the executor" means whichever
 Codex model is currently tuned for bounded production builds, **currently
 gpt-6-luna**. If that model gets renamed or replaced, swap the name, not
 the procedure. The same applies to "the critic" (currently gpt-6-astra) and
-"the document/fact reviewer" (currently gpt-6-sol).
+"the document/fact reviewer" (currently gpt-6.1-sol).
 
 Nicknames (Anthony, 2026-09-23): "Luna" is the executor (`gpt-6-luna`),
-"Terra" is the document/fact reviewer (`gpt-6-sol`), and "Sol" is the critic
+"Terra" is the document/fact reviewer (`gpt-6.1-sol`), and "Sol" is the critic
 (`gpt-6-astra`). The interactive Codex app runs the `~/.codex/config.toml`
 default. Always pass the model id, never the nickname.
 
@@ -85,7 +85,7 @@ fresh-chat prompt; do not start Codex in the background automatically.
   workspace-write sandbox. Never reviews its own work.
 - **The critic (currently gpt-6-astra)** is a read-only critic of plans and
   research, never of the executor's code (see review direction below).
-- **The document/fact reviewer (currently gpt-6-sol)** is a read-only
+- **The document/fact reviewer (currently gpt-6.1-sol)** is a read-only
   reviewer for document, fact, completeness, quote, link, and register checks,
   the routine choice for that work, not an escalation. It may also review code
   diffs **Claude** wrote, which spends Codex's pool instead of Claude's scarce
@@ -770,7 +770,7 @@ canaries after failed reviews. Two ladders run at once and they are separate.
 
 *The writer ladder, for failure at the same unit (Anthony, 2026-09-23).* One
 unsuccessful attempt moves that unit at once to a fresh writer one model higher,
-never back to the same writer: Luna, then `gpt-6-sol`, then `gpt-6-astra`;
+never back to the same writer: Luna, then `gpt-6.1-sol`, then `gpt-6-astra`;
 only if `gpt-6-astra` also fails does it go to Anthony. An attempt counts as unsuccessful when it fails its review, misses its
 canary, writes outside the allowlist, mutates git state, times out, or reports
 `blocked` on something that is not an Anthony-only decision. A `blocked` the
@@ -797,7 +797,7 @@ into a limit, that just burns the reset window for nothing.
 ## Read-only variants for the critic / document-fact reviewer
 
 Same command shape, three changes: `-s read-only`, the reviewer's model
-(`-m gpt-6-astra` or `-m gpt-6-sol`), effort `high`. No network config
+(`-m gpt-6-astra` or `-m gpt-6.1-sol`), effort `high`. No network config
 key is needed (read-only sandboxes don't take
 `sandbox_workspace_write.network_access`).
 

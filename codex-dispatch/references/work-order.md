@@ -151,12 +151,12 @@ to be balanced or to confirm it is fine. Identify:
 
 ## Reviewer (Terra, read-only document/fact review)
 
-Model: gpt-6-sol. Terra is the routine reviewer for document, fact,
+Model: gpt-6.1-sol. Terra is the routine reviewer for document, fact,
 completeness, quote, link, and register work, and the escalation reviewer
 when that work is risky or has failed Claude's review twice. It also reviews
 code diffs **Claude** wrote. A diff the Codex executor wrote stays out of
 scope; Claude grades Codex's code. Same `codex exec` shape as the critic
-(`-s read-only`, `-m gpt-6-sol`, effort high), but Terra receives FACTS
+(`-s read-only`, `-m gpt-6.1-sol`, effort high), but Terra receives FACTS
 ONLY, never the prior reviewers' conclusions, so its factual verdict is
 independent rather than an echo of what already got said.
 

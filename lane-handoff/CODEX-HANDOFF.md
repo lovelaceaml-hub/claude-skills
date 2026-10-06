@@ -35,7 +35,7 @@ The skill now tells Anthony **which model, which effort level, and whether to us
 | Tier | Model | Use it for |
 | --- | --- | --- |
 | frontier | `gpt-6-astra` | architecture, irreversible work, debugging a repeat failure, normal build sections |
-| balanced | `gpt-6-sol` | a spelled-out build section; substantial parallel sub-agent work |
+| balanced | `gpt-6.1-sol` | a spelled-out build section; substantial parallel sub-agent work |
 | fast | `gpt-6-luna` | mechanical, repeatable work: extraction, classification, transformation, structured summaries |
 
 Use the current `/model` picker as the source for availability. This companion does not maintain the broader model catalog.
