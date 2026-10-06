@@ -16,31 +16,31 @@ const DISPATCH_ROOT = resolve(dirname(SCRIPT_PATH), '..');
 const EXECUTOR_CONTRACT_PATH = join(DISPATCH_ROOT, 'references', 'executor-contract.md');
 const WORK_ORDER_PATH = join(DISPATCH_ROOT, 'references', 'work-order.md');
 
-const ROLES = ['luna', 'terra', 'sol', 'explorer', 'doc-writer'];
+const ROLES = ['executor', 'reviewer', 'critic', 'explorer', 'doc-writer'];
 const ROLE_MODES = {
-  luna: 'workspace-write',
-  terra: 'read-only document/fact review',
-  sol: 'read-only critique',
+  executor: 'workspace-write',
+  reviewer: 'read-only document/fact review',
+  critic: 'read-only critique',
   explorer: 'read-only investigation',
   'doc-writer': 'workspace-write, documentation only',
 };
-// Every non-Luna role's contract now lives as one "## <Role> (...)" section
+// Every non-executor role's contract now lives as one "## <Role> (...)" section
 // inside the single merged work-order.md, keyed by the heading's leading
 // word (matched case-insensitively).
 const ROLE_SECTION_WORDS = {
-  terra: 'reviewer',
-  sol: 'critic',
+  reviewer: 'reviewer',
+  critic: 'critic',
   explorer: 'explorer',
   'doc-writer': 'doc-writer',
 };
 const ROLE_CONTRACT_SECTIONS = {
-  terra: ['Independence', 'Required output shape', 'Boundaries'],
-  sol: ['Mandate', 'Required output shape', 'Boundaries'],
+  reviewer: ['Independence', 'Required output shape', 'Boundaries'],
+  critic: ['Mandate', 'Required output shape', 'Boundaries'],
   explorer: ['Required output shape', 'Boundaries'],
   'doc-writer': ['Facts-only source rule', 'Protected - do not touch', 'Style', 'Required output shape', 'Boundaries'],
 };
 const ROLE_FACT_LABELS = {
-  sol: ['Artifact(s) under review'],
+  critic: ['Artifact(s) under review'],
   explorer: ['Question', 'Where to start', 'Out of scope'],
   'doc-writer': [
     'What shipped',
@@ -65,7 +65,7 @@ const ENVELOPE_FIELDS = [
   'Read first',
 ];
 const MISSING_FIELD = '(not specified in plan section)';
-// Envelope fields that carry the task itself. A Luna section needs at least
+// Envelope fields that carry the task itself. A Executor section needs at least
 // one of these or some task prose, otherwise the executor gets only an
 // allowlist and a contract and has to guess the design (2026-09-23 incident).
 const TASK_FIELDS = ['In scope', 'Acceptance'];
@@ -94,7 +94,7 @@ class CompileError extends Error {
 
 function usage() {
   return `Usage:
-  node compile-order.mjs --plan <abs path> --section <id> --role <luna|terra|sol|explorer|doc-writer> [--project-root <abs path; required for non-Git targets>] [--facts <abs path; required except Luna>] [--out <abs path>]
+  node compile-order.mjs --plan <abs path> --section <id> --role <executor|reviewer|critic|explorer|doc-writer> [--project-root <abs path; required for non-Git targets>] [--facts <abs path; required except Executor>] [--out <abs path>]
   node compile-order.mjs --self-test
   node compile-order.mjs --help`;
 }
@@ -657,21 +657,21 @@ async function parseScopedPaths({ facts, label, role, projectRoot, mustExist, do
 
 async function readTerraFacts(factsPath, projectRoot) {
   if (!factsPath) {
-    throw new CompileError('Terra compilation requires --facts with an absolute path to a verdict-sanitized facts file.');
+    throw new CompileError('Reviewer compilation requires --facts with an absolute path to a verdict-sanitized facts file.');
   }
   let facts;
   try {
     facts = (await readFile(factsPath, 'utf8')).trim();
   } catch (error) {
-    throw new CompileError(`Unable to read Terra facts at "${factsPath}": ${error.message}`);
+    throw new CompileError(`Unable to read Reviewer facts at "${factsPath}": ${error.message}`);
   }
   const commonLabels = ['Relevant logs', 'Build log excerpt', 'Acceptance evidence'];
   for (const label of commonLabels) {
-    rejectLiteralPlaceholder(requiredFactValue(facts, label, 'Terra'), label, 'Terra');
+    rejectLiteralPlaceholder(requiredFactValue(facts, label, 'Reviewer'), label, 'Reviewer');
   }
   const hasLabel = (label) => {
     try {
-      rejectLiteralPlaceholder(requiredFactValue(facts, label, 'Terra'), label, 'Terra');
+      rejectLiteralPlaceholder(requiredFactValue(facts, label, 'Reviewer'), label, 'Reviewer');
       return true;
     } catch {
       return false;
@@ -680,16 +680,16 @@ async function readTerraFacts(factsPath, projectRoot) {
   const hasEscalationEvidence = ['Diff under review', 'Failing/passing checks'].every(hasLabel);
   const hasDocumentEvidence = ['Source material', 'Produced artifact'].every(hasLabel);
   if (!hasEscalationEvidence && !hasDocumentEvidence) {
-    throw new CompileError('Terra facts require either diff/check evidence or source-material/produced-artifact evidence.');
+    throw new CompileError('Reviewer facts require either diff/check evidence or source-material/produced-artifact evidence.');
   }
-  const evidenceMode = requiredFactValue(facts, 'Evidence mode', 'Terra').toLowerCase();
+  const evidenceMode = requiredFactValue(facts, 'Evidence mode', 'Reviewer').toLowerCase();
   if (evidenceMode === 'files') {
     return {
       text: facts,
       scopePaths: await parseScopedPaths({
         facts,
         label: 'Evidence paths',
-        role: 'Terra',
+        role: 'Reviewer',
         projectRoot,
         mustExist: true,
         documentationOnly: false,
@@ -699,23 +699,23 @@ async function readTerraFacts(factsPath, projectRoot) {
   if (evidenceMode === 'inline') {
     let inlinePaths;
     try {
-      inlinePaths = JSON.parse(requiredFactValue(facts, 'Evidence paths', 'Terra'));
+      inlinePaths = JSON.parse(requiredFactValue(facts, 'Evidence paths', 'Reviewer'));
     } catch {
-      throw new CompileError('Terra inline evidence requires "Evidence paths: []".');
+      throw new CompileError('Reviewer inline evidence requires "Evidence paths: []".');
     }
     if (!Array.isArray(inlinePaths) || inlinePaths.length !== 0) {
-      throw new CompileError('Terra inline evidence requires "Evidence paths: []".');
+      throw new CompileError('Reviewer inline evidence requires "Evidence paths: []".');
     }
     return { text: facts, scopePaths: [] };
   }
-  throw new CompileError('Terra facts require "Evidence mode: files" or "Evidence mode: inline".');
+  throw new CompileError('Reviewer facts require "Evidence mode: files" or "Evidence mode: inline".');
 }
 
 async function readRoleFacts(role, factsPath, projectRoot, planPaths) {
-  if (role === 'luna') {
+  if (role === 'executor') {
     return { text: '', scopePaths: planPaths };
   }
-  if (role === 'terra') {
+  if (role === 'reviewer') {
     return readTerraFacts(factsPath, projectRoot);
   }
   if (!factsPath) {
@@ -731,7 +731,7 @@ async function readRoleFacts(role, factsPath, projectRoot, planPaths) {
     const value = requiredFactValue(facts, label, role);
     rejectLiteralPlaceholder(value, label, role);
   }
-  if (role === 'sol') {
+  if (role === 'critic') {
     return {
       text: facts,
       scopePaths: await parseScopedPaths({
@@ -774,7 +774,7 @@ async function readRoleFacts(role, factsPath, projectRoot, planPaths) {
 }
 
 async function readRoleMaterial(role) {
-  if (role === 'luna') {
+  if (role === 'executor') {
     try {
       return {
         kind: 'contract',
@@ -782,7 +782,7 @@ async function readRoleMaterial(role) {
       };
     } catch (error) {
       throw new CompileError(
-        `Unable to read the Luna executor contract at "${EXECUTOR_CONTRACT_PATH}": ${error.message}`,
+        `Unable to read the Executor executor contract at "${EXECUTOR_CONTRACT_PATH}": ${error.message}`,
       );
     }
   }
@@ -823,15 +823,15 @@ function renderOrder({ sectionId, headingText, role, planPath, projectRoot, enve
     `Project root: ${projectRoot}`,
     `Mode: ${ROLE_MODES[role]}`,
     '',
-    role === 'luna' ? '## Execution envelope' : '## Task facts',
+    role === 'executor' ? '## Execution envelope' : '## Task facts',
     '',
-    ...(role !== 'luna'
+    ...(role !== 'executor'
       ? roleFacts.text.split(/\r?\n/)
       : envelope.map(([label, value]) => `${label}: ${value}`)),
     '',
   ];
 
-  if (role === 'luna') {
+  if (role === 'executor') {
     lines.push(
       '## Plan section (verbatim)',
       '',
@@ -843,7 +843,7 @@ function renderOrder({ sectionId, headingText, role, planPath, projectRoot, enve
     lines.push('## File allowlist', '', ...paths.map((path) => `- ${path}`), '');
   } else if (role === 'doc-writer') {
     lines.push('## Documentation write allowlist', '', ...roleFacts.scopePaths.map((path) => `- ${path}`), '');
-  } else if (role === 'sol') {
+  } else if (role === 'critic') {
     lines.push('## Artifact read scope', '', ...roleFacts.scopePaths.map((path) => `- ${path}`), '');
   } else if (role === 'explorer') {
     lines.push(
@@ -893,7 +893,7 @@ async function compileOrder({ planPath, sectionId, role, declaredProjectRoot, fa
   const projectRoot = await findProjectRoot(planPath, paths, declaredProjectRoot);
   await validatePlanPaths(paths, projectRoot);
   const sectionLines = extractSectionText(section.bodyLines);
-  if (role === 'luna') {
+  if (role === 'executor') {
     requireTaskContent(sectionLines, envelope, planPath, sectionId);
   }
   const [material, roleFacts] = await Promise.all([
@@ -976,13 +976,13 @@ async function runSelfTest() {
   const missingOutputPath = join(fixtureRoot, 'missing-output.md');
   const relativeOutputPath = join(fixtureRoot, 'relative-output.md');
   const writtenOutputPath = join(fixtureRoot, 'written-output.md');
-  const terraFactsPath = join(fixtureRoot, 'terra-facts.md');
-  const terraDocumentFactsPath = join(fixtureRoot, 'terra-document-facts.md');
-  const terraEmptyFactsPath = join(fixtureRoot, 'terra-empty-facts.md');
-  const terraInlineMarkupFactsPath = join(fixtureRoot, 'terra-inline-markup-facts.md');
-  const terraPlaceholderFactsPath = join(fixtureRoot, 'terra-placeholder-facts.md');
-  const solFactsPath = join(fixtureRoot, 'sol-facts.md');
-  const solDirectoryFactsPath = join(fixtureRoot, 'sol-directory-facts.md');
+  const reviewerFactsPath = join(fixtureRoot, 'reviewer-facts.md');
+  const reviewerDocumentFactsPath = join(fixtureRoot, 'reviewer-document-facts.md');
+  const reviewerEmptyFactsPath = join(fixtureRoot, 'reviewer-empty-facts.md');
+  const reviewerInlineMarkupFactsPath = join(fixtureRoot, 'reviewer-inline-markup-facts.md');
+  const reviewerPlaceholderFactsPath = join(fixtureRoot, 'reviewer-placeholder-facts.md');
+  const criticFactsPath = join(fixtureRoot, 'critic-facts.md');
+  const criticDirectoryFactsPath = join(fixtureRoot, 'critic-directory-facts.md');
   const explorerFactsPath = join(fixtureRoot, 'explorer-facts.md');
   const explorerRelativeFactsPath = join(fixtureRoot, 'explorer-relative-facts.md');
   const explorerMissingFactsPath = join(fixtureRoot, 'explorer-missing-facts.md');
@@ -1009,7 +1009,7 @@ async function runSelfTest() {
 
 - Lane: Codex
 Review: Claude
-Agents: Luna
+Agents: Executor
 In scope: the form and its validation
 Protected: unrelated files
 Acceptance: the form submits
@@ -1034,22 +1034,22 @@ Lane: Wrong section
 /not/in/section-four.ts
 \`\`\`
 `;
-  const terraFacts = `- Diff under review: ${allowedPathOne}
+  const reviewerFacts = `- Diff under review: ${allowedPathOne}
 - Failing/passing checks: focused test passed
 - Relevant logs: no errors
 - Build log excerpt: Section 4 implementation facts only
 - Acceptance evidence: the form submits
 - Evidence mode: files
 - Evidence paths: ${JSON.stringify([allowedPathOne])}`;
-  const terraDocumentFacts = `Source material: ${allowedPathOne}
+  const reviewerDocumentFacts = `Source material: ${allowedPathOne}
 Produced artifact: ${allowedPathTwo}
 Relevant logs: no errors
 Build log excerpt: document verification facts only
 Acceptance evidence: required facts are present
 Evidence mode: files
 Evidence paths: ${JSON.stringify([allowedPathOne, allowedPathTwo])}`;
-  const solFacts = `Artifact(s) under review: ${JSON.stringify([allowedPathOne])}`;
-  const solDirectoryFacts = `Artifact(s) under review: ${JSON.stringify([dirname(allowedPathOne)])}`;
+  const criticFacts = `Artifact(s) under review: ${JSON.stringify([allowedPathOne])}`;
+  const criticDirectoryFacts = `Artifact(s) under review: ${JSON.stringify([dirname(allowedPathOne)])}`;
   const explorerFacts = `Question: Which files implement form submission?
 Where to start: ${JSON.stringify([allowedPathOne])}
 Out of scope: vendor and build output`;
@@ -1067,14 +1067,14 @@ Out of scope: vendor and build output`;
 - Files you own: ${JSON.stringify([docOwnedPath])}
 - Verification run and result: focused test passed
 - Deviations from plan: none
-- Lane and reviewer: Luna implemented; Claude reviewed
+- Lane and reviewer: Executor implemented; Claude reviewed
 - Anything the next chat must know: nothing`;
   const docWriterSourceFacts = `What shipped: form submission validation
 Files changed: ${allowedPathOne}
 Files you own: ${JSON.stringify([allowedPathOne])}
 Verification run and result: focused test passed
 Deviations from plan: none
-Lane and reviewer: Luna implemented; Claude reviewed
+Lane and reviewer: Executor implemented; Claude reviewed
 Anything the next chat must know: nothing`;
   const docWriterPlaceholderFacts = `What shipped: <plain statement>
 Files changed: ${allowedPathOne}
@@ -1083,21 +1083,21 @@ Verification run and result: <exact commands and outcomes>
 Deviations from plan: none
 Lane and reviewer: <who implemented, who reviewed, what verdict>
 Anything the next chat must know: nothing`;
-  const terraEmptyFacts = `Diff under review:
+  const reviewerEmptyFacts = `Diff under review:
 Failing/passing checks:
 Relevant logs:
 Build log excerpt:
 Acceptance evidence: the form submits
 Evidence mode: files
 Evidence paths: ${JSON.stringify([allowedPathOne])}`;
-  const terraInlineMarkupFacts = `Diff under review: + <div className="form"> and Array<string>
+  const reviewerInlineMarkupFacts = `Diff under review: + <div className="form"> and Array<string>
 Failing/passing checks: focused test passed
 Relevant logs: no errors
 Build log excerpt: Section 4 implementation facts only
 Acceptance evidence: the form submits
 Evidence mode: inline
 Evidence paths: []`;
-  const terraPlaceholderFacts = `Diff under review: ${allowedPathOne}
+  const reviewerPlaceholderFacts = `Diff under review: ${allowedPathOne}
 Failing/passing checks: focused test passed
 Relevant logs: <exact command output, both failures and passes>
 Build log excerpt: Section 4 implementation facts only
@@ -1203,7 +1203,7 @@ ${allowedPathOne}
       name: 'valid fenced allowlist compiles with a final canary',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', 'Section 4', '--role', 'luna'],
+          ['--plan', validPlanPath, '--section', 'Section 4', '--role', 'executor'],
           fixtureRoot,
         );
         assert(result.code === 0, `valid compile exited ${result.code}: ${result.stderr}`);
@@ -1222,9 +1222,9 @@ ${allowedPathOne}
             '--section',
             '4',
             '--role',
-            'terra',
+            'reviewer',
             '--facts',
-            terraFactsPath,
+            reviewerFactsPath,
             '--out',
             writtenOutputPath,
           ],
@@ -1234,77 +1234,77 @@ ${allowedPathOne}
         assert(result.stdout === '', `--out unexpectedly wrote stdout: ${result.stdout}`);
         const written = await readFile(writtenOutputPath, 'utf8');
         assert(/^Canary: [0-9a-f]{8}$/.test(written.split(/\r?\n/).at(-1)), 'written output has no final canary');
-        assert(written.includes('## Task facts'), 'written Terra order has no populated task-facts section');
-        assert(written.includes('## Facts-only read scope'), 'written Terra order has no facts-only read scope');
-        assert(!written.includes(`- ${allowedPathTwo}`), 'Terra order inherited the implementation allowlist');
-        assert(written.includes('## Required output shape'), 'written Terra order has no reviewer output contract');
-        assert(!written.includes('## Notes for the coordinator'), 'written Terra order leaks coordinator-only notes');
-        assert(!/<[^>\n]+>/.test(written), 'written Terra order contains an unfilled placeholder');
+        assert(written.includes('## Task facts'), 'written Reviewer order has no populated task-facts section');
+        assert(written.includes('## Facts-only read scope'), 'written Reviewer order has no facts-only read scope');
+        assert(!written.includes(`- ${allowedPathTwo}`), 'Reviewer order inherited the implementation allowlist');
+        assert(written.includes('## Required output shape'), 'written Reviewer order has no reviewer output contract');
+        assert(!written.includes('## Notes for the coordinator'), 'written Reviewer order leaks coordinator-only notes');
+        assert(!/<[^>\n]+>/.test(written), 'written Reviewer order contains an unfilled placeholder');
       },
     },
     {
-      name: 'Terra compilation fails closed without required facts',
+      name: 'Reviewer compilation fails closed without required facts',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', '4', '--role', 'terra'],
+          ['--plan', validPlanPath, '--section', '4', '--role', 'reviewer'],
           fixtureRoot,
         );
-        assert(result.code === 2, `Terra without facts exited ${result.code}, not 2`);
-        assert(result.stderr.includes('requires --facts'), 'Terra missing-facts error is not explicit');
+        assert(result.code === 2, `Reviewer without facts exited ${result.code}, not 2`);
+        assert(result.stderr.includes('requires --facts'), 'Reviewer missing-facts error is not explicit');
       },
     },
     {
-      name: 'Terra standing document-verification facts compile',
+      name: 'Reviewer standing document-verification facts compile',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', '4', '--role', 'terra', '--facts', terraDocumentFactsPath],
+          ['--plan', validPlanPath, '--section', '4', '--role', 'reviewer', '--facts', reviewerDocumentFactsPath],
           fixtureRoot,
         );
-        assert(result.code === 0, `Terra document verification exited ${result.code}: ${result.stderr}`);
-        assert(result.stdout.includes(`Source material: ${allowedPathOne}`), 'Terra document facts are missing');
+        assert(result.code === 0, `Reviewer document verification exited ${result.code}: ${result.stderr}`);
+        assert(result.stdout.includes(`Source material: ${allowedPathOne}`), 'Reviewer document facts are missing');
       },
     },
     {
-      name: 'Terra facts reject labels whose values spill onto the next line',
+      name: 'Reviewer facts reject labels whose values spill onto the next line',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', '4', '--role', 'terra', '--facts', terraEmptyFactsPath],
+          ['--plan', validPlanPath, '--section', '4', '--role', 'reviewer', '--facts', reviewerEmptyFactsPath],
           fixtureRoot,
         );
-        assert(result.code === 2, `Terra empty facts exited ${result.code}, not 2`);
-        assert(result.stderr.includes('nonempty'), 'Terra empty-facts error is not explicit');
+        assert(result.code === 2, `Reviewer empty facts exited ${result.code}, not 2`);
+        assert(result.stderr.includes('nonempty'), 'Reviewer empty-facts error is not explicit');
       },
     },
     {
-      name: 'Terra inline HTML and generic diff evidence compiles',
+      name: 'Reviewer inline HTML and generic diff evidence compiles',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', '4', '--role', 'terra', '--facts', terraInlineMarkupFactsPath],
+          ['--plan', validPlanPath, '--section', '4', '--role', 'reviewer', '--facts', reviewerInlineMarkupFactsPath],
           fixtureRoot,
         );
-        assert(result.code === 0, `Terra inline markup exited ${result.code}: ${result.stderr}`);
-        assert(result.stdout.includes('<div className="form">'), 'Terra inline HTML diff evidence is missing');
-        assert(result.stdout.includes('Array<string>'), 'Terra generic diff evidence is missing');
+        assert(result.code === 0, `Reviewer inline markup exited ${result.code}: ${result.stderr}`);
+        assert(result.stdout.includes('<div className="form">'), 'Reviewer inline HTML diff evidence is missing');
+        assert(result.stdout.includes('Array<string>'), 'Reviewer generic diff evidence is missing');
         const readScope = result.stdout.split('## Facts-only read scope')[1]?.split('## Canary echo')[0] ?? '';
-        assert(!readScope.includes(allowedPathOne), 'Terra inline mode emitted a file read scope');
+        assert(!readScope.includes(allowedPathOne), 'Reviewer inline mode emitted a file read scope');
       },
     },
     {
-      name: 'Terra compilation rejects literal template placeholders',
+      name: 'Reviewer compilation rejects literal template placeholders',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', '4', '--role', 'terra', '--facts', terraPlaceholderFactsPath],
+          ['--plan', validPlanPath, '--section', '4', '--role', 'reviewer', '--facts', reviewerPlaceholderFactsPath],
           fixtureRoot,
         );
-        assert(result.code === 2, `Terra placeholder facts exited ${result.code}, not 2`);
-        assert(result.stderr.includes('unfilled placeholder'), 'Terra placeholder error is not explicit');
+        assert(result.code === 2, `Reviewer placeholder facts exited ${result.code}, not 2`);
+        assert(result.stderr.includes('unfilled placeholder'), 'Reviewer placeholder error is not explicit');
       },
     },
     {
-      name: 'Luna output contains the contract verbatim',
+      name: 'Executor output contains the contract verbatim',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', '4', '--role', 'luna'],
+          ['--plan', validPlanPath, '--section', '4', '--role', 'executor'],
           fixtureRoot,
         );
         const contract = await readFile(EXECUTOR_CONTRACT_PATH, 'utf8');
@@ -1313,49 +1313,49 @@ ${allowedPathOne}
       },
     },
     {
-      name: 'Sol output contains its dispatch-facing mandate',
+      name: 'Critic output contains its dispatch-facing mandate',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', '4', '--role', 'sol', '--facts', solFactsPath],
+          ['--plan', validPlanPath, '--section', '4', '--role', 'critic', '--facts', criticFactsPath],
           fixtureRoot,
         );
-        assert(result.code === 0, `Sol compile exited ${result.code}: ${result.stderr}`);
-        assert(result.stdout.includes(`Artifact(s) under review: ${JSON.stringify([allowedPathOne])}`), 'Sol artifact facts are missing');
-        assert(result.stdout.includes('## Artifact read scope'), 'Sol output has no artifact read scope');
-        assert(!result.stdout.includes(`- ${allowedPathTwo}`), 'Sol order inherited the implementation allowlist');
-        assert(result.stdout.includes('## Mandate'), 'Sol output has no mandate');
-        assert(result.stdout.includes('Your final message must begin with the literal line `CANARY '), 'Sol output has no canary-echo contract');
-        assert(result.stdout.includes('## Boundaries'), 'Sol output has no boundaries');
-        assert(!/<[^>\n]+>/.test(result.stdout), 'Sol output contains an unfilled placeholder');
+        assert(result.code === 0, `Critic compile exited ${result.code}: ${result.stderr}`);
+        assert(result.stdout.includes(`Artifact(s) under review: ${JSON.stringify([allowedPathOne])}`), 'Critic artifact facts are missing');
+        assert(result.stdout.includes('## Artifact read scope'), 'Critic output has no artifact read scope');
+        assert(!result.stdout.includes(`- ${allowedPathTwo}`), 'Critic order inherited the implementation allowlist');
+        assert(result.stdout.includes('## Mandate'), 'Critic output has no mandate');
+        assert(result.stdout.includes('Your final message must begin with the literal line `CANARY '), 'Critic output has no canary-echo contract');
+        assert(result.stdout.includes('## Boundaries'), 'Critic output has no boundaries');
+        assert(!/<[^>\n]+>/.test(result.stdout), 'Critic output contains an unfilled placeholder');
       },
     },
     {
-      name: 'Sol compilation fails closed without artifact facts',
+      name: 'Critic compilation fails closed without artifact facts',
       run: async () => {
-        const result = await runCli(['--plan', validPlanPath, '--section', '4', '--role', 'sol'], fixtureRoot);
-        assert(result.code === 2, `Sol without facts exited ${result.code}, not 2`);
-        assert(result.stderr.includes('requires --facts'), 'Sol missing-facts error is not explicit');
+        const result = await runCli(['--plan', validPlanPath, '--section', '4', '--role', 'critic'], fixtureRoot);
+        assert(result.code === 2, `Critic without facts exited ${result.code}, not 2`);
+        assert(result.stderr.includes('requires --facts'), 'Critic missing-facts error is not explicit');
       },
     },
     {
-      name: 'Sol compilation rejects a directory artifact scope',
+      name: 'Critic compilation rejects a directory artifact scope',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', '4', '--role', 'sol', '--facts', solDirectoryFactsPath],
+          ['--plan', validPlanPath, '--section', '4', '--role', 'critic', '--facts', criticDirectoryFactsPath],
           fixtureRoot,
         );
-        assert(result.code === 2, `Sol directory scope exited ${result.code}, not 2`);
-        assert(result.stderr.includes('regular file'), 'Sol directory-scope error is not explicit');
+        assert(result.code === 2, `Critic directory scope exited ${result.code}, not 2`);
+        assert(result.stderr.includes('regular file'), 'Critic directory-scope error is not explicit');
       },
     },
     {
       name: 'external plan derives the target root from its allowlist',
       run: async () => {
         const result = await runCli(
-          ['--plan', externalPlanPath, '--section', '4', '--role', 'sol', '--facts', solFactsPath],
+          ['--plan', externalPlanPath, '--section', '4', '--role', 'critic', '--facts', criticFactsPath],
           externalRoot,
         );
-        assert(result.code === 0, `external-plan Sol compile exited ${result.code}: ${result.stderr}`);
+        assert(result.code === 0, `external-plan Critic compile exited ${result.code}: ${result.stderr}`);
         assert(result.stdout.includes(`Project root: ${fixtureRoot}`), 'external plan used its own directory as the target root');
       },
     },
@@ -1363,7 +1363,7 @@ ${allowedPathOne}
       name: 'non-Git target fails closed without an explicit project root',
       run: async () => {
         const result = await runCli(
-          ['--plan', nonGitPlanPath, '--section', '4', '--role', 'luna'],
+          ['--plan', nonGitPlanPath, '--section', '4', '--role', 'executor'],
           externalRoot,
         );
         assert(result.code === 2, `non-Git target without root exited ${result.code}, not 2`);
@@ -1374,7 +1374,7 @@ ${allowedPathOne}
       name: 'non-Git target accepts one explicit validated project root',
       run: async () => {
         const result = await runCli(
-          ['--plan', nonGitPlanPath, '--section', '4', '--role', 'luna', '--project-root', nonGitRoot],
+          ['--plan', nonGitPlanPath, '--section', '4', '--role', 'executor', '--project-root', nonGitRoot],
           externalRoot,
         );
         assert(result.code === 0, `non-Git target with root exited ${result.code}: ${result.stderr}`);
@@ -1385,7 +1385,7 @@ ${allowedPathOne}
       name: 'non-Git target rejects an allowlisted path outside the declared root',
       run: async () => {
         const result = await runCli(
-          ['--plan', ambiguousNonGitPlanPath, '--section', '4', '--role', 'luna', '--project-root', nonGitRoot],
+          ['--plan', ambiguousNonGitPlanPath, '--section', '4', '--role', 'executor', '--project-root', nonGitRoot],
           externalRoot,
         );
         assert(result.code === 2, `cross-project non-Git target exited ${result.code}, not 2`);
@@ -1487,7 +1487,7 @@ ${allowedPathOne}
     {
       name: 'consecutive runs produce different canaries',
       run: async () => {
-        const args = ['--plan', validPlanPath, '--section', 'Section 4', '--role', 'luna'];
+        const args = ['--plan', validPlanPath, '--section', 'Section 4', '--role', 'executor'];
         const first = await runCli(args, fixtureRoot);
         const second = await runCli(args, fixtureRoot);
         const firstCanary = first.stdout.match(/Canary: ([0-9a-f]{8})$/)?.[1];
@@ -1507,7 +1507,7 @@ ${allowedPathOne}
             '--section',
             'Section 6',
             '--role',
-            'luna',
+            'executor',
             '--out',
             missingOutputPath,
           ],
@@ -1523,7 +1523,7 @@ ${allowedPathOne}
       name: 'empty allowlist exits 2',
       run: async () => {
         const result = await runCli(
-          ['--plan', emptyAllowlistPlanPath, '--section', 'Section 6B', '--role', 'luna'],
+          ['--plan', emptyAllowlistPlanPath, '--section', 'Section 6B', '--role', 'executor'],
           fixtureRoot,
         );
         assert(result.code === 2, `empty allowlist exited ${result.code}, not 2`);
@@ -1540,7 +1540,7 @@ ${allowedPathOne}
             '--section',
             'Section 7',
             '--role',
-            'luna',
+            'executor',
             '--out',
             relativeOutputPath,
           ],
@@ -1553,10 +1553,10 @@ ${allowedPathOne}
       },
     },
     {
-      name: 'Luna allowlist rejects a symlink escape',
+      name: 'Executor allowlist rejects a symlink escape',
       run: async () => {
         const result = await runCli(
-          ['--plan', symlinkAllowlistPlanPath, '--section', 'Section 7B', '--role', 'luna'],
+          ['--plan', symlinkAllowlistPlanPath, '--section', 'Section 7B', '--role', 'executor'],
           fixtureRoot,
         );
         assert(result.code === 2, `symlink allowlist exited ${result.code}, not 2`);
@@ -1567,7 +1567,7 @@ ${allowedPathOne}
       name: 'allowlist paths appear in the compiled output',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', 'Section 4', '--role', 'luna'],
+          ['--plan', validPlanPath, '--section', 'Section 4', '--role', 'executor'],
           fixtureRoot,
         );
         assert(result.stdout.includes(`- ${allowedPathOne}`), 'first allowlist path missing from output');
@@ -1576,30 +1576,30 @@ ${allowedPathOne}
       },
     },
     {
-      name: 'Sol contract comes from the Critic section of the real work-order.md',
+      name: 'Critic contract comes from the Critic section of the real work-order.md',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', '4', '--role', 'sol', '--facts', solFactsPath],
+          ['--plan', validPlanPath, '--section', '4', '--role', 'critic', '--facts', criticFactsPath],
           fixtureRoot,
         );
-        assert(result.code === 0, `Sol compile exited ${result.code}: ${result.stderr}`);
+        assert(result.code === 0, `Critic compile exited ${result.code}: ${result.stderr}`);
         assert(
           result.stdout.includes('Argue against this artifact.'),
-          'Sol output is missing a phrase unique to the Critic section of work-order.md',
+          'Critic output is missing a phrase unique to the Critic section of work-order.md',
         );
       },
     },
     {
-      name: 'Terra contract comes from the Reviewer section of the real work-order.md',
+      name: 'Reviewer contract comes from the Reviewer section of the real work-order.md',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', '4', '--role', 'terra', '--facts', terraFactsPath],
+          ['--plan', validPlanPath, '--section', '4', '--role', 'reviewer', '--facts', reviewerFactsPath],
           fixtureRoot,
         );
-        assert(result.code === 0, `Terra compile exited ${result.code}: ${result.stderr}`);
+        assert(result.code === 0, `Reviewer compile exited ${result.code}: ${result.stderr}`);
         assert(
           result.stdout.includes('Do NOT receive and do NOT ask for:'),
-          'Terra output is missing a phrase unique to the Reviewer section of work-order.md',
+          'Reviewer output is missing a phrase unique to the Reviewer section of work-order.md',
         );
       },
     },
@@ -1638,7 +1638,7 @@ ${allowedPathOne}
         const fabricatedWorkOrderText = [
           '# Work order reference',
           '',
-          '## Reviewer (Terra, read-only document/fact review)',
+          '## Reviewer (Reviewer, read-only document/fact review)',
           '',
           '```markdown',
           '## Independence',
@@ -1647,15 +1647,15 @@ ${allowedPathOne}
           '```',
           '',
         ].join('\n');
-        // Deliberately omits the "## Critic" section that role "sol" needs.
+        // Deliberately omits the "## Critic" section that role "critic" needs.
         let caught;
         try {
-          findRoleSection(fabricatedWorkOrderText, fabricatedWorkOrderPath, 'sol');
+          findRoleSection(fabricatedWorkOrderText, fabricatedWorkOrderPath, 'critic');
         } catch (error) {
           caught = error;
         }
         assert(caught instanceof CompileError, 'missing role section did not raise a CompileError');
-        assert(caught.message.includes('sol'), 'missing role-section error omitted the role');
+        assert(caught.message.includes('critic'), 'missing role-section error omitted the role');
         assert(caught.message.includes(fabricatedWorkOrderPath), 'missing role-section error omitted the file');
       },
     },
@@ -1663,7 +1663,7 @@ ${allowedPathOne}
       name: 'missing envelope fields use the required placeholder',
       run: async () => {
         const result = await runCli(
-          ['--plan', missingFieldsPlanPath, '--section', 'Section 8', '--role', 'luna'],
+          ['--plan', missingFieldsPlanPath, '--section', 'Section 8', '--role', 'executor'],
           fixtureRoot,
         );
         assert(result.code === 0, `missing-field compile exited ${result.code}: ${result.stderr}`);
@@ -1673,14 +1673,14 @@ ${allowedPathOne}
       },
     },
     {
-      name: 'Luna order carries the whole plan section, nested details included',
+      name: 'Executor order carries the whole plan section, nested details included',
       run: async () => {
         const result = await runCli(
-          ['--plan', validPlanPath, '--section', 'Section 4', '--role', 'luna'],
+          ['--plan', validPlanPath, '--section', 'Section 4', '--role', 'executor'],
           fixtureRoot,
         );
         assert(result.code === 0, `valid compile exited ${result.code}: ${result.stderr}`);
-        assert(result.stdout.includes('## Plan section (verbatim)'), 'Luna order has no verbatim plan section');
+        assert(result.stdout.includes('## Plan section (verbatim)'), 'Executor order has no verbatim plan section');
         assert(result.stdout.includes('This remains inside Section 4.'), 'nested section prose was dropped');
         assert(!result.stdout.includes('/not/in/section-four.ts'), 'the next section leaked into the order');
         assert(!result.stdout.includes('# Comments are ignored.'), 'the allowlist fence was copied into the verbatim section');
@@ -1690,7 +1690,7 @@ ${allowedPathOne}
       name: 'section with task prose but no envelope fields keeps its prose',
       run: async () => {
         const result = await runCli(
-          ['--plan', proseOnlyPlanPath, '--section', 'Section 9', '--role', 'luna'],
+          ['--plan', proseOnlyPlanPath, '--section', 'Section 9', '--role', 'executor'],
           fixtureRoot,
         );
         assert(result.code === 0, `prose-only compile exited ${result.code}: ${result.stderr}`);
@@ -1706,7 +1706,7 @@ ${allowedPathOne}
       name: 'section with no task fails closed and writes nothing',
       run: async () => {
         const result = await runCli(
-          ['--plan', noTaskPlanPath, '--section', 'Section 10', '--role', 'luna', '--out', noTaskOutputPath],
+          ['--plan', noTaskPlanPath, '--section', 'Section 10', '--role', 'executor', '--out', noTaskOutputPath],
           fixtureRoot,
         );
         assert(result.code === 2, `no-task section exited ${result.code}, not 2`);
@@ -1737,13 +1737,13 @@ ${allowedPathOne}
     await writeFile(missingFieldsPlanPath, missingFieldsPlan, 'utf8');
     await writeFile(proseOnlyPlanPath, proseOnlyPlan, 'utf8');
     await writeFile(noTaskPlanPath, noTaskPlan, 'utf8');
-    await writeFile(terraFactsPath, terraFacts, 'utf8');
-    await writeFile(terraDocumentFactsPath, terraDocumentFacts, 'utf8');
-    await writeFile(terraEmptyFactsPath, terraEmptyFacts, 'utf8');
-    await writeFile(terraInlineMarkupFactsPath, terraInlineMarkupFacts, 'utf8');
-    await writeFile(terraPlaceholderFactsPath, terraPlaceholderFacts, 'utf8');
-    await writeFile(solFactsPath, solFacts, 'utf8');
-    await writeFile(solDirectoryFactsPath, solDirectoryFacts, 'utf8');
+    await writeFile(reviewerFactsPath, reviewerFacts, 'utf8');
+    await writeFile(reviewerDocumentFactsPath, reviewerDocumentFacts, 'utf8');
+    await writeFile(reviewerEmptyFactsPath, reviewerEmptyFacts, 'utf8');
+    await writeFile(reviewerInlineMarkupFactsPath, reviewerInlineMarkupFacts, 'utf8');
+    await writeFile(reviewerPlaceholderFactsPath, reviewerPlaceholderFacts, 'utf8');
+    await writeFile(criticFactsPath, criticFacts, 'utf8');
+    await writeFile(criticDirectoryFactsPath, criticDirectoryFacts, 'utf8');
     await writeFile(explorerFactsPath, explorerFacts, 'utf8');
     await writeFile(explorerRelativeFactsPath, explorerRelativeFacts, 'utf8');
     await writeFile(explorerMissingFactsPath, explorerMissingFacts, 'utf8');

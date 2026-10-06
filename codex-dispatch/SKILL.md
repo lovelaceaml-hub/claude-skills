@@ -6,9 +6,9 @@ description: >-
   clean-env isolation, timeouts, a diff-vs-allowlist review loop, and a
   per-dispatch ledger. Use when a Claude coordinator is implementing a
   plan section whose lane is Codex, when Anthony says "dispatch this section
-  to Codex" or "dispatch this to Luna," or any time a Claude chat needs to
+  to Codex" or "dispatch this to gpt-6-luna," or any time a Claude chat needs to
   run `codex exec` as explicitly requested background work rather than a one-off
-  terminal command. Also covers read-only Sol/Terra review dispatches, the
+  terminal command. Also covers read-only critic and document/fact reviewer dispatches, the
   orchestrator "weekly report" (ledger rollup → private Artifact + phone
   ping), section-done/failure phone pings, and the session-archive habit. Not
   for tiny fixes, taste/design decisions, credential work, exploratory
@@ -33,10 +33,9 @@ gpt-6-luna**. If that model gets renamed or replaced, swap the name, not
 the procedure. The same applies to "the critic" (currently gpt-6-astra) and
 "the document/fact reviewer" (currently gpt-6.1-sol).
 
-Nicknames (Anthony, 2026-09-23): "Luna" is the executor (`gpt-6-luna`),
-"Terra" is the document/fact reviewer (`gpt-6.1-sol`), and "Sol" is the critic
-(`gpt-6-astra`). The interactive Codex app runs the `~/.codex/config.toml`
-default. Always pass the model id, never the nickname.
+Models are always named by their official id (`gpt-6-luna`, `gpt-6.1-sol`,
+`gpt-6-astra`), never by a nickname (Anthony, 2026-10-06). The interactive
+Codex app runs the `~/.codex/config.toml` default.
 
 ## When to use / never use
 
@@ -76,7 +75,7 @@ fresh-chat prompt; do not start Codex in the background automatically.
   `codex exec`. See `references/work-order.md`, Claude subagent section.
 - **Opus 5.5 · high** grades. It is the code-diff reviewer for dispatched work
   at every boundary; it may separately critique plans or artifacts alongside
-  Sol, but Sol never grades the executor's code.
+  the critic, but the critic never grades the executor's code.
 - **Gemini 3.8 Flash (Low)** sweeps before any review: dead links, missing
   files, stale README quick links, Build-log and trailer format. It is not a
   review and never substitutes for one; when Gemini is unavailable the
@@ -99,13 +98,13 @@ fresh-chat prompt; do not start Codex in the background automatically.
 
 **Whoever writes never grades their own work.** Review direction is fixed:
 Claude grades Codex's code, never the reverse. The critic and the
-`codex-dispatch` Terra document/fact reviewer critique plans, research, and
+`codex-dispatch` document/fact reviewer critique plans, research, and
 fact patterns, they do not review the Codex executor's diffs as a substitute
 for Claude's review.
 
-Terra reviewing a diff **Claude** wrote does not touch that rule, Terra did
+`gpt-6.1-sol` reviewing a diff **Claude** wrote does not touch that rule, it did
 not write it, so nobody is grading their own work. Read the two together: a
-Codex-written diff goes to Claude; a Claude-written diff may go to Terra. Only
+Codex-written diff goes to Claude; a Claude-written diff may go to `gpt-6.1-sol`. Only
 the executor's own output is fenced off from Codex reviewers.
 
 At project or full-plan completion, follow the plan's declared `finish-and-verify`
@@ -184,10 +183,10 @@ into a prompt. Templates live in `references/`:
 
 | Executor | Section of `references/work-order.md` | Shape |
 | --- | --- | --- |
-| The executor (Luna) | Executor | Zero open decisions + explicit absolute-path file allowlist + executable acceptance checks + the FULL executor contract (`references/executor-contract.md`) pasted in verbatim + a fresh canary token |
+| The executor (`gpt-6-luna`) | Executor | Zero open decisions + explicit absolute-path file allowlist + executable acceptance checks + the FULL executor contract (`references/executor-contract.md`) pasted in verbatim + a fresh canary token |
 | Claude subagent (Opus 5.5) | Claude subagent | Question + source rules (what it may/must not read) + required output format |
-| The critic (Sol) | Critic | Artifact path(s) + attack mandate, all material objections severity-ranked with evidence; fewer than 5 allowed only if it states what it checked; **approval is not an allowed output** |
-| The document/fact reviewer (Terra) | Reviewer | Facts only, diff, failing checks, logs, Build log excerpt, acceptance evidence, explicitly NOT prior reviewers' conclusions |
+| The critic (`gpt-6-astra`) | Critic | Artifact path(s) + attack mandate, all material objections severity-ranked with evidence; fewer than 5 allowed only if it states what it checked; **approval is not an allowed output** |
+| The document/fact reviewer (`gpt-6.1-sol`) | Reviewer | Facts only, diff, failing checks, logs, Build log excerpt, acceptance evidence, explicitly NOT prior reviewers' conclusions |
 | Explorer | Explorer | One investigation question + verified absolute starting paths + explicit exclusions |
 | Doc-writer | Doc-writer | Coordinator-verified facts + exact documentation ownership; no investigation |
 
@@ -197,11 +196,11 @@ document instead of assembling one by hand:
 
 ```
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/compile-order.mjs \
-  --plan "<absolute plan path>" --section "<id>" --role luna \
+  --plan "<absolute plan path>" --section "<id>" --role executor \
   --out "<absolute path for the compiled order>"
 ```
 
-A Luna order copies the plan section's own text in verbatim under `## Plan
+An executor order copies the plan section's own text in verbatim under `## Plan
 section (verbatim)`, so task prose outside the envelope fields reaches the
 executor. Compilation fails closed when the section has no `In scope` or
 `Acceptance` field and no task prose besides the allowlist and setup lines
@@ -216,14 +215,14 @@ contradicts the detected Git root.
 
 Every non-Luna role also requires `--facts "<absolute task-specific facts file>"`;
 compilation fails closed when it is absent, incomplete, or contains an
-unfilled placeholder. Sol facts contain a nonempty `Artifact(s) under review`
+unfilled placeholder. Critic facts contain a nonempty `Artifact(s) under review`
 JSON array of existing absolute paths inside the project root. Explorer facts
 contain a nonempty `Question`, a `Where to start` JSON array of existing
 absolute paths inside the project root, and an `Out of scope` read boundary.
 Doc-writer facts contain nonempty `What shipped`, `Files changed`, a `Files you
 own` JSON array of documentation-only paths inside the project root and the
 plan allowlist, `Verification run and result`, `Deviations from plan`, `Lane
-and reviewer`, and `Anything the next chat must know` entries. Terra's
+and reviewer`, and `Anything the next chat must know` entries. The reviewer's
 owner-only, verdict-sanitized facts file must contain nonempty `Relevant logs`, `Build log
 excerpt`, and `Acceptance evidence` entries with no prior reviewer
 conclusions, plus either `Diff under review` and `Failing/passing checks` for
@@ -231,16 +230,16 @@ escalation review or `Source material` and `Produced artifact` for standing
 document verification. It also declares `Evidence mode: files` with a nonempty
 `Evidence paths` JSON array of existing files inside the project root, or
 `Evidence mode: inline` with exactly `Evidence paths: []` when all evidence is
-embedded in the facts. Terra's emitted facts-only read scope contains only
+embedded in the facts. The reviewer's emitted facts-only read scope contains only
 real-path-validated file-mode evidence and is empty in inline mode. Compilation
 fails closed when neither complete review mode is present, the evidence mode
 is inconsistent, or a lexical path, symlink target, or new
 documentation-file parent escapes the real project root.
 
-The compiler emits role-specific scopes: Luna gets the plan's implementation
+The compiler emits role-specific scopes: the executor gets the plan's implementation
 allowlist; Doc-writer gets only its validated documentation write allowlist;
-Sol gets only its validated artifact read scope; Explorer gets the project-root
-read boundary plus validated starting paths and exclusions; Terra gets only
+the critic gets only its validated artifact read scope; Explorer gets the project-root
+read boundary plus validated starting paths and exclusions; the reviewer gets only
 the evidence named in its facts. A non-Luna order never inherits the section's
 implementation allowlist merely because it appears in the plan.
 
@@ -258,7 +257,7 @@ So the entire operating contract, scope discipline, no scope creep, no git
 mutations, "stop and report" instead of "stop and ask," the final-message
 format, the canary-echo requirement, must be compiled directly into the
 work-order text the executor receives on stdin. `references/executor-contract.md`
-is that compiled contract; paste it verbatim into every Luna work order.
+is that compiled contract; paste it verbatim into every executor work order.
 
 ## The dispatch command
 
@@ -388,7 +387,7 @@ turn, one dispatch per lane, each pointed at its own worktree.
    so a later scan of the ledger can still tell which lane and worktree
    produced the row even without parsing `section`.
 5. **The coordinator writes each lane's record file before reviewing the
-   diff.** A Luna dispatch cannot write it itself: `compile-order.mjs`
+   diff.** An executor dispatch cannot write it itself: `compile-order.mjs`
    refuses an allowlist that spans the worktree and a path outside it, and
    the `workspace-write` sandbox confines the executor to `--cwd`, so the
    executor never touches the run tree at all. Instead, once a dispatch
@@ -401,7 +400,7 @@ turn, one dispatch per lane, each pointed at its own worktree.
    tree, the coordinator strips credentials, tokens, private keys, ntfy
    topics, and any content the repository contract keeps out of Git, the
    same sanitization duty that already applies to reviewer payloads. A
-   Claude helper subagent working the same lane (not a Luna dispatch) has
+   Claude helper subagent working the same lane (not an executor dispatch) has
    no such sandbox boundary and may still write its own lane file
    directly.
 6. **The coordinator merges.** Reviewing and merging each lane's worktree
@@ -462,10 +461,10 @@ Compile one work order per lane, with the compiled order itself written to
 the scratch directory defined above, never into the worktree:
 ```
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/compile-order.mjs \
-  --plan "/Users/anthony/Projects/example/docs/PLAN-example.md" --section "Lane 1" --role luna \
+  --plan "/Users/anthony/Projects/example/docs/PLAN-example.md" --section "Lane 1" --role executor \
   --out "$SCRATCH/L1-work-order.md"
 node /Users/anthony/.claude/skills/codex-dispatch/scripts/compile-order.mjs \
-  --plan "/Users/anthony/Projects/example/docs/PLAN-example.md" --section "Lane 2" --role luna \
+  --plan "/Users/anthony/Projects/example/docs/PLAN-example.md" --section "Lane 2" --role executor \
   --out "$SCRATCH/L2-work-order.md"
 ```
 `--project-root` is omitted here because each section's allowlist paths
@@ -770,14 +769,14 @@ canaries after failed reviews. Two ladders run at once and they are separate.
 
 *The writer ladder, for failure at the same unit (Anthony, 2026-09-23).* One
 unsuccessful attempt moves that unit at once to a fresh writer one model higher,
-never back to the same writer: Luna, then `gpt-6.1-sol`, then `gpt-6-astra`;
+never back to the same writer: `gpt-6-luna`, then `gpt-6.1-sol`, then `gpt-6-astra`;
 only if `gpt-6-astra` also fails does it go to Anthony. An attempt counts as unsuccessful when it fails its review, misses its
 canary, writes outside the allowlist, mutates git state, times out, or reports
 `blocked` on something that is not an Anthony-only decision. A `blocked` the
 coordinator can answer through `--resume` is the same attempt continuing and
-counts once, not twice. Reset the count when the unit lands clean. Terra and Sol
+counts once, not twice. Reset the count when the unit lands clean. `gpt-6.1-sol` and `gpt-6-astra`
 are read-only reviewers by default, so when either one writes it is dispatched
-`-s workspace-write` with a Luna-shaped work order, and the review-direction
+`-s workspace-write` with an executor-shaped work order, and the review-direction
 rule holds unchanged: Claude reviews the diff, and the model that wrote the code
 never grades it. This ladder is about a model failing, not about a full pool;
 the quota spill chain (Gemini, then `blocked`) is a different mechanism and is
@@ -930,7 +929,7 @@ text lives in the `lane-handoff` skill's closing-block rules).
 The coordinator frames the question, then parallel Opus 5.5 subagents (or
 Gemini 3.8 Flash for plain fetching) fetch and distill (raw pages never reach
 the coordinator; sources get cached to files, not pasted whole into the
-chat), then the critic (Sol) cross-critiques material conclusions, then the
+chat), then the critic (`gpt-6-astra`) cross-critiques material conclusions, then the
 coordinator synthesizes. **Codex models are never research lanes**: the
 critic reviews conclusions, it doesn't fetch or read the web itself in this
 recipe.

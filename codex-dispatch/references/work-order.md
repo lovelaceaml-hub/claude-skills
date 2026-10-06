@@ -8,7 +8,7 @@ placeholder, and paste `/Users/anthony/.claude/skills/codex-dispatch/references/
 verbatim into the Executor section's contract slot; no other section pastes
 that file.
 
-## Executor (Luna, workspace-write build)
+## Executor (gpt-6-luna, workspace-write build)
 
 Model: gpt-6-luna. Zero open decisions, an explicit absolute-path file
 allowlist, executable acceptance checks, and the full executor contract
@@ -86,15 +86,15 @@ Canary: <random token, e.g. 8 hex chars, generate fresh per attempt>
   a brand-new work order (new canary, fresh thread) with the failure evidence
   folded into the Task section. Never `resume` a failed attempt.
 
-## Critic (Sol, read-only critique of plans and research)
+## Critic (gpt-6-astra, read-only critique of plans and research)
 
-Model: gpt-6-astra. Sol runs through the same `codex exec` runner as the
+Model: gpt-6-astra. The critic runs through the same `codex exec` runner as the
 executor, but read-only and with an attack mandate instead of a build task.
 See SKILL.md "Read-only variants" for the command shape (`-s read-only`,
 `-m gpt-6-astra`, effort high, no network config key needed).
 
 ```markdown
-# Work order - Sol review - <project name> - <artifact under review>
+# Work order - Critic review - <project name> - <artifact under review>
 
 Dispatch ID: <uuid or short id>
 Project root: <absolute path>
@@ -143,25 +143,25 @@ to be balanced or to confirm it is fine. Identify:
 
 **Notes for the coordinator compiling this**
 
-- Sol reviews plans and research conclusions, never Codex's own code output
+- The critic reviews plans and research conclusions, never Codex's own code output
   (review direction is fixed: Claude grades Codex code, never the reverse,
   locked decision 4).
-- Give Sol the actual artifact path, not a paraphrase; it needs to quote
+- Give the critic the actual artifact path, not a paraphrase; it needs to quote
   evidence from the real text.
 
-## Reviewer (Terra, read-only document/fact review)
+## Reviewer (gpt-6.1-sol, read-only document/fact review)
 
-Model: gpt-6.1-sol. Terra is the routine reviewer for document, fact,
+Model: gpt-6.1-sol. It is the routine reviewer for document, fact,
 completeness, quote, link, and register work, and the escalation reviewer
 when that work is risky or has failed Claude's review twice. It also reviews
 code diffs **Claude** wrote. A diff the Codex executor wrote stays out of
 scope; Claude grades Codex's code. Same `codex exec` shape as the critic
-(`-s read-only`, `-m gpt-6.1-sol`, effort high), but Terra receives FACTS
+(`-s read-only`, `-m gpt-6.1-sol`, effort high), but the reviewer receives FACTS
 ONLY, never the prior reviewers' conclusions, so its factual verdict is
 independent rather than an echo of what already got said.
 
 ```markdown
-# Work order - Terra document/fact review - <project name> - <section/unit>
+# Work order - Document/fact review - <project name> - <section/unit>
 
 Dispatch ID: <uuid or short id>
 Project root: <absolute path>
@@ -204,21 +204,21 @@ your verdict; form your own.
 
 **Notes for the coordinator compiling this**
 
-- Terra is reached only for document/fact work via the escalation ladder
+- The reviewer is reached only for document/fact work via the escalation ladder
   after Anthony explicitly approves the next step: initial attempt fails
   review, approved fresh retry with failure evidence folded in, still fails,
-  Terra reviews, still unresolved, re-plan, Anthony (SKILL.md "Review and
+  the reviewer reviews, still unresolved, re-plan, Anthony (SKILL.md "Review and
   escalation"). Code failures re-plan only after Anthony approves the fresh
   retry and never route to this section.
-- Terra also covers periodic facts-only verification for risky or
+- The reviewer also covers periodic facts-only verification for risky or
   twice-failed document work outside the strict escalation ladder.
-- **Standing document-verification mode (2026-08-21).** Terra is also the
+- **Standing document-verification mode (2026-08-21).** The reviewer is also the
   routine verifier for documents, facts, completeness, quotes, links, and
   registers, dispatched per cluster or per batch, not as an escalation. In
   that mode the "facts only, no prior reviewer conclusions" rule still
   holds, but the facts are the source material and the produced document
   rather than a diff and failing checks. Verdict shape is unchanged.
-- **Claude-written code diffs (2026-08-26).** Terra also reviews code diffs
+- **Claude-written code diffs (2026-08-26).** The reviewer also reviews code diffs
   Claude wrote, dispatched with the `Diff under review` facts shape above.
   Nobody grades their own work, so this is an ordinary route, not an
   exception, and it spends Codex's pool instead of Claude's scarce weekly.

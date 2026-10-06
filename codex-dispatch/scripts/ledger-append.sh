@@ -34,7 +34,7 @@
 # values worth relying on for filtering/reporting):
 #   role    = executor | critic | independent-reviewer | document-fact-reviewer |
 #             explorer | doc-writer | stub | none
-#   `independent-reviewer` remains valid for historical rows; new Terra
+#   `independent-reviewer` remains valid for historical rows; new
 #   document/fact reviews use `document-fact-reviewer`.
 #   outcome = pass | fail | blocked | expected-timeout | setup | landed
 #   `landed` is what lane-launch.mjs --collect records for an agy lane that
@@ -144,11 +144,11 @@ fi
 
 # --- Role vocabulary (enforced, not merely documented) ---------------------
 # Reviewed 2026-09-01: rows written between 2026-08-15 and 2026-08-21 carry a
-# MODEL nickname in the role column (luna/sol/terra) because the vocabulary
+# MODEL name in the role column instead of a role because the vocabulary
 # above was documentation only and nothing rejected a bad value. 69 of the
 # first 102 rows lost their role that way, and it is not recoverable after the
-# fact: the notes do not reliably separate "terra reviewed this" from "the
-# coordinator reviewed terra's output". Practice corrected itself after
+# fact: the notes do not reliably separate "the reviewer model reviewed this"
+# from "the coordinator reviewed that model's output". Practice corrected itself after
 # 2026-08-21, so this check exists to stop a regression, not to fix history.
 case "$v_role" in
   ""|executor|critic|independent-reviewer|document-fact-reviewer|explorer|doc-writer|stub|none)

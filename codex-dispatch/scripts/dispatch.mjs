@@ -47,7 +47,7 @@ const LAST_MESSAGE_CAP = 4000; // last_message cap in the printed summary
 const EVENTS_MAX_BYTES = 50 * 1024 * 1024; // cap on the --events JSONL file
 const NOTIFY_SCRIPT = '/Users/anthony/Projects/scripts/orchestrator_notify.sh';
 
-// Error classification (Sol 20 / Opus 4): ported from the-room's adapter so a
+// Error classification (critic finding 20 / Opus finding 4): ported from the-room's adapter so a
 // caller can branch on `error_kind` instead of grepping error_message text.
 const AUTH_RE =
   /not logged in|please (?:run |sign)|log ?in|unauthor|token (?:has )?expired|session expired|credential|oauth/i;
@@ -164,7 +164,7 @@ function parseArgs(argv) {
 }
 
 /**
- * Usage-error exit path (Sol 16). Emits the same one-line JSON summary shape
+ * Usage-error exit path (critic finding 16). Emits the same one-line JSON summary shape
  * as every other exit path instead of plain stderr text, so a caller never
  * has to special-case an argv mistake. Called from parseArgs before some
  * module-level setup runs, so it stays self-contained: baseSummary() is a
@@ -220,7 +220,7 @@ function baseSummary(field = {}) {
   };
 }
 
-// Module-level notify settings (Sol 20 follow-up): fail() and emitAndExit
+// Module-level notify settings (critic finding 20 follow-up): fail() and emitAndExit
 // run before/without access to parsed `opts` on some paths, so the label and
 // dry-run flag are staged here and set in main() right after parseArgs
 // succeeds. Left null/false, a usage-error refusal (fail()) never pings —
@@ -265,7 +265,7 @@ function maybeNotifyFailure(summary) {
 }
 
 /**
- * Classify a failure into a stable machine-checkable bucket (Sol 20 / Opus 4).
+ * Classify a failure into a stable machine-checkable bucket (critic finding 20 / Opus finding 4).
  * Priority: either timeout kind wins outright (nothing else about the run is
  * trustworthy once it was killed) → auth/rate patterns in the collected
  * text → empty reply → generic CLI failure → null when everything looks ok.
@@ -345,7 +345,7 @@ function resolveCodexBin(explicit) {
 /**
  * Confirm `cwd` is a git repo TOP-LEVEL directory (`git -C cwd rev-parse
  * --show-toplevel` must equal the resolved cwd). Skipped for read-only
- * sandbox dispatches (Sol/Terra reviews may run against a non-repo path).
+ * sandbox dispatches (critic and document/fact reviews may run against a non-repo path).
  * @param {string} cwd
  * @param {'workspace-write'|'read-only'} sandbox
  * @returns {{ok:boolean, detail:string}}
@@ -378,7 +378,7 @@ function checkGitRoot(cwd, sandbox) {
 
 /**
  * Confirm an optional output path (--events / --last-message) is both
- * absolute and OUTSIDE the resolved --cwd (Sol 10) — a runner output file
+ * absolute and OUTSIDE the resolved --cwd (critic finding 10) — a runner output file
  * written into the dispatch repo would contaminate the diff-vs-baseline
  * review. Returns an error string, or null when the path is fine (including
  * when `p` itself is null/absent — these flags are optional).
@@ -406,7 +406,7 @@ function validateOutsideCwd(p, label, cwd) {
  */
 function buildArgs(opts, cwd) {
   const args = ['exec', '-s', opts.sandbox, '--json', '--ignore-user-config'];
-  // Isolation hardening (Sol 1/2/6) — `--ignore-user-config` alone only skips
+  // Isolation hardening (critic findings 1/2/6) — `--ignore-user-config` alone only skips
   // $CODEX_HOME/config.toml; these close the rest of the gap so the work
   // order stays the ONLY instruction source for the run:
   args.push('--ignore-rules'); // no project execpolicy .rules files
@@ -481,7 +481,7 @@ function makeLineReader(cb) {
 async function main() {
   const opts = parseArgs(process.argv.slice(2));
   // Stage the module-level notify settings now that parseArgs has succeeded
-  // (Sol 20 follow-up) — fail() runs earlier than this and must never ping.
+  // (critic finding 20 follow-up) — fail() runs earlier than this and must never ping.
   notifyLabel = opts.notifyLabel;
   notifyDryRun = opts.notifyDryRun;
   const startedAt = Date.now();
@@ -564,7 +564,7 @@ async function main() {
     if (eventsFd != null && !eventsTruncated) {
       const buf = Buffer.from(`${line}\n`, 'utf8');
       if (eventsBytesWritten + buf.length > EVENTS_MAX_BYTES) {
-        // Cap hit (Sol 17): stop appending but keep parsing events below —
+        // Cap hit (critic finding 17): stop appending but keep parsing events below —
         // the summary/ok computation must not depend on the events file.
         eventsTruncated = true;
         try {
@@ -642,7 +642,7 @@ async function main() {
   let stderrTail = '';
   /** @type {NodeJS.Timeout|null} */
   let killTimer = null;
-  // Orphan-descendant guard (Sol 7): once kill() has been initiated, the
+  // Orphan-descendant guard (critic finding 7): once kill() has been initiated, the
   // close handler takes one more best-effort swing at the process group even
   // though the direct child's stdio fd already closed and cleared the 2s
   // SIGKILL timer — a descendant that survived the group SIGTERM otherwise
@@ -800,7 +800,7 @@ async function main() {
     }
   }
 
-  // Sol 4 / Opus 6: exit 0 + no timeout + no turn.failed is not enough to
+  // critic finding 4 / Opus finding 6: exit 0 + no timeout + no turn.failed is not enough to
   // call a dispatch ok — it also needs a non-empty final top-level agent
   // message AND a turn.completed event actually seen.
   const finalMessageEmpty = lastMessageFull.length === 0;
