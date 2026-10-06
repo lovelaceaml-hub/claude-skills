@@ -5,6 +5,7 @@ description: "Push Plaud content or a generated artifact to Notion, Slack, HubSp
 metadata:
   requires:
     bins: []
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # plaud-export

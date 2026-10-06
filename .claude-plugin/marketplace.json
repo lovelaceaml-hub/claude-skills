@@ -1,0 +1,72 @@
+{
+  "name": "anthony-skills",
+  "description": "Anthony's shared agent skills, split into cloud-safe and Mac-only plugins.",
+  "owner": {
+    "name": "lovelaceaml-hub"
+  },
+  "plugins": [
+    {
+      "name": "anthony-cloud-safe",
+      "description": "Planning, lane handoff, finishing, interviews, live-app releases, LV Zion app rules and project lifecycle. Safe in cloud sessions, routines and on the Mac.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./steps",
+        "./lane-handoff",
+        "./finish-and-verify",
+        "./interview",
+        "./live-app-release",
+        "./lv-zion-firebase-apps",
+        "./project-lifecycle",
+        "./find-skills"
+      ]
+    },
+    {
+      "name": "anthony-mac",
+      "description": "Mac-only skills: the Mac environment, projects map, Codex dispatch, parallel runner, instruction maintenance, Office toolchains, images and the work billing skill.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./anthony-mac-environment",
+        "./anthony-projects-map",
+        "./codex-dispatch",
+        "./parallel-runner",
+        "./instruction-maintenance",
+        "./docx-reports",
+        "./excel-workbooks",
+        "./make-images",
+        "./optimumedicine-billing"
+      ]
+    },
+    {
+      "name": "anthony-plaud",
+      "description": "Plaud recordings end to end (needs the Plaud MCP server and CLI on the Mac).",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./plaud-shared",
+        "./plaud-browse",
+        "./plaud-find",
+        "./plaud-read",
+        "./plaud-digest",
+        "./plaud-followup",
+        "./plaud-export"
+      ]
+    },
+    {
+      "name": "anthony-church-content",
+      "description": "Church education recaps, quiz documents and the Work Mission social automations (need the Mac's Drive mount, local transcription or Mac tools).",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./education-recap",
+        "./quiz-doc",
+        "./wm-social-automations"
+      ]
+    }
+  ]
+}

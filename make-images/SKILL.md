@@ -1,6 +1,7 @@
 ---
 name: make-images
 description: Make an AI image (or a whole matching set) from inside any project, using Image Studio's `makeimg`, no new subscription, no API key. Use whenever Anthony asks for a picture, photo, graphic, or image in chat ("make me a picture of X", "generate an image for the deck", "I need a photo of Y for the site/doc/presentation"), or wants it turned into a slide deck, Word doc, PDF, web asset, or Canva-ready folder. Also use when he mentions Image Studio, makeimg, or an AI image library by name.
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # Make an image, from any project

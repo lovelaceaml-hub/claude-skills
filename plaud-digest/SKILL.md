@@ -5,6 +5,7 @@ description: "Summarize multiple Plaud recordings into a digest. Use when the us
 metadata:
   requires:
     bins: []
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # plaud-digest

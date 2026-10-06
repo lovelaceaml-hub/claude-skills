@@ -1,6 +1,7 @@
 ---
 name: optimumedicine-billing
 description: Anthony's medical-billing day job, NEW work lives in "~/Projects/NEW OPTIMUMEDICINE" (fresh start July 28, 2026; the old ~/Projects/OptimuMedicine is history-only and must not be read for new reporting work). Covers the confidentiality/PHI boundaries, the approved reports-automation plan, orientation to the billing systems, and document-building conventions. Use before ANY OptimuMedicine work, and for anything touching Advanced Claims (AC) reports, the billing mastersheet, or billing-department deliverables.
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # OptimuMedicine (Anthony's day job)

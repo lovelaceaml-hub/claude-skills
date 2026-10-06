@@ -5,6 +5,7 @@ description: "First read before any Plaud operation. Auth flow, error handling, 
 metadata:
   requires:
     bins: []
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # plaud-shared

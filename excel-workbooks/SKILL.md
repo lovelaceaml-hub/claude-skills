@@ -1,6 +1,7 @@
 ---
 name: excel-workbooks
 description: This Mac's Excel toolchain facts (openpyxl and xlsxwriter versions, python3 path) and workbook gotchas. Use whenever Anthony or a task requires creating spreadsheets, analyzing Excel data, adding formulas, styling financial or operations workbooks, or inspecting workbook sheets; the bundled xlsx skill covers the actual workflows and code patterns.
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # Excel Workbooks & Spreadsheets

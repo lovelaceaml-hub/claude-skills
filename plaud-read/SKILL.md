@@ -5,6 +5,7 @@ description: "Read the transcript, AI summary, notes, or download audio for a sp
 metadata:
   requires:
     bins: []
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # plaud-read

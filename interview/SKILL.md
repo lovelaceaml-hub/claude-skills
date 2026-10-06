@@ -1,9 +1,12 @@
 ---
 name: interview
 description: Interview Anthony to turn a rough idea into a complete spec (build mode), or grill an existing plan, draft, or decision with hard questions until it holds up (grill mode), including planning sessions that must end in a locked, attacked plan before implementation starts. Use when Anthony says "interview me", "grill me", "stress-test this", "help me think this through", "/interview", hands over a vague idea that needs a spec before building, or starts a planning session that needs to produce a plan file. Not for executing work, this skill only produces a locked spec or revised plan.
+compatibility: "Cloud-safe: Claude Code on the Mac, cloud sessions, routines and claude.ai. Steps that need the Mac are marked and skipped in the cloud."
 ---
 
 # Interview
+
+**Where you are running.** On Anthony's Mac, `$PROJECTS_ROOT` is `$HOME/Projects`, and the `$HOME/.claude`, `$HOME/.codex` and `$HOME/.agents` paths in this skill exist. If `$HOME/Projects` does not exist, you are in a cloud session or a routine: `$PROJECTS_ROOT` means the cloned repository (the projects-index clone for index files), use repository-relative paths, skip any step that needs the Mac (`$HOME/.claude` scripts, Codex, Antigravity, the Keychain, launchd, local dashboards), and say what you skipped.
 
 Interview Anthony until the thinking is complete, write it down, and attack it before calling it done. Two modes, pick from what he gave you:
 
@@ -39,7 +42,7 @@ Question discipline, the part worth keeping unchanged:
 1. **One topic per turn, via AskUserQuestion** where the runtime has it. 2 to 4 real options, your recommendation FIRST and labeled "(Recommended)" with a one-line rationale. Open text only when options genuinely can't be enumerated.
 2. **Coverage line before each question**, so he never loses the thread: `Covered: goal, users | Now: scope | Left: rollout, risks.`
 3. **No obvious questions.** Anything answerable from the input or environment is banned. Every question must need his judgment.
-4. Anthony's reply rules in `/Users/anthony/.claude/INSTRUCTIONS.md` apply to the interview itself: short questions, no rambling, no preamble.
+4. Anthony's reply rules in the shared instructions (`$HOME/.claude/INSTRUCTIONS.md` on the Mac, `.claude/rules/anthony-policy.md` in a cloud session) apply to the interview itself: short questions, no rambling, no preamble.
 
 **What it produces:** an answer, or an explicit deferral, for every branch.
 
@@ -87,7 +90,7 @@ interview only writes the unit into the plan and names it in the kickoff;
 it never dispatches or launches the attack itself.
 
 1. **Persist the draft first.** Write it to a real absolute path: the project's `docs/` as a `DRAFT-` prefixed file (e.g., `docs/DRAFT-SPEC-<topic>.md`), or a clear `DRAFT` marker at the top of the existing plan file when grilling one. Attackers get that absolute path, never pasted text. One owner, one moment: this planning chat removes the DRAFT marker, and renames a `DRAFT-` prefixed file to its final name, at Closing step 2, before it prints the kickoff prompt, so the path pasted into that prompt is already final. The attack itself still launches only alongside the first implementation unit, never before it; that timing governs when attackers run, not when the marker comes off.
-2. **Required dispatch route: the codex-dispatch skill's read-only runner** (`/Users/anthony/.claude/skills/codex-dispatch/SKILL.md`, "Read-only variants", full isolation flags, JSON events, idle/hard watchdogs). The bare command
+2. **Required dispatch route: the codex-dispatch skill's read-only runner** (`$HOME/.claude/skills/codex-dispatch/SKILL.md`, "Read-only variants", full isolation flags, JSON events, idle/hard watchdogs). The bare command
    ```
    codex exec --sandbox read-only -C "<project path>" -m gpt-6-astra -c model_reasoning_effort=high -
    ```
@@ -104,7 +107,7 @@ it never dispatches or launches the attack itself.
 1. Post a **"Decisions locked"** summary, every decision, one line each; pushback disagreements and attack resolutions both noted.
 2. Write the deliverable. This planning chat is the one owner of the DRAFT marker, and this is the one moment it comes off: for every deliverable, a grilled decision, document, or prose draft, or an implementable plan or spec, remove the DRAFT marker (and rename a `DRAFT-` prefixed file to its final name) now, before step 4 prints any kickoff prompt, so the path Anthony receives is already final. The Plan-attack step's attack still launches only alongside the first implementation unit and never before it; that timing is about when attackers run, never about who removes the marker or when.
    - Project work → that project's `docs/` folder (follow the `project-lifecycle` skill), e.g. `docs/SPEC-<topic>.md`, or update the existing plan file if that's what was grilled.
-   - Non-project topics → ask where; default `~/Projects/docs/`.
+   - Non-project topics → ask where; default `$PROJECTS_ROOT/docs/`.
 3. The decisions log is one combined record: grill-stage disagreements AND plan-attack resolutions, not two separate files. The plan's DRAFT marker is already gone by this point, removed in step 2, before any kickoff prompt, so the log and the plan it describes always share the same final path. Since the attack resolves after handoff, the resolving unit, the integration lane in Parallel or the last section's chat in Steps or Full project, appends its resolutions to that same log when they land, rather than the interview waiting for them before closing.
 4. Hand off per the `steps` skill ONLY when the deliverable is an implementable plan or spec. Ask, in the `steps` skill's own canonical wording, which this skill only decides when to invoke, never restates differently: "Do you want to implement this as **Parallel** (all independent lanes at once from one kickoff), **Steps** (one section per fresh chat), or **Full project** (all sections in one fresh chat)?" with Parallel listed first and recommended when the plan has two or more independent lanes. The Parallel kickoff line is `Run the <Project Name> plan in parallel at <full path to plan file>`. The kickoff also carries a Critique line naming the attacker unit's path or section id in the plan (for example `Critique: Lane 0, <full path to plan file>`), per the Plan-attack step, so whichever chat receives the kickoff launches that unit together with the first lanes or the first section. A grilled decision, document, or prose draft closes with the decisions log and the next action below, with no Steps handoff.
 5. End with ONE concrete next action Anthony can take in about 2 minutes.

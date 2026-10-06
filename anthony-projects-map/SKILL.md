@@ -1,6 +1,7 @@
 ---
 name: anthony-projects-map
 description: Master directory of every project in ~/Projects, what each app is, its stack, live URL, GitHub repo, status, branch warnings, and pending items. Use whenever working in ~/Projects or when Anthony mentions any of his apps by name (worship duty, prayer app, song app, study rooms, preaching, LV Mission, academy quiz, budget, bible study tracker, season map, speaker's forge, the room, personal plaud, watchman, AI usage dashboard, email cleaner, file organizer, video transcriber, website to word, WAPLE, exhibition tours, GroupMe post, Signal poll, chat archive, education recaps, OptimuMedicine, monetization plan).
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # Anthony's project directory

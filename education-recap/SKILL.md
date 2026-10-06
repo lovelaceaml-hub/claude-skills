@@ -1,6 +1,7 @@
 ---
 name: education-recap
 description: Turn a long, continuously-recorded, auto-transcribed audio file (WMSCOG / WATV church educations, meetings, sermons, or any transcript Anthony provides) into clean, usable documents. The outputs are NOT a fixed set, they depend on what the recording actually contains. Always produce a clean, de-garbled Markdown transcript, one file per unrelated section (however many that is). Then, for each section, produce whatever fits it: a plain Meeting/Review summary (Word) for report/business portions, an Education "polished manuscript" (Word, 100% of the teaching retained) for teaching portions, or nothing extra for sections that are only fellowship. Use whenever Anthony has a transcript (from his Plaud recorder, the Video Transcripts folders in Google Drive (Anthony Mac Storage), edulms.watv.org, wm.watv.org, the video-transcriber tool, or a file in ~/Downloads) and wants it cleaned up, sectioned, summarized, or turned into a readable manuscript. This includes when Anthony says things like "write up / recap my latest Plaud recording" or names a Plaud recording, its audio is auto-downloaded and transcribed locally, so a raw transcript already exists in his Plaud transcripts folder (see Inputs). Handles the garbled auto-transcription (product=gospel, pricing=preaching, customer=attendance, food/breathing=member care).
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # Transcript Processing (Clean Transcript · Review Summary · Education Manuscript · …)

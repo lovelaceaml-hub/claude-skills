@@ -1,6 +1,7 @@
 ---
 name: docx-reports
 description: Anthony's standing pattern for producing compiled Word documents and reports (survey to report, meeting data to deliverable, records to formatted handbook), dispatched through codex-dispatch with independent re-verification in the main thread, plus this Mac's docx toolchain facts (python-docx 1.2.0, no pandoc). Use whenever building a polished .docx or formatted report from source data.
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # Building compiled Word reports for Anthony

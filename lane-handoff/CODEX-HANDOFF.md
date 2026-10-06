@@ -1,6 +1,6 @@
 # Steps mode: handoff to Codex
 
-**You already have this skill.** `/Users/anthony/.claude/skills/steps` is symlinked into `/Users/anthony/.agents/skills/steps`, and `/Users/anthony/.claude/skills/lane-handoff` into `/Users/anthony/.agents/skills/lane-handoff`, your global skill directory, so Codex loads the same `SKILL.md` files as Claude and Antigravity. Nothing to install.
+**You already have this skill.** `$HOME/.claude/skills/steps` is symlinked into `$HOME/.agents/skills/steps`, and `$HOME/.claude/skills/lane-handoff` into `$HOME/.agents/skills/lane-handoff`, your global skill directory, so Codex loads the same `SKILL.md` files as Claude and Antigravity. Nothing to install.
 
 What this document is: the mandatory post-planning handoff contract, your half of the runtime mapping, and how to confirm you're wired correctly.
 
@@ -48,9 +48,9 @@ Use the current `/model` picker as the source for availability. This companion d
 codex -c model=gpt-6-astra -c model_reasoning_effort=high
 ```
 
-Don't tell him to hand-edit `/Users/anthony/.codex/config.toml` for one section. That file is the audited baseline and `/Users/anthony/.claude/scripts/audit-ai-system.sh` checks its required settings.
+Don't tell him to hand-edit `$HOME/.codex/config.toml` for one section. That file is the audited baseline and `$HOME/.claude/scripts/audit-ai-system.sh` checks its required settings.
 
-**Sub-agents:** Codex's custom role files (`~/.codex/agents/*.toml`) were retired in the 2026-09-29 fresh start, so Codex uses its built-in sub-agents. Codex stays solo unless Anthony or the approved plan explicitly authorizes named helpers. Sol runs the declared review tier; add an independent reviewer only for high-risk or explicitly requested work, using the authorized isolated payload when needed. Plan mode alone in the live repository is insufficient for an independent review.
+**Sub-agents:** Codex's custom role files (`$HOME/.codex/agents/*.toml`) were retired in the 2026-09-29 fresh start, so Codex uses its built-in sub-agents. Codex stays solo unless Anthony or the approved plan explicitly authorizes named helpers. Sol runs the declared review tier; add an independent reviewer only for high-risk or explicitly requested work, using the authorized isolated payload when needed. Plan mode alone in the live repository is insufficient for an independent review.
 
 ## The only difference from Claude's side
 
@@ -64,16 +64,16 @@ The post-planning choice, the fresh-chat rule, and the closing block in `lane-ha
 ## Confirm you're wired
 
 ```bash
-ls -l /Users/anthony/.agents/skills/steps /Users/anthony/.agents/skills/lane-handoff /Users/anthony/.agents/skills/parallel-runner && \
-  sed -n '1,20p' /Users/anthony/.agents/skills/steps/SKILL.md
+ls -l $HOME/.agents/skills/steps $HOME/.agents/skills/lane-handoff $HOME/.agents/skills/parallel-runner && \
+  sed -n '1,20p' $HOME/.agents/skills/steps/SKILL.md
 ```
 
-The three symlinks must resolve to `/Users/anthony/.claude/skills/steps`, `/Users/anthony/.claude/skills/lane-handoff`, and `/Users/anthony/.claude/skills/parallel-runner`, and `steps/references/runtime-cards.md` must contain a "Runtime card, Codex" section. Then pick the exact absolute path of the active plan and check whether its sections carry setup lines; if they do not, that plan predates this change and the next Steps chat should annotate them.
+The three symlinks must resolve to `$HOME/.claude/skills/steps`, `$HOME/.claude/skills/lane-handoff`, and `$HOME/.claude/skills/parallel-runner`, and `steps/references/runtime-cards.md` must contain a "Runtime card, Codex" section. Then pick the exact absolute path of the active plan and check whether its sections carry setup lines; if they do not, that plan predates this change and the next Steps chat should annotate them.
 
 ## Paste this into Codex
 
 ```
-Read /Users/anthony/.agents/skills/steps/SKILL.md, /Users/anthony/.agents/skills/lane-handoff/SKILL.md, and /Users/anthony/.agents/skills/lane-handoff/CODEX-HANDOFF.md.
+Read $HOME/.agents/skills/steps/SKILL.md, $HOME/.agents/skills/lane-handoff/SKILL.md, and $HOME/.agents/skills/lane-handoff/CODEX-HANDOFF.md.
 
 Confirm four things in plain language, no more than six lines total:
 1. That the symlinks resolve and you load the same skill files all three runtimes use.

@@ -1,6 +1,7 @@
 ---
 name: wm-social-automations
 description: The two Las Vegas Work Mission social automations, the nightly GroupMe prayer-gathering post (Firebase function, live, including reading, PWP and mentions) and the Signal preaching sign-up poll (signal-cli on a GCP VM, stalled since 2026-07-16). Use for anything about the GroupMe bot, the Signal poll, signal-cli, or that GCP VM.
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # WM social automations
