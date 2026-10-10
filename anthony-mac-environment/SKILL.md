@@ -55,6 +55,13 @@ Each job appends heartbeats to `~/Automation/heartbeats.jsonl`; a staleness dash
 
 `the-room`, `claude-remote-control`, and `academy-quiz-sync` have LaunchAgents installed but are intentionally unloaded. Never reload or flag them as broken.
 
+### Background Activity naming rule (macOS System Settings)
+
+macOS Ventura and newer labels background items in System Settings > General > Login Items & Extensions using the basename of `Program` or `ProgramArguments[0]`.
+
+- **Never** use generic interpreters (`/bin/bash`, `/bin/sh`, `/bin/zsh`, `python3`, `node`) as `Program` or `ProgramArguments[0]` in a LaunchAgent plist. Doing so causes macOS to label the item as "bash", "sh", or "zsh".
+- **Always** create a dedicated, cleanly named launcher script in `~/Automation/launchers/<Descriptive Name>` (such as `Song Ingest`, `Fleet Health`, `Claude Chat Archive`). Make the launcher executable (`chmod +x`), have it run the underlying script or command with `exec /bin/bash ...`, and point `ProgramArguments[0]` in the plist to that launcher so macOS displays a clear, recognizable name in "Allow in the Background".
+
 ## Browser file uploads (Anthony's rule, 2026-09-25)
 
 Never hand Anthony a file-picker click until these routes have failed, then tell him which ones failed.
