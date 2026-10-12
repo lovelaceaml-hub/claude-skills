@@ -25,6 +25,13 @@ Main is what is live. Every change starts on a branch, `change/<short-name>` or 
 
 ## The release question
 
+When Anthony requests a production release and there is no visible UI change,
+do not deploy a user-facing branch or "next" preview for review. Use full
+replacement without asking him to choose between release modes, and follow the
+normal production safeguards. This rule does not itself authorize a release;
+the release must be explicitly requested. Required automated, read-only
+preflight checks still apply.
+
 When the change is ready to ship, put this question to Anthony, worded this way, before touching production:
 
 > "Ready to release. Full replace (merge to main, deploy production now) or opt-in switch (deploy this branch beside production at a next URL, with a pop-up letting people choose to try it or stay)? I recommend [full replace / opt-in switch] here."
