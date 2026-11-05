@@ -7,18 +7,16 @@ description: >-
 compatibility: "macOS, Anthony's Mac only"
 ---
 
-**Scope.** Use this when a plan has several parts (`/Users/anthony/.claude/INSTRUCTIONS.md` points here).
+**Scope.** Use this when a plan has several parts.
 
 # Parallel mode reference
 
 The worktree recipe, the integration lane checklist, the record tree layout,
-the reviewer contract, and the lane vocabulary that `steps/SKILL.md` and
-`lane-handoff/SKILL.md` point to whenever a plan runs in Parallel mode. This
-file's body is what used to live at `steps/references/parallel.md` (moved
-here whole, workflow prune, Lane 3, 2026-09-10). See `steps/SKILL.md` for
-the planning gate and model/effort rubric, and `lane-handoff/SKILL.md` for
-the kickoff prompts and execution envelope this skill's worktrees and
-record tree hold.
+the reviewer contract, and the lane vocabulary that `lane-handoff/SKILL.md`
+points to whenever a plan runs in Parallel mode. `lane-handoff/SKILL.md` holds
+the planning choice (Parallel, Steps, Full project), the setup line and the
+kickoff prompts and execution envelope this skill's worktrees and record tree
+hold. (The `steps` and `codex-dispatch` skills were deleted on 2026-10-16.)
 
 ## The worktree recipe
 
@@ -66,15 +64,10 @@ recorded as blocked with a stated reason). It owns:
 5. **Record files.** Confirm every lane's file under `lanes/` carries a final `state`, a
    filled `## Result` section, and an `updated` timestamp; append the integration lane's own
    ruling on any Lane 0 (or other read-only attacker) findings into `decisions/`.
-   **Every agent run gets a ledger row, not only codex-dispatch runs** (Anthony,
-   2026-09-10). After each Agent-tool subagent finishes (an Opus 5.5 reviewer, an
-   Opus 5.5 writer, a critic), the coordinator runs
-   `/Users/anthony/.claude/skills/codex-dispatch/scripts/ledger-from-transcript.py --latest`
-   with `project=`, `section=<plan-id>/<lane-id>`, `role=`, and `outcome=`; it reads the
-   subagent's transcript for model, tokens, and duration, so nothing depends on the
-   subagent's own report. Antigravity lanes have no transcript here: record them with
-   `ledger-append.sh` directly, token columns empty. Until this was done the ledger held
-   23 rows for about 46 Wave 3 runs and could not say whether lanes save time or tokens.
+   **Every agent run gets a line in the record tree.** After each subagent finishes
+   (a reviewer, a writer, a critic), the coordinator adds to that lane's file under
+   `lanes/` its role, model, outcome and, when the tool reports them, tokens and
+   duration. (The codex-dispatch ledger scripts were deleted on 2026-10-16.)
 6. **Cleanup.** Remove each merged lane's worktree (`git worktree remove <path>`) and its
    branch once the merge and push are confirmed, unless Anthony asked to keep one for
    further inspection.
@@ -201,7 +194,7 @@ Two triggers cause a spill, and both are defined so a lane never guesses:
 
 1. **Preflight.** Immediately before launching each lane, the coordinator reads
    `/Users/anthony/Projects/ai-usage-dashboard/data/status.json` and routes that lane by
-   the continuous rule in `steps/references/routing.md`. Unknown is not headroom, and it is not
+   the live usage rule in `lane-handoff/SKILL.md` ("Live usage advice"). Unknown is not headroom, and it is not
    a spill trigger either: on `unknown`, the coordinator says so and asks Anthony before
    launching that lane, rather than routing automatically.
 2. **Mid-run.** A dispatch that exits non zero, where its last message or its events file

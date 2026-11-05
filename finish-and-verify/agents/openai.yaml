@@ -1,4 +1,0 @@
-interface:
-  display_name: "Finish and Verify"
-  short_description: "Verify, review, document, and back up work"
-  default_prompt: "Use $finish-and-verify to validate this work end to end and complete the handoff."

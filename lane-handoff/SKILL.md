@@ -11,18 +11,21 @@ compatibility: "Cloud-safe: Claude Code on the Mac, cloud sessions, routines and
 
 **Where you are running.** On Anthony's Mac, `$PROJECTS_ROOT` is `$HOME/Projects`, and the `$HOME/.claude`, `$HOME/.codex` and `$HOME/.agents` paths in this skill exist. If `$HOME/Projects` does not exist, you are in a cloud session or a routine: `$PROJECTS_ROOT` means the cloned repository (the projects-index clone for index files), use repository-relative paths, skip any step that needs the Mac (`$HOME/.claude` scripts, Codex, Antigravity, the Keychain, launchd, local dashboards), and say what you skipped.
 
-The companion to `steps`: once a plan is locked and Anthony has chosen
-Parallel, Steps, or Full project, this skill builds the actual kickoff
-prompt, the execution envelope that bounds what the receiving chat may
-touch, and the rules for taking a lane over from another runtime. See
-`steps/SKILL.md` for the planning gate and the model/effort rubric that
-feed the setup line this skill packages, and `parallel-runner/SKILL.md` for
-the worktree recipe and integration checklist a Parallel-mode kickoff points
-at.
+Once a plan is locked, ask Anthony one question: run it **Parallel** (every
+independent lane at once), **Steps** (one plan unit per fresh chat) or **Full
+project** (the whole plan in one chat). This skill then builds the kickoff
+prompt, the execution envelope that bounds what the receiving chat may touch,
+and the rules for taking a lane over from another runtime. Each plan unit
+carries a setup line (model, effort, lane, review); the default model is
+Opus 5.5 unless Anthony names another. `parallel-runner/SKILL.md` holds the
+worktree recipe and integration checklist a Parallel-mode kickoff points at.
+(The `steps`, `codex-dispatch` and `finish-and-verify` skills this file once
+leaned on were deleted on 2026-10-16; everything needed is now in this file
+and `parallel-runner`.)
 
 ## Kickoff prompts
 
-Once Anthony has answered the mandatory post-planning choice (`steps/SKILL.md`),
+Once Anthony has chosen Parallel, Steps or Full project,
 give him the matching copy-paste prompt below and begin only when that
 prompt is used in a new chat. Every prompt names the project and, for Steps,
 the plan unit's own label, identifier, and title, pulled straight from the
@@ -122,8 +125,8 @@ $PROJECTS_ROOT/example/src/api.ts
 ```
 ````
 
-This is what `codex-dispatch/scripts/compile-order.mjs` reads to build the
-section's machine-readable ownership boundary. Include every path any
+This is the section's ownership boundary: the coordinator checks every
+dispatched writer's diff against it before accepting the work. Include every path any
 dispatched writer may own, including documentation paths assigned later
 through Doc-writer's narrower `Files you own` facts; the executor receives the
 implementation paths, while Doc-writer receives only the normalized
@@ -204,10 +207,10 @@ blocks another lane from starting or continuing; accepted findings are
 corrected in that lane's own worktree before merge, and the completion
 review below runs once over the merged, cumulative diff.
 
-1. Verify the section's work (proportional, use `finish-and-verify` for every Anthony-owned project completion, every full-plan completion within one, and anything user-facing).
+1. Verify the section's work, in proportion to its risk: run the tests and checks the project names, try the result the way a user would when it is user-facing, read the whole diff, and update the docs and links it affects.
 2. Before any review, append the current section's Build log pre-review facts: date, what shipped, deviations, lane used or switched, planned review tier and evidence destination, anything the next chat must know, and whether the setup line was right. Do not mark the section complete or send a `section-done` notification yet.
 3. If this is the last section or otherwise completes an Anthony-owned project/full plan, update the affected final docs and links. Update the retro and survey record when this completes an Anthony-owned project or completes a full plan within an Anthony-owned project; never create those artifacts for an external repository or read-only review.
-4. Run the section's declared review tier once, preceded by a Gemini 3.8 Flash (Low) hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) whose findings you fix before the reviewer starts. The controller reviewer is Opus 5.5 · high at every boundary; a code diff Claude wrote may go to `gpt-6.1-sol` instead. At a completion boundary, do not add an independent reviewer unless the plan or Anthony explicitly requests it. In `codex-dispatch`, Claude is the controller and code-diff grader while `gpt-6-astra` remains the plan/artifact critic. The completion payload is the cumulative diff from each recorded repository baseline through all prior section commits plus the final working-tree changes, minus the recorded pre-existing dirty-work baseline, not only the last section's uncommitted diff. If this section is named by an earlier `Reviewed-by: pending Section N` trailer, include every deferred diff bearing that exact marker in Section N's review payload and record its disposition before reviewing Section N's own work; otherwise the deferral remains unresolved. Never claim a skipped or failed review passed.
+4. Run the section's declared review tier once, preceded by a quick hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) whose findings you fix before the reviewer starts. The controller reviewer is Opus 5.5 · high at every boundary; a code diff Claude wrote may go to `gpt-6.1-sol` instead. At a completion boundary, do not add an independent reviewer unless the plan or Anthony explicitly requests it. When a section is dispatched to Codex, Claude is the controller and code-diff grader while `gpt-6-astra` remains the plan/artifact critic. The completion payload is the cumulative diff from each recorded repository baseline through all prior section commits plus the final working-tree changes, minus the recorded pre-existing dirty-work baseline, not only the last section's uncommitted diff. If this section is named by an earlier `Reviewed-by: pending Section N` trailer, include every deferred diff bearing that exact marker in Section N's review payload and record its disposition before reviewing Section N's own work; otherwise the deferral remains unresolved. Never claim a skipped or failed review passed.
 5. Add every review result to the Build log. If an independent review was explicitly requested, use a fresh history-free export and controller manifest for each round. Resolve accepted findings, rerun affected checks, rebuild the verdict-neutral payload, and retry without asking while meaningful progress continues. Ask Anthony only after five consecutive unsuccessful results for the same gate, or earlier when only Anthony can answer or new authority is required. Make no further content edits after the clean final validation and record the truthful review trailer.
 6. Commit and push (Anthony-owned projects). Use a real description and this trailer:
 
@@ -295,8 +298,9 @@ Rules that ride along:
 ### Live usage advice
 
 Routing is continuous, not a rescue at 80%. Read the pools at every section
-boundary and route by job, `steps/references/routing.md` is the table and
-the authority.
+boundary. The primary for a section is the lane and model its setup line
+declares (Claude lanes run Opus 5.5); the alternate is the one the plan names,
+and when the plan names none, ask Anthony instead of choosing.
 
 Read `$PROJECTS_ROOT/ai-usage-dashboard/data/status.json` (and `config/config.json` when the config matters).
 
@@ -329,8 +333,7 @@ runtimes is not: that is Anthony's call at the boundary, and it goes in the
 Build log before the new lane starts. Anthony's explicit override of any row
 wins immediately and without argument; log it and never re-litigate it.
 
-**Timing is advisory.** Pools refill on a weekly rhythm
-(`steps/references/routing.md` § Timing). When the planned pool is above
+**Timing is advisory.** Pools refill on a weekly rhythm. When the planned pool is above
 60%, name the reset that would give the work the most headroom. Anthony
 decides when anything starts.
 
@@ -416,7 +419,7 @@ session. Identifiers may be numeric or alphanumeric, such as `A2`. A prompt
 of the form "Implement the full `<Project>` plan at `<path>`" (or the older
 bare "Implement the full plan at `<path>`") means Full project mode is
 active for the whole session. No `/steps` is needed. Read the plan and
-Build log first, then follow the rules in `steps/SKILL.md` and this skill.
+Build log first, then follow the plan's own rules and this skill.
 
 A prompt of the form "Run the `<Project>` plan in parallel at `<path>`"
 means Parallel mode is active for the whole session: launch every
@@ -440,5 +443,5 @@ work as-is." Then do what Anthony says. Never stall a whole section over it.
 
 `CODEX-HANDOFF.md` in this directory is Codex's own walkthrough of the same
 contract: what changed, its runtime card, and a wiring self-check. It is
-historical framing, not a second source of truth; `steps/SKILL.md` and this
-file are canonical for all three runtimes.
+historical framing, not a second source of truth (it still names the deleted
+`steps` skill); this file is canonical for all three runtimes.

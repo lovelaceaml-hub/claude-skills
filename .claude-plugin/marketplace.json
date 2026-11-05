@@ -7,37 +7,24 @@
   "plugins": [
     {
       "name": "anthony-cloud-safe",
-      "description": "Planning, lane handoff, finishing, interviews, live-app releases, LV Zion app rules and project lifecycle. Safe in cloud sessions, routines and on the Mac.",
+      "description": "Lane handoff and the LV Zion app rules. Safe in cloud sessions, routines and on the Mac.",
       "version": "1.0.0",
       "source": "./",
       "strict": false,
       "skills": [
-        "./steps",
         "./lane-handoff",
-        "./finish-and-verify",
-        "./interview",
-        "./live-app-release",
-        "./lv-zion-firebase-apps",
-        "./project-lifecycle",
-        "./find-skills"
+        "./lv-zion-firebase-apps"
       ]
     },
     {
       "name": "anthony-mac",
-      "description": "Mac-only skills: the Mac environment, projects map, Codex dispatch, parallel runner, instruction maintenance, Office toolchains, images and the work billing skill.",
+      "description": "Mac-only skills: the Mac environment and the parallel runner.",
       "version": "1.0.0",
       "source": "./",
       "strict": false,
       "skills": [
         "./anthony-mac-environment",
-        "./anthony-projects-map",
-        "./codex-dispatch",
-        "./parallel-runner",
-        "./instruction-maintenance",
-        "./docx-reports",
-        "./excel-workbooks",
-        "./make-images",
-        "./optimumedicine-billing"
+        "./parallel-runner"
       ]
     },
     {
@@ -58,13 +45,11 @@
     },
     {
       "name": "anthony-church-content",
-      "description": "Church education recaps, quiz documents and the Work Mission social automations (need the Mac's Drive mount, local transcription or Mac tools).",
+      "description": "The Work Mission social automations (need Mac tools).",
       "version": "1.0.0",
       "source": "./",
       "strict": false,
       "skills": [
-        "./education-recap",
-        "./quiz-doc",
         "./wm-social-automations"
       ]
     }

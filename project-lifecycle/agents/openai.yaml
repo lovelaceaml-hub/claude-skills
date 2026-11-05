@@ -1,4 +1,0 @@
-interface:
-  display_name: "Project Lifecycle"
-  short_description: "Start, maintain, document, and back up projects"
-  default_prompt: "Use $project-lifecycle to build or update this project from intake through private backup."

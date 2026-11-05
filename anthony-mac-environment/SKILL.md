@@ -33,25 +33,27 @@ Why: `~/.npm` used to contain root-owned files, which broke plain `npx` with EAC
 - **gcloud SDK** at `~/google-cloud-sdk`, logged in as `alovelace144@gmail.com`. Long `gcloud compute ssh --command` calls sometimes drop with exit 255, just retry; background processes on VMs need setsid/tmux.
 - **Firebase CLI** auth is stored, deploys run non-interactively via `npm_config_cache=/tmp/npm-cache npx -y firebase-tools@latest`.
 - **clasp** for Google Apps Script: pin `@google/clasp@2.4.2`, same cache prefix; `~/.clasprc.json` persists login. Claude deploys scripts (`clasp push --force`, then `clasp deploy --deploymentId <id>` to keep the /exec URL stable), never hand Anthony the online "Deploy, New version" clicks as the primary path.
-- **Homebrew is installed** at `/opt/homebrew` (since about 2026-09-13) and on PATH; it provides ffmpeg, deno, postgresql@16 (with its own LaunchAgent), python@3.14 (kept because the OM RCM `.venv` was built on it; not the `python3` on PATH), sqlite, supabase, git-lfs and others. **No sudo** without Anthony's password. Java/Temurin is user-level at `~/tools/jdk`.
+- **Homebrew is installed** at `/opt/homebrew` (since about 2026-09-13) and on PATH; it provides ffmpeg, deno, postgresql@16 (stopped 2026-11-03), python@3.14 (kept because the OM RCM `.venv` was built on it; not the `python3` on PATH), sqlite, supabase, git-lfs and others. **No sudo** without Anthony's password. Java/Temurin is user-level at `~/tools/jdk`.
 - **Tailscale** is the Tailscale app (system extension). Scripts and launchd jobs must call its CLI wrapper `/usr/local/bin/tailscale`: under launchd the app's own binary (`/Applications/Tailscale.app/Contents/MacOS/Tailscale`) exits 0 without printing `status --json` output. The old hand-built userspace copy (Jul 7, made for Family Budget when there was no admin access; its tailnet device was "family-budget") was removed on 2026-10-01.
 - **Two OneDrive apps, both needed (not duplicates):** `OneDrive.app` (`com.microsoft.OneDrive`) syncs the Personal account; `OneDrive 2.app` (App Store, `com.microsoft.OneDrive-mac`) syncs the OptimuMedicine work account (`~/Library/CloudStorage/OneDrive2-OptimuMedicine`). Keep both apps and both login items.
 - **Secrets** live in the macOS Keychain (services `zoom-reports`, `google-api`) or Firebase secrets, never plaintext in repos.
 
-## LaunchAgents loaded (checked with `launchctl list` on 2026-09-23)
+## LaunchAgents loaded (checked with `launchctl list` on 2026-11-04)
 
-Run `launchctl list | grep -E 'anthony|lvzion|family|wmcacademy'` for the live truth; the fleet health check (`com.anthony.fleet-health`, manifest `/Users/anthony/.claude/scripts/fleet-manifest.json`) is the authority on which jobs are expected.
+Run `launchctl list | grep -E 'anthony|lvzion|family|wmcacademy'` for the live truth; Watchman, using the manifest `/Users/anthony/.claude/scripts/fleet-manifest.json`, is the authority on which jobs are expected.
 
-- **AI tooling:** `ai-usage-collector`, `ai-usage-app`, `ai-usage-claude-refresh`, `ai-system-audit` (monthly), `fleet-health`, `projects-map`, `claudechatarchive`, `docs-scout-daily`, `docs-scout-weekly`
-- **Apps and helpers:** `personal-flow`, `personal-plaud`, `left-bar`, `preaching-companion`, `video-transcriber` (127.0.0.1:8766, because browser-shield holds 8765), `browser-shield.helper` plus three staggered archive jobs (`refresh-archive`, `refresh-watv-truth`, `watv-emergency-archive`)
-- **Church and work data:** `song-ingest`, `waple-to-music`, `church-announcements`, `church-announcements-summary`, `church-data-backup` (3:30 AM), `mac-data-backup` (4:30 AM, Mac's own data to Drive, plain files; work data only in Work/OptimuMedicine), `zoom-reports`, `om-reporting-ingest`, `com.wmcacademy.filepull`
-- **Housekeeping:** `watchman`, `watchman-disk`, `file-organizer-scan`, `com.family.budget.cloud-backup` (the other Family Budget agents were removed)
+- **AI tooling:** `ai-usage-collector`, `ai-usage-app`, `ai-usage-claude-refresh`, `ai-system-audit` (monthly), `docs-scout-daily`, `docs-scout-weekly`, `github-check`, `session-log-archive` (Sundays 2:15 AM, encrypted, Drive only)
+- **Apps and helpers:** `personal-plaud`, `link-router`, `menu-launchers`, `household-budget-dashboard`, `mymemo-helper`, `mymemo-online-mission`, `video-transcriber` (on demand, 127.0.0.1:8766, because browser-shield holds 8765), `browser-shield.helper` plus two archive jobs (`refresh-archive`, `watv-emergency-archive`)
+- **Church and work data:** `song-ingest`, `waple-to-music`, `church-announcements`, `church-announcements-summary`, `church-data-backup` (3:30 AM), `mac-data-backup` (4:30 AM, Mac's own data to Drive, plain files; work data only in Work/OptimuMedicine), `zoom-reports`, `om-reporting-ingest`, `com.wmcacademy.filepull` (saves to Drive `Church/WMC Academy/Lesson Library` via `WMC_WORKSPACE` in its plist), `wmc-sabbath-weekly` (Mondays 10 AM, downloads the current week's Sabbath School with the WMC Academy app's saved sign-in, runs `/usr/bin/python3` directly because only it may read the app's container; see `~/Automation/wmc-academy/README.md`)
+- **Housekeeping:** `watchman`, `watchman-disk`, `file-organizer-scan`
 
 All `com.anthony.*` unless named in full.
 
 Each job appends heartbeats to `~/Automation/heartbeats.jsonl`; a staleness dashboard lives at `~/Automation/dashboard/`.
 
 ### Installed but deliberately NOT loaded
+
+Retired 2026-11-03 or 2026-11-04, do not reload: `personal-flow`, `preaching-companion`, `refresh-watv-truth`, `fleet-health`, `projects-map`, `claudechatarchive`. Homebrew Postgres is stopped too.
 
 `the-room`, `claude-remote-control`, and `academy-quiz-sync` have LaunchAgents installed but are intentionally unloaded. Never reload or flag them as broken.
 
@@ -80,7 +82,7 @@ Never hand Anthony a file-picker click until these routes have failed, then tell
 
 ## macOS gotchas learned the hard way
 
-- **TCC**: LaunchAgents cannot read `~/Documents`, `~/Desktop`, `~/Downloads`, automation data goes at home level (e.g. `~/Claude Chat Archive`). Files under `~/Music/Music` get "Operation not permitted" when Music is closed, drive Apple Music via AppleScript, never touch its files directly.
+- **TCC**: LaunchAgents cannot read `~/Documents`, `~/Desktop`, `~/Downloads`, automation data goes at home level (e.g. `~/Automation`). Files under `~/Music/Music` get "Operation not permitted" when Music is closed, drive Apple Music via AppleScript, never touch its files directly.
 - **ffmpeg** is now available from Homebrew (`/opt/homebrew/bin/ffmpeg`). Video Transcriber still symlinks imageio-ffmpeg's binary (`paths.ensure_ffmpeg_on_path()`), which matters under launchd, where `/opt/homebrew/bin` is not on PATH.
 - **Native Google dialogs** (e.g. Sheets "publish to web" confirm) can't be clicked by browser automation or computer-use, that one click must be handed to Anthony with exact instructions.
 - **Chrome extensions** load unpacked at `chrome://extensions` (Developer mode), a click-level step Anthony does himself, per each project's SETUP-GUIDE.

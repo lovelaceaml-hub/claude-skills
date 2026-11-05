@@ -1,4 +1,0 @@
-interface:
-  display_name: "Instruction Maintenance"
-  short_description: "Put durable guidance in the correct layer"
-  default_prompt: "Use $instruction-maintenance to turn this correction into the smallest durable rule or workflow."
