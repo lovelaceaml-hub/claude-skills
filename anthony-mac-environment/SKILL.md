@@ -1,6 +1,6 @@
 ---
 name: anthony-mac-environment
-description: Quirks and standing infrastructure on Anthony's Mac, the npx cache workaround, where preview servers are configured, gh/gcloud/clasp setup, LaunchAgents that are live (and which are deliberately unloaded), and macOS TCC gotchas. Use before running npx/npm/firebase/clasp commands, starting preview servers, installing LaunchAgents, automating Mac apps (Apple Music, Signal, Keychain), or uploading a local file to a web page (Google Flow, ElevenLabs, any file picker).
+description: Quirks and standing infrastructure on Anthony's Mac, Chrome window and monitor coordination, the npx cache workaround, preview servers, gh/gcloud/clasp setup, live and deliberately unloaded LaunchAgents, and macOS TCC gotchas. Use before controlling Chrome, running npx/npm/firebase/clasp commands, starting preview servers, installing LaunchAgents, automating Mac apps, or uploading a local file to a web page.
 compatibility: "macOS, Anthony's Mac only"
 ---
 
@@ -63,6 +63,14 @@ macOS Ventura and newer labels background items in System Settings > General > L
 
 - **Never** use generic interpreters (`/bin/bash`, `/bin/sh`, `/bin/zsh`, `python3`, `node`) as `Program` or `ProgramArguments[0]` in a LaunchAgent plist. Doing so causes macOS to label the item as "bash", "sh", or "zsh".
 - **Always** create a dedicated, cleanly named launcher script in `~/Automation/launchers/<Descriptive Name>` (such as `Song Ingest`, `Fleet Health`, `Claude Chat Archive`). Make the launcher executable (`chmod +x`), have it run the underlying script or command with `exec /bin/bash ...`, and point `ProgramArguments[0]` in the plist to that launcher so macOS displays a clear, recognizable name in "Allow in the Background".
+
+## Concurrent Chrome windows and monitors (Anthony, 2026-11-17)
+
+His words: "Just use different chrome windows and different monitor"
+
+- Use separate task windows for concurrent browser work, and put this agent's own window on another available monitor. Keep the established Chrome profile and tab-group rules.
+- Check the available displays before moving a window. Leave other agents' windows, forms and dialogs alone.
+- Separate windows and monitors allow independent DOM work to continue. They still share one mouse, keyboard focus and native dialogs, so coordinate only short native click-and-type steps when needed, rather than pausing all browser work.
 
 ## Browser file uploads (Anthony's rule, 2026-09-25)
 
