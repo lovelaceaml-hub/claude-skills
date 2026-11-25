@@ -175,18 +175,7 @@ format does so with a fixed pattern, not free text parsing.
 
 ## Spill rule
 
-When a lane's pool reaches 100 percent mid-batch, it spills to Gemini 3.8 Flash.
-If Gemini also refuses, the lane is recorded `blocked`, with the reset time named in its
-own lane file. There is no Haiku 4.5 or Sonnet 5 step (Anthony's ruling, 2026-10-01: Claude
-agents are Opus 5.5 only), and a Claude lane on Opus 5.5 never drops to a smaller Claude
-model: it waits for the reset. Log
-every step of the chain in the lane's own file and in `logs/`, and keep the rest of the
-batch moving rather than stalling on the reset.
-
-A plan may name a different writer for each lane (Anthony's decision C3); the spill order
-above applies whenever that lane's chosen pool refuses, whatever the lane's normal model
-was. (The 2026-09-04 run that produced this file used Sonnet 5 helpers for every writing
-lane; that pick is retired by the 2026-10-01 ruling and is history, not a pattern to copy.)
+When a lane reports a usage limit, follow Anthony’s shared overflow order for eligible work: Copilot, then Antigravity, then explicitly authorized API overflow. Antigravity uses Hydrogen medium for routine work and Neon medium for harder work. If no eligible route remains, record the lane as blocked and name the reset time when known. Log the routing decision in the lane’s file and keep independent lanes moving.
 
 ### Spill triggers
 
@@ -207,11 +196,7 @@ Two triggers cause a spill, and both are defined so a lane never guesses:
    `--output-format json`, stderr goes to its own file, and `--collect` also appends
    the lane's ledger row (exit 3 means that row was not written). Rerun the lane's checks before assuming its worktree changes are lost.
 
-The coordinator decides each spill and records it in the lane's own file; a dispatched
-child never decides this for itself. The full chain is Gemini 3.8 Flash, then `blocked`,
-exactly as stated in the Spill rule above; the closing block gives
-Anthony the reset time once a lane actually reaches `blocked`, rather than guessing at a
-further fallback.
+The coordinator decides and records each spill using the shared rules above. When the lane reaches `blocked`, give Anthony the reset time when known and name the concrete blocker.
 
 ## Runner choice
 
