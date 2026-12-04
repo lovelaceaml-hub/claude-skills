@@ -1,56 +1,18 @@
 {
   "name": "anthony-skills",
-  "description": "Anthony's shared agent skills, split into cloud-safe and Mac-only plugins.",
+  "description": "Anthony's shared agent skills.",
   "owner": {
     "name": "lovelaceaml-hub"
   },
   "plugins": [
     {
-      "name": "anthony-cloud-safe",
-      "description": "Lane handoff and the LV Zion app rules. Safe in cloud sessions, routines and on the Mac.",
-      "version": "1.0.0",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./lane-handoff",
-        "./lv-zion-firebase-apps"
-      ]
-    },
-    {
       "name": "anthony-mac",
-      "description": "Mac-only skills: the Mac environment and the parallel runner.",
+      "description": "Mac-only skill for Anthony's Mac environment and standing infrastructure.",
       "version": "1.0.0",
       "source": "./",
       "strict": false,
       "skills": [
-        "./anthony-mac-environment",
-        "./parallel-runner"
-      ]
-    },
-    {
-      "name": "anthony-plaud",
-      "description": "Plaud recordings end to end (needs the Plaud MCP server and CLI on the Mac).",
-      "version": "1.0.0",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./plaud-shared",
-        "./plaud-browse",
-        "./plaud-find",
-        "./plaud-read",
-        "./plaud-digest",
-        "./plaud-followup",
-        "./plaud-export"
-      ]
-    },
-    {
-      "name": "anthony-church-content",
-      "description": "The Work Mission social automations (need Mac tools).",
-      "version": "1.0.0",
-      "source": "./",
-      "strict": false,
-      "skills": [
-        "./wm-social-automations"
+        "./anthony-mac-environment"
       ]
     }
   ]
