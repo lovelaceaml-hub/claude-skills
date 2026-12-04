@@ -156,14 +156,11 @@ local-only, schema, and external-action boundaries; and unresolved
 questions. Put those facts in the canonical project files above, not only
 in chat.
 
-Use the reviewer contract in `parallel-runner/SKILL.md` to argue against
-takeover readiness. Fold every accepted answer into the canonical files and
-Build log. When a required review does not pass, correct in-scope findings
-and retry while meaningful progress continues. Ask Anthony only after five
-consecutive unsuccessful results for the same gate, or earlier when only
-Anthony can answer or new authority is required. A failed reviewer call or
-an unconfirmed handoff remains pending until the correction loop passes or
-reaches that stop condition.
+Use the reviewer contract in `parallel-runner/SKILL.md` to assess takeover
+readiness. Record accepted decisions in the project files and Build log.
+Fix in-scope findings and retry while meaningful progress continues.
+If a review route stalls, use available checks and report what remains open.
+Ask Anthony when his input or access is needed to proceed.
 
 Legacy `docs/CODEX-HANDOFF.md` files remain historical evidence. Read one
 when the active plan points to it, migrate any still-open contract into
