@@ -19,9 +19,9 @@ compatibility: "macOS, Anthony's Mac only"
 - **gcloud**: `~/google-cloud-sdk`, logged in as `alovelace144@gmail.com`. Retry long `gcloud compute ssh` calls if they drop with exit 255; use `setsid`/`tmux` for background VM processes.
 - **Firebase CLI**: `npm_config_cache=/tmp/npm-cache npx -y firebase-tools@latest` (non-interactive auth stored).
 - **clasp**: pin `@google/clasp@2.4.2` (`~/.clasprc.json` persists login). Deploy with `clasp push --force`, then `clasp deploy --deploymentId <id>` to keep the `/exec` URL stable.
-- **Homebrew**: `/opt/homebrew` (ffmpeg, deno, python@3.14 active at `/opt/homebrew/bin/python3` and used by `~/Projects/om-revenue-cycle-management` `.venv`, sqlite, supabase, git-lfs). Java/Temurin is user-level at `~/tools/jdk`.
+- **Homebrew**: `/opt/homebrew` (ffmpeg, deno, python@3.14 at `/opt/homebrew/bin/python3.14` used by `~/OM - Revenue Cycle Management` `.venv`, sqlite, supabase, git-lfs). Java/Temurin is user-level at `~/tools/jdk`.
 - **Tailscale**: Call `/usr/local/bin/tailscale` in scripts and launchd jobs (the app binary exits 0 without output under launchd).
-- **OneDrive**: Both `OneDrive.app` (Personal) and `OneDrive 2.app` (OptimuMedicine work) are required; keep both.
+- **OneDrive**: `/Applications/OneDrive 2.app` serves both `OneDrive-Personal` and `OneDrive2-OptimuMedicine`; keep it intact.
 - **Secrets**: Stored in macOS Keychain or Firebase/Vercel secret stores, never plaintext in repos.
 - **Claude account email**: `alovelace144@gmail.com` (intentionally distinct from git email).
 
