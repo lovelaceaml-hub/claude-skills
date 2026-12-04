@@ -210,7 +210,7 @@ review below runs once over the merged, cumulative diff.
 2. Before any review, append the current section's Build log pre-review facts: date, what shipped, deviations, lane used or switched, planned review tier and evidence destination, anything the next chat must know, and whether the setup line was right. Do not mark the section complete or send a `section-done` notification yet.
 3. If this is the last section or otherwise completes an Anthony-owned project/full plan, update the affected final docs and links. Update the retro and survey record when this completes an Anthony-owned project or completes a full plan within an Anthony-owned project; never create those artifacts for an external repository or read-only review.
 4. Run the section's declared review tier once, preceded by a quick hygiene sweep (dead links, missing files, README quick links, Build-log and trailer format) whose findings you fix before the reviewer starts. Use the reviewer the plan declares when the shared model rules allow it. For code changes follow the shared Copilot review rule. At a completion boundary, do not add an independent reviewer unless the plan or Anthony explicitly requests it. Keep the controller and reviewer roles defined in the plan, and use senior reviewer models that require explicit approval only when Anthony has named them. The completion payload is the cumulative diff from each recorded repository baseline through all prior section commits plus the final working-tree changes, minus the recorded pre-existing dirty-work baseline, not only the last section's uncommitted diff. If this section is named by an earlier `Reviewed-by: pending Section N` trailer, include every deferred diff bearing that exact marker in Section N's review payload and record its disposition before reviewing Section N's own work; otherwise the deferral remains unresolved. Never claim a skipped or failed review passed.
-5. Add every review result to the Build log. If an independent review was explicitly requested, use a fresh history-free export and controller manifest for each round. Resolve accepted findings, rerun affected checks, rebuild the verdict-neutral payload, and retry without asking while meaningful progress continues. Ask Anthony only after five consecutive unsuccessful results for the same gate, or earlier when only Anthony can answer or new authority is required. Make no further content edits after the clean final validation and record the truthful review trailer.
+5. Add every review result to the Build log. If an independent review was explicitly requested, use a fresh history-free export and controller manifest for each round. Resolve accepted findings, rerun affected checks, rebuild the verdict-neutral payload, and retry without asking while meaningful progress continues. If a reviewer is unavailable or retries stop producing new evidence, finish the available checks and report the review status. Ask Anthony only when his input is needed to proceed. Make no further content edits after the clean final validation and record the truthful review trailer.
 6. Commit and push (Anthony-owned projects). Use a real description and this trailer:
 
    ```text
@@ -259,7 +259,7 @@ In **Parallel** mode, replace this step status list with one line per lane namin
 * **Model:** <runtime model> (Effort: <level>)
 * **Agents:** no, <one line why>
 * **Review:** <controller/model | controller/model + independent reviewer/model>, read-only, rubric: <what it checks>
-* **Hygiene:** Gemini 4 Hydrogen medium sweep before the review
+* **Hygiene:** Gemini 4 Neon medium when a hygiene sweep adds value
 
 <One line, his words not jargon: why THIS model and effort fit THIS section.
 One line: the alternative model and effort, and when to switch to it.>
@@ -341,12 +341,10 @@ reset ping is promised and give the exact reset time in the closing block.
 
 ### Starting the next chat
 
-A handoff means the plan is already approved (Claude adapter, "Handoffs
-start the next chat", Anthony 2026-09-17). Start exactly one new chat per
-handoff, only for work the approved plan names, and still print the copy
-box as the fallback. Count the chain: after five automatic handoffs in a
-row with no reply from Anthony, the fifth chat stops and waits. Destructive
-actions, production deploys, and Anthony-only decisions still stop and ask.
+Start the next chat for work covered by the active plan and include the copy
+box as a fallback. Carry Anthony’s authorization across handoffs, including
+requested releases. Continue while the next step is within scope and can
+make progress. Ask when Anthony’s decision or access is needed.
 
 Launch (proven on this Mac 2026-09-18, no keyboard or mouse control). The
 goal is a named app chat Anthony can see and answer on his phone. A bare
