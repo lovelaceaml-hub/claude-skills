@@ -59,6 +59,12 @@ checks.append(("non-upload key in cloud-safe fails", any("not allowed for upload
 problems, _ = run(good, {"anthony-cloud-safe": ["alpha", "gamma"], "anthony-mac": ["beta"]})
 checks.append(("missing skill path fails", any("missing skill path ./gamma" in p for p in problems)))
 
+problems, _ = run({"alpha": (CLOUD + "\nlicense: MIT: see notes", "x")}, {"anthony-cloud-safe": ["alpha"]})
+checks.append(("unquoted ': ' in a frontmatter value fails", any("license needs quotes" in p for p in problems)))
+
+problems, _ = run({"alpha": (CLOUD + '\nlicense: "MIT: see notes"', "x")}, {"anthony-cloud-safe": ["alpha"]})
+checks.append(("quoted ': ' in a frontmatter value passes", problems == []))
+
 failed = [name for name, ok in checks if not ok]
 for name in failed:
     print(f"FAIL: {name}")

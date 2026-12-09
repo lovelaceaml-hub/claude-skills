@@ -3,6 +3,7 @@
 
 Checks, for every active skill folder (top level, not hidden, not a symlink):
   - SKILL.md has frontmatter with `name` equal to the folder, a `description`,
+    no plain (unquoted) value holding ": " or " #", which YAML rejects or cuts,
     and a `compatibility` that is either cloud-safe or mac-only:
       compatibility: "Cloud-safe: ..."
       compatibility: "macOS, Anthony's Mac only"
@@ -59,6 +60,19 @@ def frontmatter(text: str) -> dict[str, str] | None:
     return fields
 
 
+def plain_value_problems(text: str) -> list[str]:
+    """Keys whose unquoted value YAML would reject (a second ": ") or cut short (" #" starts a comment)."""
+    end = text.find("\n---\n", 4)
+    bad = []
+    for line in text[4:end].splitlines() if text.startswith("---\n") and end >= 0 else []:
+        match = re.match(r"^([A-Za-z0-9_-]+):[ \t]+(.+)$", line)
+        if not match or match.group(2)[0] in "\"'>|[{":
+            continue
+        if ": " in match.group(2) or " #" in match.group(2) or match.group(2).endswith(":"):
+            bad.append(match.group(1))
+    return bad
+
+
 def active_skills(root: Path) -> list[Path]:
     out = []
     for entry in sorted(root.iterdir()):
@@ -74,10 +88,13 @@ def lint(root: Path) -> tuple[list[str], dict[str, str]]:
     kinds: dict[str, str] = {}
     for skill in active_skills(root):
         name = skill.name
-        fields = frontmatter((skill / "SKILL.md").read_text(encoding="utf-8"))
+        text = (skill / "SKILL.md").read_text(encoding="utf-8")
+        fields = frontmatter(text)
         if fields is None:
             problems.append(f"{name}: SKILL.md has no frontmatter")
             continue
+        for key in plain_value_problems(text):
+            problems.append(f"{name}: frontmatter {key} needs quotes (plain value with ': ' or ' #' is not valid YAML)")
         if fields.get("name") != name:
             problems.append(f"{name}: frontmatter name is {fields.get('name')!r}")
         if not fields.get("description"):
