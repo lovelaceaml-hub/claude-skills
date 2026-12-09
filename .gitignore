@@ -2,3 +2,6 @@
 
 # Plugin skills the Claude desktop app syncs in; not ours to back up.
 synced/
+
+# Python bytecode from running the lint scripts.
+__pycache__/
