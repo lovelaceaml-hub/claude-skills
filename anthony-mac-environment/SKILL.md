@@ -1,6 +1,6 @@
 ---
 name: anthony-mac-environment
-description: Quirks and standing infrastructure on Anthony's Mac: shell/PATH, preview servers, gh/gcloud/firebase/clasp setup, LaunchAgents, Chrome multi-window coordination, file uploads, and macOS TCC gotchas.
+description: "Quirks and standing infrastructure on Anthony's Mac: shell/PATH, preview servers, gh/gcloud/firebase/clasp setup, LaunchAgents, Chrome multi-window coordination, file uploads, and macOS TCC gotchas."
 compatibility: "macOS, Anthony's Mac only"
 ---
 
