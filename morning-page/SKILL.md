@@ -1,7 +1,7 @@
 ---
 name: morning-page
 description: "Build Anthony's one morning page: what needs his yes, what finished overnight, what is stuck, and at most three suggested focus items. Use for the morning brief, 'what needs me', 'what happened overnight', or at the start of a work block."
-compatibility: "macOS, Anthony's Mac only (reads the desktop app's session list and scheduled task runs)"
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # Morning page

@@ -1,7 +1,7 @@
 ---
 name: coordinate
 description: "Run a big job as a coordinator: split it into independent lanes, start each lane in its own cloud session (or local session when it needs this Mac), track them, and report only what needs Anthony. Use when Anthony says run in parallel, use multiple agents, you're the coordinator, or hands over a multi-part plan."
-compatibility: "macOS, Anthony's Mac only (start_session and list_sessions are desktop-app tools)"
+compatibility: "macOS, Anthony's Mac only"
 ---
 
 # Coordinate
