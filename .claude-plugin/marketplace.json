@@ -7,12 +7,25 @@
   "plugins": [
     {
       "name": "anthony-mac",
-      "description": "Mac-only skill for Anthony's Mac environment and standing infrastructure.",
+      "description": "Mac-only skills: this Mac's environment, finishing work, the morning page and coordinating sessions.",
       "version": "1.0.0",
       "source": "./",
       "strict": false,
       "skills": [
-        "./anthony-mac-environment"
+        "./anthony-mac-environment",
+        "./finish-and-show",
+        "./morning-page",
+        "./coordinate"
+      ]
+    },
+    {
+      "name": "anthony-cloud-safe",
+      "description": "Skills that work in cloud sessions and on the Mac.",
+      "version": "1.0.0",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./design-pass"
       ]
     }
   ]

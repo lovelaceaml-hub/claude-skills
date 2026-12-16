@@ -5,6 +5,10 @@ The private home for skills shared by Claude, Codex, Copilot and Antigravity on 
 | Skill | What it knows |
 |---|---|
 | `anthony-mac-environment` | This Mac's quirks: shell, accounts, LaunchAgents, browser uploads, macOS permissions |
+| `finish-and-show` | Finish every item asked for, test only what changed, and show the result before calling it done |
+| `design-pass` | Make a visual change without undoing what Anthony already approved |
+| `morning-page` | One page: what needs his yes, what finished, what is stuck |
+| `coordinate` | Split a big job into lanes and report only what needs him |
 
 `synced/` holds skills the Claude desktop app manages. It is not part of this repository.
 
