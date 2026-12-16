@@ -21,7 +21,7 @@
     {
       "name": "anthony-cloud-safe",
       "description": "Skills that work in cloud sessions and on the Mac.",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "source": "./",
       "strict": false,
       "skills": [
