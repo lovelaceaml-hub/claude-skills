@@ -16,7 +16,11 @@ One page, read in under two minutes. It replaces opening every session in the si
 5. Plan usage (`get_usage`): weekly percent and reset time.
 
 ## Write the page
-Publish or update one private artifact titled "Morning page" (reuse the same slug every day; never create a second one). Sections, in this order:
+The page already exists: the private artifact "Morning page", https://claude.ai/artifact/2H77ngEnBgHKmSgM1NdAeh (slug `0a58cf09-0540-4512-9ebb-c0325893fe3e`). Never create a second one and never republish it to change the day. Write the day with `db_write` to the document `days/current` (read it first with `db_get` for its version): `{at, headline, sections: [{title, empty, rows: [{title, text, link, linkText, tone}]}]}`, where tone is `ok`, `wait`, `bad` or empty, and links start with https://. App links (claude://) do not work there: name the session instead.
+
+Also refresh "What is live" (slug `99a4e317-6837-4977-b33d-0c83d52c3318`): run `python3 ~/Projects/scripts/what_is_live.py` and write each record to `apps/<id>`, with `checked` set to now.
+
+Sections, in this order:
 
 1. **Needs your yes** (the approval queue). One row per item: what it is in plain words, the exact choice to make, the link to the session or card. Oldest first. Cap at 10; if more, say how many more.
 2. **Finished overnight**: one line each, with a link. Group scheduled runs by task ("Daily posting: 3 runs, all done").
