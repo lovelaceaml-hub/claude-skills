@@ -65,6 +65,14 @@ checks.append(("unquoted ': ' in a frontmatter value fails", any("license needs 
 problems, _ = run({"alpha": (CLOUD + '\nlicense: "MIT: see notes"', "x")}, {"anthony-cloud-safe": ["alpha"]})
 checks.append(("quoted ': ' in a frontmatter value passes", problems == []))
 
+codex = 'metadata: {"compatibility": "Cloud-safe: portable"}'
+problems, kinds = run({"alpha": (codex, "OK")}, {"anthony-cloud-safe": ["alpha"]})
+checks.append(("Codex metadata passes", not problems and kinds == {"alpha": "cloud-safe"}))
+problems, _ = run({"alpha": (codex, "See ~/.claude/foo")}, {"anthony-cloud-safe": ["alpha"]})
+checks.append(("Codex still checks paths", any("path" in p for p in problems)))
+problems, _ = run({"alpha": (MAC + "\n" + codex, "x")}, {"anthony-cloud-safe": ["alpha"]})
+checks.append(("ambiguous compatibility fails", any("one compatibility" in p for p in problems)))
+
 failed = [name for name, ok in checks if not ok]
 for name in failed:
     print(f"FAIL: {name}")

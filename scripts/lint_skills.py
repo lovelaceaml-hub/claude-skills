@@ -4,7 +4,7 @@
 Checks, for every active skill folder (top level, not hidden, not a symlink):
   - SKILL.md has frontmatter with `name` equal to the folder, a `description`,
     no plain (unquoted) value holding ": " or " #", which YAML rejects or cuts,
-    and a `compatibility` that is either cloud-safe or mac-only:
+    and a `compatibility` (also accepted in inline JSON metadata) that is either cloud-safe or mac-only:
       compatibility: "Cloud-safe: ..."
       compatibility: "macOS, Anthony's Mac only"
   - cloud-safe skills (the ones uploaded to claude.ai and loaded in cloud
@@ -99,6 +99,18 @@ def lint(root: Path) -> tuple[list[str], dict[str, str]]:
             problems.append(f"{name}: frontmatter name is {fields.get('name')!r}")
         if not fields.get("description"):
             problems.append(f"{name}: missing description")
+        # The Codex schema accepts metadata, but no top-level compatibility key.
+        if fields.get("metadata", "").startswith("{"):
+            try:
+                nested = json.loads(fields["metadata"]).get("compatibility")
+            except ValueError:
+                problems.append(f"{name}: malformed inline metadata")
+                continue
+            if nested is not None:
+                if not isinstance(nested, str) or "compatibility" in fields:
+                    problems.append(f"{name}: expected one compatibility string")
+                    continue
+                fields["compatibility"] = nested
         compat = fields.get("compatibility", "")
         if compat.startswith(CLOUD_PREFIX):
             kinds[name] = "cloud-safe"

@@ -6,7 +6,7 @@ The private home for skills shared by Claude, Codex, Copilot and Antigravity on 
 |---|---|
 | `anthony-mac-environment` | This Mac's quirks: shell, accounts, LaunchAgents, browser uploads, macOS permissions |
 | `finish-and-show` | Finish every item asked for, test only what changed, and show the result before calling it done |
-| `design-pass` | Make a visual change without undoing what Anthony already approved |
+| `design-pass` | Compare revisions, check layout and accessibility, preserve approvals and retrieve private feedback |
 | `morning-page` | One page: what needs his yes, what finished, what is stuck |
 | `coordinate` | Split a big job into lanes and report only what needs him |
 
@@ -15,7 +15,7 @@ The private home for skills shared by Claude, Codex, Copilot and Antigravity on 
 ## Add or change a skill
 
 1. Give the skill its own folder with a `SKILL.md`. Put quotes around a description that contains a colon: without them Copilot and other strict readers skip the skill.
-2. Set `compatibility` to `"macOS, Anthony's Mac only"` or `"Cloud-safe: ..."`. Cloud-safe skills carry no Mac home paths.
+2. Set `compatibility` to `"macOS, Anthony's Mac only"` or `"Cloud-safe: ..."`. Cloud-safe skills carry no Mac home paths. For a shared Codex skill, put the same label under `metadata` as inline JSON, as in `design-pass`.
 3. List it in `.claude-plugin/marketplace.json`.
 4. Run `python3 scripts/lint_skills.py`.
 
