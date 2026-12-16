@@ -5,3 +5,6 @@ synced/
 
 # Python bytecode from running the lint scripts.
 __pycache__/
+
+# Left behind by the desktop app when it refreshes synced skills.
+.trash/

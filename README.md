@@ -1,22 +1,18 @@
 # Anthony's shared agent skills
 
-This private repository is the canonical home for the skills shared by Claude, Codex and Antigravity on Anthony's Mac. It is checked out at `~/.claude/skills`, and `~/.agents/skills` links to it (see [the handoff](docs/HANDOFF.md)).
+The private home for skills shared by Claude, Codex, Copilot and Antigravity on this Mac. `~/.agents/skills` links to this folder.
 
 | Skill | What it knows |
 |---|---|
-| `anthony-mac-environment` | This Mac's quirks (shell and PATH, preview servers, CLI accounts, LaunchAgents, Chrome windows and uploads, macOS TCC) |
+| `anthony-mac-environment` | This Mac's quirks: shell, accounts, LaunchAgents, browser uploads, macOS permissions |
 
-The other skills were retired on 2026-12-04 (commit 3661dc2); they stay in Git history. Edit a skill here, not in a copy.
+`synced/` holds skills the Claude desktop app manages. It is not part of this repository.
 
-## Cloud-safe and Mac-only skills
+## Add or change a skill
 
-Every active skill says where it can run in its `compatibility` frontmatter:
+1. Give the skill its own folder with a `SKILL.md`. Put quotes around a description that contains a colon: without them Copilot and other strict readers skip the skill.
+2. Set `compatibility` to `"macOS, Anthony's Mac only"` or `"Cloud-safe: ..."`. Cloud-safe skills carry no Mac home paths.
+3. List it in `.claude-plugin/marketplace.json`.
+4. Run `python3 scripts/lint_skills.py`.
 
-- `Cloud-safe: ...` skills work in cloud sessions, Claude routines, claude.ai and on the Mac. They carry no Mac home paths (they use `$PROJECTS_ROOT` and `$HOME`, and say which steps need the Mac) and no em or en dashes. None are active today.
-- `macOS, Anthony's Mac only` skills need the Mac (the Keychain, launchd, the Drive mount, local servers). They are never uploaded to claude.ai.
-
-`python3 scripts/lint_skills.py` checks the split, frontmatter that YAML can load, and the marketplace; `python3 scripts/test_lint_skills.py` tests the linter. GitHub Actions runs both on every push and pull request.
-
-## Plugin marketplace
-
-`.claude-plugin/marketplace.json` (name `anthony-skills`) has one plugin, `anthony-mac`, holding `anthony-mac-environment`. On the Mac: `claude plugin marketplace add lovelaceaml-hub/claude-skills`, then `claude plugin install anthony-mac@anthony-skills`. A cloud-safe skill, when one is added, goes in a plugin named `anthony-cloud-safe`, which the linter requires.
+This repository is also a plugin marketplace named `anthony-skills`. Retired skills are in Git history.
