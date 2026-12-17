@@ -13,6 +13,8 @@ Keep the record with the owning project's private design files. In public code, 
 
 ## Decisions
 
+For a clear yes in chat, record the revision, approved pattern and scope, decision date, and a private reference to the message or review. Keep personal details and private comments in their existing store. Record verification for every affected item and reopen only cases that require different treatment.
+
 Use a row for each meaningful page, state, slide or scene. Distinguish a requested constraint from a confirmed approval. For a new design, label the selected reference or first proposal honestly.
 
 | Stable item ID and version | Context or timecode | Pending, revise, approved or reopened | Confirmed choice or adjustment | Decision date and evidence | Last verified version |

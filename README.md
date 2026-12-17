@@ -6,7 +6,7 @@ The private home for skills shared by Claude, Codex, Copilot and Antigravity on 
 |---|---|
 | `anthony-mac-environment` | This Mac's quirks: shell, accounts, LaunchAgents, browser uploads, macOS permissions |
 | `finish-and-show` | Finish every item asked for, test only what changed, and show the result before calling it done |
-| `design-pass` | Apply design preferences from the first app brief, compare revisions, check layouts and retrieve private feedback |
+| `design-pass` | Start visual work with one intake, choose the review scope, check layouts and retrieve private feedback |
 | `morning-page` | One page: what needs his yes, what finished, what is stuck |
 | `coordinate` | Split a big job into lanes and report only what needs him |
 
